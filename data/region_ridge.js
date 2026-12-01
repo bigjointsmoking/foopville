@@ -8,7 +8,7 @@
 // MAP KEY (like the Forest, data/forest.js):
 //   #  rock (can't walk)   =  a trail   .  rock and tough grass
 //   C  the campfire   e  a spot where an enemy MIGHT appear   W  the lookout hut (a picture stands on it)
-// Squares: tx = column, ty = row, from 0 at the top-left. Map is 48 x 27. East gap = rows 22-23 (to the Old Quarry).
+// Squares: tx = column, ty = row, from 0 at the top-left. Map is 48 x 27. East gap = rows 22-23 (to the Old Quarry). North gap = cols 5-6 (v1.48: the road to Castle Leftover).
 // The summit shelf: rows 1-6, cols 3-16; the hut is the W block (cols 7-11, rows 1-3). Check with: tests/world_maps.js
 // Map, numbers: PLACEHOLDERS.
 // ============================================================
@@ -18,7 +18,7 @@ FUP.worldData.areas.ridge = {
   id: 'ridge', name: 'Windy Ridge',
   tileSize: 40,
   map: [
-    '################################################',
+    '#####==#########################################',
     '#####..WWWWW...#################################',
     '###....WWWWW.....###############################',
     '###....WWWWW.....###############################',

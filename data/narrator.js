@@ -568,6 +568,8 @@ FUP.narrator = {
   dunnStagger: ['The shovel rings off your guard. Dunn stumbles, wide open.', 'You take the swing on your guard. Dunn staggers like he dug one hole too many.'],
   markSet: ['The {enemy} marks you. You can feel his eyes on the spot between your shoulders.'],
   markCleared: ['You get your guard up and step out of his sight line. The mark is gone.'],
+  armourTough: ['Your blow rings off the {enemy} like a bell. Something inside giggles. A Skill, or a lucky crit, might knock a plate loose.'],   // v1.48 PLACEHOLDER
+  armourCracked: ['A plate clangs to the floor. Inside the {enemy}, something small says a word you shouldn\'t repeat.'],   // v1.48 PLACEHOLDER
   shellTough: ['That barely scratched the {enemy}\'s bricks. A Skill, or a lucky crit, might crack them.'],
   // (v1.31) Old Whitepaw (Ash Q5). Serious: the narrator doesn't joke about the cat. PLACEHOLDER lines
   whitepawStart: ['The snow by the cave stands up. It is a cat, and it is the size of a cart, and it has been watching you since the gate.'],

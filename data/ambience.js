@@ -144,6 +144,10 @@ FUP.ambienceData = {
       critters: [], butterflies: 0, dragonflies: 0, birds: true, motes: 0, fireflies: false, clouds: true, dayNight: 1, vignette: 0.45,
       dress: null,
     },
+    castle: {   // Castle Leftover (v1.48): crows, dust, dim. PLACEHOLDER
+      critters: [], butterflies: 0, dragonflies: 0, birds: true, motes: 8, moteColor: 's3', fireflies: false, clouds: true, dayNight: 0.95, vignette: 0.55,
+      dress: null,
+    },
     ridge: {   // Windy Ridge (v1.46): wind, birds high up, a few motes blowing past. PLACEHOLDER
       critters: [], butterflies: 0, dragonflies: 0, birds: true, motes: 6, moteColor: 'k4', fireflies: false, clouds: true, dayNight: 1, vignette: 0.45,
       dress: null,

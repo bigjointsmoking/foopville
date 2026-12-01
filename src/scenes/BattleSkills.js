@@ -297,9 +297,9 @@ Object.assign(BattleScene.prototype, {
     if (!sig || sig.id !== 'shell' || e.cracked) return;
     if (kind === 'skill' || crit) {
       e.cracked = true;
-      this.bigMoment('SHELL CRACKED!', FUP.ui.colors.good);
-      this.say('shellCracked', { enemy: e.name });
-    } else if (!this.saidShell) { this.saidShell = true; this.time.delayedCall(450, () => { if (!this.over) this.say('shellTough', { enemy: e.name }); }); }
+      this.bigMoment(sig.banner || 'SHELL CRACKED!', FUP.ui.colors.good);   // (v1.48) the Hollow Armour has its own banner and lines
+      this.say((sig.lines || {}).cracked || 'shellCracked', { enemy: e.name });
+    } else if (!this.saidShell) { this.saidShell = true; this.time.delayedCall(450, () => { if (!this.over) this.say((sig.lines || {}).tough || 'shellTough', { enemy: e.name }); }); }
   },
 
   // ---------- Enemy plans ----------

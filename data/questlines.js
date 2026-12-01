@@ -435,7 +435,7 @@ Object.assign(FUP.questData.quests, {
   // Old Quarry, data/repairs.js) to Windy Ridge: 3 spots where they grow warmer, the Ridge Keeper in front of the lookout hut,
   // then the hut: 3 papers, piece 3, primer page 3 (wording approved: plans/MQ3_wording_draft.md, with the narrator's line).
   // The quest name and every other line are STAND-INS (GAME_DESIGN 21 'v1.47').
-  mainQuest3: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Lookout Hut',
+  mainQuest3: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Lookout',   // [J 2026-12-01] (was the stand-in 'The Lookout Hut')
     req: { skills: { melee: 36 }, facts: { 'quest:mainQuest2': 1 } },
     text: 'Two Sealed Pages now. The Old-timer has noticed they hum louder when they\'re close together.',
     reward: { coins: 2200, xp: { melee: 1500 } },

@@ -508,6 +508,43 @@ FUP.enemies = {
     signature: { id: 'windup', every: 3,
       move: { name: 'Rolled by the Wind', type: 'attack', power: 2.4, counterMult: 2, tell: '🌬️', tellText: 'ROLLING IN (Defend!)' } },
   },
+  // ---------- v1.48 (plans/MQ4.md MQ4-A): Castle Leftover (Lv 38-46). Names Jesus's (2026-12-01); numbers PLACEHOLDER ----------
+  // Cellar Rat: comes in packs; each other Cellar Rat in the fight makes it hit `per` harder.
+  cellarRat: {
+    name: 'Cellar Rat', emoji: '🐀', size: 85, row: 'front', sprite: 'cellarrat', mapSprite: 'cellarrat_map',
+    maxHp: 40, atk: 9, def: 3, spd: 13, resolve: 0.1,
+    xp: 80, coins: 14, boss: false, weak: 'fire', resists: [],
+    moves: [
+      { name: 'Gnaw', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Leaping Bite', type: 'attack', power: 1.4, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'pack', per: 0.12 },
+  },
+  // Tower Crow: back row. Snatches a dish from your snacks; on its next move it eats it (heals, gets its buffs). Hit it first and it drops it.
+  towerCrow: {
+    name: 'Tower Crow', emoji: '🐦‍⬛', size: 90, row: 'back', sprite: 'towercrow', mapSprite: 'towercrow_map',
+    maxHp: 55, atk: 10, def: 3, spd: 16, resolve: 0.2,
+    xp: 120, coins: 22, boss: false, weak: 'frost', resists: [],
+    moves: [
+      { name: 'Peck', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Raking Talons', type: 'attack', power: 1.3, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+      { name: 'Snatch', type: 'steal', power: 0.5, tell: '🎒', tellText: 'Eyeing your snacks', weight: 2 },
+    ],
+    signature: { id: 'hoarder',
+      eatMove: { name: 'Gulp', type: 'eatStolen', tell: '🍽️', tellText: 'Eating YOUR snack (hit it!)' } },
+  },
+  // Hollow Armour: an empty suit with something small wearing it from the inside. Takes x`takenMult` until a Skill or a
+  // critical hit knocks a plate loose; then it takes normal damage for the rest of the fight.
+  hollowArmour: {
+    name: 'Hollow Armour', emoji: '🛡️', size: 115, sprite: 'hollowarmour', mapSprite: 'hollowarmour_map',
+    maxHp: 90, atk: 11, def: 7, spd: 8, resolve: 0.3, noCharm: true,
+    xp: 140, coins: 26, boss: false, weak: 'acid', resists: ['frost'],
+    moves: [
+      { name: 'Rusty Sword', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Clanking Charge', type: 'attack', power: 1.5, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'shell', takenMult: 0.3, banner: 'PLATE KNOCKED LOOSE!', lines: { tough: 'armourTough', cracked: 'armourCracked' } },
+  },
   // Deep Woods (Lv 9-13). Every 3rd move is a huge swipe; Defend it (Perfect Block) for a counter x counterMult.
   // v1.12: quest-only (The Inspector). A lone Deep Woods wolf changed by leftover dragon magic, drawn to the ash.
   // Tuned for Melee ~15 (PLACEHOLDER numbers). 'lungeAlly' goes for the Iron House Assayer; Defend that turn and you take it.

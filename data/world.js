@@ -73,7 +73,14 @@ FUP.worldData = {
     // v1.46 (plans/MQ3.md MQ3-A): Windy Ridge, across the Rope Bridge off the Old Quarry. Map in data/region_ridge.js
     ridge:     { name: 'Windy Ridge', kind: 'danger', scene: 'World', box: { col: -2, row: 1 }, band: [30, 38], dropTier: 3,
                  respawn: { enemies: 540 },   // PLACEHOLDER
-                 features: ['enemies', 'fog', 'campfire', 'objects'], links: { E: { to: 'quarry', edge: 'W' } } },
+                 features: ['enemies', 'fog', 'campfire', 'objects'], links: { E: { to: 'quarry', edge: 'W' },
+                          // v1.48 (plans/MQ4.md): the road on from the summit to Castle Leftover, once Main Quest 3 is done (Jesus)
+                          N: { to: 'castle', edge: 'S', req: { facts: { 'quest:mainQuest3': 1 } }, lockEmoji: '🏰',
+                               lockText: 'A road goes on north from the summit, toward a dark shape on the heights. The wind pushes you back every time. Not yet. You don\'t have a reason to go up there. Yet.' } } },
+    // v1.48 (plans/MQ4.md MQ4-A): Castle Leftover, north of Windy Ridge's summit. Map in data/region_castle.js
+    castle:    { name: 'Castle Leftover', kind: 'danger', scene: 'World', box: { col: -2, row: 0 }, band: [38, 46], dropTier: 3,
+                 respawn: { enemies: 540 },   // PLACEHOLDER
+                 features: ['enemies', 'fog', 'campfire', 'objects'], links: { S: { to: 'ridge', edge: 'N' } } },
     // Safe: no trip, no enemies, no fog. Map in data/region_docks.js (v0.54)
     docks:     { name: 'Foopville Docks', kind: 'cozy', scene: 'World', box: { col: 0, row: 4 }, features: ['npcs', 'objects', 'fishing'],
                  links: { N: { to: 'village', edge: 'S' } } },
