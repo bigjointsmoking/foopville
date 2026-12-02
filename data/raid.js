@@ -52,7 +52,7 @@ FUP.raidData = {
   arriveGraceSeconds: 1.5, // enemies leave you alone this long after you walk in
 
   // Which letter is which enemy
-  enemyLetters: { t: 'strayShroom', s: 'sporeBouncer', m: 'moldAccountant', q: 'storeSentry', j: 'storeSpear' },   // q j: the elders' store (v1.43)
+  enemyLetters: { t: 'strayShroom', s: 'sporeBouncer', m: 'moldAccountant', q: 'storeSentry', j: 'storeSpear', v: 'towerWarder', y: 'towerHeavy' },   // q j: the elders' store (v1.43); v y: under Ledgerwick's tower (v1.54)
   // Stray Shroom you meet in the raid are worth something (the Guardian's summoned ones aren't)
   raidEnemy: { strayShroom: { xp: 10, coins: 2 } },
 
@@ -83,6 +83,10 @@ FUP.raidData = {
   },
 
   // Swinging steam pipes (the Steam Hall). Jesus, 2026-11-09: coin boxes are out, pipes are in.
+  // (v1.54) Dropping iron gates (under Ledgerwick's tower): each gate hangs over one row; it shakes for `warn` seconds,
+  // drops and stays down `down` seconds. Under it when it drops: a share of max HP (never below 1) and knocked back a square.
+  gates: { warn: 0.6, down: 0.5, damage: 0.08, knockback: 1 },   // PLACEHOLDERS
+
   pipes: {
     damage: 0.08,      // PLACEHOLDER: -8% max HP per hit
     knockback: 1,      // squares back toward the door you came in (1 = onto the safe row between pipes)
@@ -479,8 +483,138 @@ FUP.raidData = {
           '#########<##########',
         ],
       },
+
+      // ============================================================
+      // UNDER LEDGERWICK'S TOWER (v1.54-v1.55, plans/MQ7.md; Main Quest 7 "What Rowan Kept"): the elders' last hiding place.
+      // Its own way in (the iron hatch in the tower, data/region_east.js) and its own order (towerOrder); the elders' look.
+      // The ward room (Tower Warders ward each other: Draw it off), the gate corridor (dropping iron gates), the heavy room
+      // (warders + a Tower Heavy that winds up: Push delays it), the tower's guardian (a final exam), the quiet room
+      // (the treaty's papers + piece 7), then a chute home. Papers: plans/MQ7_wording_draft.md (approved).
+      // Map letters: v = a Tower Warder group, y = a Tower Heavy group. Maps, numbers and other lines PLACEHOLDERS.
+      // ============================================================
+      towerWard: {
+        name: 'The Ward Room', kind: 'fight', enterLine: 'towerEnter',
+        groups: { towerWarder: [{ w: 1, foes: ['towerWarder', 'towerWarder'] }, { w: 1, foes: ['towerWarder', 'towerWarder', 'towerWarder'] }] },
+        map: [
+          '#########>##########',
+          '#..................#',
+          '#..k............k..#',
+          '#.......v..........#',
+          '#..................#',
+          '#....k........k....#',
+          '#..................#',
+          '#..................#',
+          '#..v...........v...#',
+          '#..................#',
+          '#....k........k....#',
+          '#..................#',
+          '#..................#',
+          '#########<##########',
+        ],
+      },
+      towerGates: {
+        name: 'The Gate Corridor', kind: 'hazard', hazard: 'gates', hazardLine: 'towerGatesEnter', hitLine: 'towerGateHit',
+        // Each gate drops across one row every `every` seconds (faster than Quest 1's beams); the rows between are safe.
+        gates: [
+          { row: 2, every: 2.6, offset: 0.0 },
+          { row: 5, every: 2.2, offset: 0.9 },
+          { row: 8, every: 2.8, offset: 1.6 },
+          { row: 11, every: 2.4, offset: 0.4 },
+        ],
+        map: [
+          '#########>##########',
+          '####............####',
+          '####............####',
+          '####............####',
+          '####............####',
+          '####............####',
+          '####............####',
+          '####............####',
+          '####............####',
+          '####............####',
+          '####............####',
+          '####............####',
+          '####............####',
+          '#########<##########',
+        ],
+      },
+      towerHeavy: {
+        name: 'The Heavy Room', kind: 'fight',
+        groups: {
+          towerWarder: [{ w: 1, foes: ['towerWarder', 'towerWarder'] }],
+          towerHeavy: [{ w: 1, foes: ['towerHeavy', 'towerWarder', 'towerWarder'] }],
+        },
+        map: [
+          '#########>##########',
+          '#..................#',
+          '#..kk..........kk..#',
+          '#..kk....y.....kk..#',
+          '#..................#',
+          '#..................#',
+          '#..................#',
+          '#.....v......v.....#',
+          '#..................#',
+          '#..................#',
+          '#..k............k..#',
+          '#..................#',
+          '#..................#',
+          '#########<##########',
+        ],
+      },
+      towerHall: {
+        name: 'The Guardian\'s Floor', kind: 'office', boss: 'towerGuardian', bossOnce: true, enterLine: 'towerGuardianEnter',
+        map: [
+          '#########>##########',
+          '#..................#',
+          '#.kk............kk.#',
+          '#..................#',
+          '#........L.........#',
+          '#..................#',
+          '#..................#',
+          '#.kk............kk.#',
+          '#..................#',
+          '#..................#',
+          '#..................#',
+          '#.kk............kk.#',
+          '#..................#',
+          '#########<##########',
+        ],
+      },
+      // The quiet room: the treaty's terms on the wall, the note under them on the desk, piece 7 with the last paper
+      // (approved wording). Taking the piece moves Main Quest 7 on (event 'towerPiece'). Its far side: a chute home.
+      towerQuiet: {
+        name: 'The Quiet Room', kind: 'quiet', enterLine: 'towerQuietEnter',
+        lore: [
+          { tx: 9, ty: 2, text: 'On the wall: the terms.\n\nWhat we give: gold, set out at the meeting place, whenever it is due. Never late.\nWhat she gives: she stays outside the village. She does not come past the fields.\nAgreed between the elders of Dragonsafe and her, by the translation spell.' },
+          { tx: 5, ty: 6, text: 'On the desk, under a copy of the terms, in another hand:\n\nNot written above, because she wouldn\'t want it written: we stay. After the gold, we sit with her a while and answer her questions. She asks a great many. About bread. About why we sleep at night. About the children.\nThe gold keeps the treaty. I think the staying is what she comes for.', after: 'towerPapers' },
+          { tx: 14, ty: 7, box: true, piece: 'mainQuest7', primer: null, event: 'towerPiece', got: '✨ The seventh piece: see ✨ Spell in your 🎒 backpack.', after: 'towerPieceTake',
+            text: 'With the last piece, a note:\n\nThis is the last of it. The farthest from the rest, and the best guarded, because if the treaty holds no one should ever need it. If you are reading this, you have the others. We hope you never have to use what they make.',
+            emptyText: 'The stand by the far wall. Empty: the seventh piece is with you.' },
+        ],
+        props: [{ tx: 9, ty: 1, sprite: 'prop_notice' }, { tx: 5, ty: 5, sprite: 'prop_desk' }, { tx: 14, ty: 6, sprite: 'prop_reading_stand' }],
+        map: [
+          '#########>##########',
+          '#..................#',
+          '#..................#',
+          '#..................#',
+          '#..................#',
+          '#....kk............#',
+          '#.............k....#',
+          '#..................#',
+          '#..................#',
+          '#..................#',
+          '#..................#',
+          '#..................#',
+          '#..................#',
+          '#########<##########',
+        ],
+      },
     },
     hallOrder: ['hallTargets', 'hallRules', 'hallLesson', 'hallTeacher', 'hallAlcove'],   // (v1.50) the practice hall's rooms, in order (its own way in)
+    towerOrder: ['towerWard', 'towerGates', 'towerHeavy', 'towerHall', 'towerQuiet'],    // (v1.54) under Ledgerwick's tower, in order (its own way in)
+    towerEndLine: 'towerEnd',
+    towerZone: { level: 48, mult: 1.0, dropTier: 4 },   // (v1.54) the tower's guards are built for Melee ~48 already (data/enemies.js)
+    towerGrave: { region: 'east', tx: 23, ty: 20 },   // (v1.54) die down there in Normal mode: your grave waits outside the tower
     hallEndLine: 'hallEnd',
     endLine: 'storeEnd',
     piece: 'mainQuest1', primer: 'primer:1',   // (v1.44) what the quiet room's box gives (data/spell.js)

@@ -574,6 +574,31 @@ Object.assign(FUP.questData.quests, {
         say: 'You tell him about the field, the boat in the moment, the lighthouse and the note. "Across the sea," he says. "The way across is still there." He doesn\'t say anything else for a long time. Out on the farm, Pip is already digging.' },
     ] },
 
+  // v1.54-v1.55 (plans/MQ7.md, story/MAIN_QUEST_LINE.md 2c Quest 7): Main Quest 7 "What Rowan Kept" (name Jesus's, 2026-12-02).
+  // Rowan's family in Ledgerwick have the rest of his last letter: he settled by the old stone tower to watch over it.
+  // Gran's key opens the iron hatch under the tower's junk (data/region_east.js); the elders' rooms below (data/raid.js
+  // store.towerOrder): Tower Warders, the gate corridor, the Tower Heavy, the tower's guardian (a final exam), the quiet room
+  // (the treaty's terms, piece 7), a chute home. Approved wording: plans/MQ7_wording_draft.md. Every other line is a STAND-IN.
+  mainQuest7: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'What Rowan Kept',
+    req: { skills: { melee: 48 }, facts: { 'quest:mainQuest6': 1 } },
+    text: 'Six pieces. Rowan\'s family in Ledgerwick have written to the Old-timer: they still have the rest of Rowan\'s last letter.',
+    reward: { coins: 3800, xp: { melee: 2500 } },
+    steps: [
+      { talk: 'oldtimer', log: 'Rowan\'s family kept the whole of his last letter. They want someone who\'ll know what it means to read it. Go east.',
+        say: '"Six pieces. And six times you came back in one piece, which I didn\'t bet on. Rowan\'s family wrote to me. Their side kept his last letter, the whole of it, not the half that stopped in the marsh. They want someone to read it who\'ll know what it means. Go east." Ledgerwick again. At least the serpent\'s had time to forget you.' },
+      { talk: 'rowanfamily', goal: 'Go east to Ledgerwick and see Rowan\'s family', log: 'The rest of Rowan\'s letter: he found the stone tower his grandfather told him about, and stayed to keep watch over it.',
+        paper: 'The rest of Rowan\'s letter:\n\n"...morning. Dear Gwendy, I\'ve found it. The stone tower Grandfather told me about, back when I thought he was only telling stories. It\'s in the middle of a little town now. They keep turnips in it.\nI\'m staying. Someone of ours should be near it, he said, until someone comes with the key. I don\'t know what\'s under it and I won\'t try to find out. Keep the key safe. Don\'t tell anyone why. I\'m not sure I could tell them."',
+        say: 'They bring out the letter, folded small and soft with age. "He never sent it. It was in his things." They point across the square at the old stone tower. "That one. Still turnips, mostly."' },
+      { search: { region: 'east', tx: 23, ty: 19, name: 'the old stone tower', label: '🗝️ Look inside the tower', icon: '🗝️' },
+        goal: 'Look inside the old stone tower in the middle of Ledgerwick', log: 'Under the junk in the tower: an iron hatch. Gran\'s key opened it.',
+        say: 'Old crates, older sacks, and a smell that\'s been here longer than the town. Under it all: an iron hatch. You try Gran\'s key. The key turns like it\'s been waiting. It probably has.',
+        give: { fact: 'tower:hatchOpen' } },
+      { event: 'towerPiece', goal: 'Go down the hatch: get past the elders\' guards and whatever guards the end (only magic finishes it)',
+        log: 'Under the tower: the treaty\'s terms, the note about the time they spent with her, and the seventh piece. A chute took you home.' },
+      { talk: 'oldtimer', goal: 'Ride the chute home and tell the Old-timer', log: 'You told the Old-timer what Rowan kept.',
+        say: 'You tell him about the tower, the terms and the note under them, and give him Rowan\'s letter. He reads Rowan\'s letter twice and doesn\'t say anything for a while. Then he pays you, which is how he says thank you.' },
+    ] },
+
   // ---------------- Pip the Seed Seller ----------------
   // Pip believes nothing he hasn't seen. Not dragons, not the sea.
   neverSeenSea: { kind: 'quest', from: 'seeds', difficulty: 'easy', length: 'medium', name: 'Never Seen the Sea',

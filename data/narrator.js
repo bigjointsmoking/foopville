@@ -562,6 +562,25 @@ FUP.narrator = {
   lampCrabGlow: ['The {enemy} soaks up the lamp\'s glare and shines. Your hits slide right off. (✨ Cast Draw.)'],   // v1.53 PLACEHOLDER
   learnDraw: ['It pulls. Not at your hand: at something under your hand. You\'ve felt that before. Now you know what to do with it.'],   // v1.52, approved
   lampCrabDrawn: ['The glow comes off the {enemy} like a sheet off a bed. Underneath, just a very big, very annoyed crab.'],   // v1.53 PLACEHOLDER
+  // v1.54-v1.55 (plans/MQ7.md, Main Quest 7): under Ledgerwick's tower. Approved: towerPapers, towerPieceTake (plans/MQ7_wording_draft.md).
+  // Every other line here is a STAND-IN (GAME_DESIGN 21 'v1.55').
+  towerEnter: ['Down the hatch, down a ladder, into the dark. Wood and iron stand in a ring, rods raised, little lights at the tips. They were waiting for someone. You\'ll do.'],
+  towerGatesEnter: ['A long corridor. Iron gates hang over it in slots, and every so often one of them drops. Watch for the shaking. Stay off that row.'],
+  towerGateHit: ['The gate comes down on you. It\'s heavier than it looks, and it looks very heavy.', 'Iron, from above, at speed. You should have waited.'],
+  towerGuardianEnter: ['The biggest one yet. A little of every guard you\'ve met, bolted into one. It turns its round face toward you and waits.'],
+  towerGuardianStart: ['It plants its feet and the air pushes outward. The elders built this one last, and they built it to test you.'],
+  towerGuardianWin: ['It kneels. Not falls: kneels. Then it goes still, and the far door opens with a soft click.'],
+  towerStage1: ['It reaches for its loose wood. It\'s going to start putting itself back together. Fire might stop that.'],
+  towerStage2: ['Your blows have done all they can. What\'s left of it won\'t fall to a sword. (Cast a spell.)'],
+  towerOnlyMagic: ['Your blow lands and does nothing. It waits. Swords got you this far. Not the rest of the way. (Cast a spell.)'],
+  towerQuietEnter: ['A quiet room. Papers on the wall, a desk, and something on a stand by the far wall, humming.'],
+  towerPapers: ['They didn\'t just pay her. They kept her company. Nobody ever wrote that part on a statue.'],   // approved
+  towerPieceTake: ['Seven pieces. One spell. Still sealed, still humming, still not telling you what it\'s for. Typical.'],   // approved
+  towerEnd: ['Behind the stand, a chute. The elders really did love a chute. Down you go, all the way home.'],
+  warderWard: ['A rod lifts and a pale light settles over the {enemy}. Your hits are going to slide off that. (✨ Cast Draw.)'],
+  warderDrawn: ['You pull the Ward off the {enemy} like a coat off a peg. Just wood and iron again.'],
+  heavyWind: ['The {enemy} hauls its maul back. Something big is coming. A Push would buy you time.'],
+  heavyReady: ['The {enemy}\'s maul is all the way back. Next move, it comes down. Defend!'],
   hallEnter: ['Down the stair, into the dark. It smells of old smoke and older dust. Somebody practised something down here. A lot.'],   // v1.50 PLACEHOLDER
   hallLessonEnter: ['A quiet room. A reading stand. Something on it is waiting for you.'],   // v1.50 PLACEHOLDER
   hallAlcoveEnter: ['Behind the Teacher\'s room, a small alcove. A niche in the wall, humming.'],   // v1.50 PLACEHOLDER

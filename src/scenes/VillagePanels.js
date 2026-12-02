@@ -57,7 +57,7 @@ FUP.villagePanels = {
   },
   // A button that runs fn, saves, then redraws the panel.
   pBtn(x, y, w, h, label, fn, opts = {}) {
-    const b = FUP.ui.button(this, x, y, w, h, label, () => { fn(); if (this.panel) { FUP.save.write(); this.renderPanel(); } }, { size: 14, ...opts });
+    const b = FUP.ui.button(this, x, y, w, h, label, () => { fn(); if (this.panel && this.panel.paper) { FUP.save.write(); return; } if (this.panel) { FUP.save.write(); this.renderPanel(); } }, { size: 14, ...opts });   // (v1.54) a quest note just opened (Rowan's letter): the window redraws when you put it down
     for (const o of [b.rect, b.txt, b.icon]) if (o) { this.panel.add(o); o.setScrollFactor(0).setDepth(20002); }
     b.txt.setDepth(20003);
     if (opts.disabled) b.setEnabled(false);

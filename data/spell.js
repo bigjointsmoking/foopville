@@ -27,7 +27,9 @@ FUP.spellData = {
     { quest: 'mainQuest3', word: 'SEALED' },
     { quest: 'mainQuest4', word: 'SEALED' },
     { quest: 'mainQuest5', word: 'SEALED' },
-    { quest: 'mainQuest6', word: 'SEALED' },   // v1.53: the sixth piece, the lighthouse's "spare part" on Lamp Rock (Main Quest 6)   // v1.51: the fifth piece, behind the Teacher in the elders' practice hall (Main Quest 5)   // v1.49: the fourth piece, from behind the portrait in Castle Leftover (Main Quest 4)   // v1.47: the third piece, from the lookout hut on Windy Ridge (Main Quest 3). Sealed like 1 and 2
+    { quest: 'mainQuest6', word: 'SEALED' },
+    { quest: 'mainQuest7', word: 'SEALED' },   // v1.55: the seventh and last piece, under Ledgerwick's old stone tower (Main Quest 7)
+    // (piece 6, older notes:) v1.53: the sixth piece, the lighthouse's "spare part" on Lamp Rock (Main Quest 6)   // v1.51: the fifth piece, behind the Teacher in the elders' practice hall (Main Quest 5)   // v1.49: the fourth piece, from behind the portrait in Castle Leftover (Main Quest 4)   // v1.47: the third piece, from the lookout hut on Windy Ridge (Main Quest 3). Sealed like 1 and 2
   ],
   // v1.44: the elders' primer, one page per hiding place (Jesus: on the ✨ Spell page, kept like spell pieces). Approved wording.
   primer: [
@@ -47,6 +49,6 @@ FUP.spellData = {
     'Four. The page is warm now. Probably fine.',
     'Five. The words have started arguing with each other.',
     'Six. One gap left. The page is holding its breath.',
-    'The spell is whole. Whatever it does, it does it to dragons.',
+    'Seven pieces. One spell. Still sealed, still humming, still not telling you what it\'s for. Typical.',   // v1.55: Main Quest 7's approved line (plans/MQ7_wording_draft.md)
   ],
 };

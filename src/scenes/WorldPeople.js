@@ -21,7 +21,7 @@ Object.assign(WorldScene.prototype, {
   // (v1.50) The stair down into the practice hall (Main Quest 5)
   drawStair(o) {
     const c0 = this.tiles.center(o.tx, o.ty);
-    FUP.ui.sprite(this, c0.x, c0.y, 'hall_stair', '🪜', 28).setDepth(c0.y - 20);
+    FUP.ui.sprite(this, c0.x, c0.y, o.sprite || 'hall_stair', '🪜', 28).setDepth(c0.y - 20);   // (v1.54) the tower's hatch has its own picture
     this.spots.push({ kind: 'stair', o, x: c0.x, y: c0.y, label: o.label || 'Go down' });
   },
   // (v1.42) Signs whose fact just came true while you're here (the Shrine Keeper kneels after its fight): draw them now
@@ -348,7 +348,8 @@ Object.assign(WorldScene.prototype, {
     }
     if (s.kind === 'stair') {   // (v1.50) down into the practice hall: a raid of its own rooms (src/systems/raid.js startHall)
       this.saveHere(); this.leaving = true; FUP.audio.sfx('step');
-      FUP.raid.startHall(this.f);
+      if (s.o.run === 'tower') FUP.raid.startTower();   // (v1.54) down the hatch under Ledgerwick's tower (starts a trip: Ledgerwick is safe)
+      else FUP.raid.startHall(this.f);
       this.cameras.main.fadeOut(400, 0, 0, 0);
       this.time.delayedCall(420, () => this.scene.start('Raid', {}));
       return;

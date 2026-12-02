@@ -867,6 +867,55 @@ FUP.enemies = {
       move: { name: 'Soaks Up the Light', type: 'glare', tell: '💡', tellText: 'Glowing with the lamp\'s light (Draw it off!)' } },
   },
 
+  // ---------- v1.54-v1.55 (plans/MQ7.md): the elders' guards under Ledgerwick's stone tower (Main Quest 7). Stand-in names ----------
+  // Tower Warder: in groups of 2-3. Every `every` of its moves it casts Ward on ANOTHER warder (one that isn't warded yet):
+  // that one takes x`takenMult` damage for `turns` of its own moves, or until Draw pulls the ward off. Alone, it can't ward.
+  // Numbers (a step past the Store Sentry, Lv 30: 120 / 15 / 9, sized for Melee ~48) and lines PLACEHOLDERS.
+  towerWarder: {
+    name: 'Tower Warder', emoji: '🪄', size: 112, sprite: 'towerwarder', mapSprite: 'towerwarder_map',
+    maxHp: 190, atk: 23, def: 13, spd: 10, resolve: 0.5, noCharm: true,
+    xp: 220, coins: 50, boss: false, weak: 'fire', resists: ['frost'],
+    moves: [
+      { name: 'Rod Jab', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Ironbound Bash', type: 'attack', power: 1.4, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'wardOthers', every: 3, takenMult: 0.3, turns: 3,
+      move: { name: 'Casts Ward', type: 'wardAlly', tell: '✨', tellText: 'Casting Ward on another guard (Draw it off!)' } },
+  },
+  // Tower Heavy: spends 2 moves winding up (shown), then a huge hit. Push delays it (its turn bar drops back);
+  // Defend it for a Perfect Block counter. Numbers PLACEHOLDERS.
+  towerHeavy: {
+    name: 'Tower Heavy', emoji: '🔨', size: 140, sprite: 'towerheavy', mapSprite: 'towerheavy_map',
+    maxHp: 280, atk: 25, def: 12, spd: 8, resolve: 0.5, noCharm: true,
+    xp: 300, coins: 70, boss: false, weak: 'fire', resists: ['frost'],
+    moves: [
+      { name: 'Maul Swing', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Shoulder Charge', type: 'attack', power: 1.3, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    say: { counter: 'bigCounter' },
+    signature: { id: 'charge', every: 4, windUps: 2,
+      windMove: { name: 'Winds Up', type: 'windUp', tell: '🔨', tellText: 'Winding up a huge hit (Push delays it, Defend blocks it)' },
+      hitMove: { name: 'The Big Maul', type: 'chargeHit', power: 3.0, counterMult: 2, tell: '🔨', tellText: 'THE BIG MAUL (Defend!)' } },
+  },
+  // The tower's guardian: a final exam, one trick from each earlier guardian, one phase at a time.
+  // Phase 1 (from the start): the PUSH-BACK every `every` moves (your next hit does half, like the store's guardian).
+  // Phase 2 (below stages[0]): REBUILDS itself every `every` moves unless fire hit it since its last rebuild (like the Ridge Keeper).
+  // Phase 3 (below stages[1]): ONLY MAGIC hurts it (like the Teacher). Phases never go back, even after a rebuild.
+  // One-time fight (stays beaten for that life), no rare drop, no rematch. Numbers (a step past the Lamp Crab, Lv 44) and lines PLACEHOLDERS.
+  towerGuardian: {
+    name: 'The Tower\'s Guardian', emoji: '🗿', size: 210, sprite: 'towerguardian', mapSprite: 'towerguardian_map',
+    maxHp: 760, atk: 25, def: 14, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, ownLevel: true, level: 48,
+    xp: 1300, coins: 300, boss: false, weak: 'fire', resists: ['frost'],
+    say: { start: 'towerGuardianStart', win: 'towerGuardianWin', counter: 'bigCounter' },
+    moves: [
+      { name: 'Iron Fist', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Beam Swing', type: 'attack', power: 1.6, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'exam', stages: [0.6, 0.15], every: 3, healPct: 0.15,
+      pushMove: { name: 'Push Back', type: 'pushBack', power: 1.1, tell: '🌀', tellText: 'Pushing you back (your next hit is weaker)' },
+      rebuildMove: { name: 'Pulls Its Wood Back On', type: 'rebuild', tell: '🪵', tellText: 'About to rebuild itself (hit it with fire first!)' } },
+  },
+
   // ---------- The Causeway Serpent (v1.39, archive/plans-done/OT.md OT-B; Jesus 2026-11-26/27) ----------
   // A plain swamp monster (no paperwork jokes) in the deep channel where the old causeway crosses at the Marsh's east edge.
   // Beat it once and the road east opens for that life. About the Senior Partner's strength (Melee ~18).

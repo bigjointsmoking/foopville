@@ -61,6 +61,18 @@ FUP.raid = Object.assign(FUP.tilemap(() => FUP.raid.room(), '#kd<h'), {
     this.enter(f, 0, rng);
   },
 
+  // ---------- Under Ledgerwick's tower (v1.54, data/raid.js store.towerOrder; Main Quest 7) ----------
+  // Down the iron hatch in the tower: a raid of the tower's rooms only, ending in a chute home. Ledgerwick is safe,
+  // so going down starts a trip first (the rooms are dangerous, like any raid).
+  startTower(rng = Math.random) {
+    if (!FUP.run.forest) { FUP.world.startTrip(); FUP.run.forest.area = 'east'; }
+    const f = FUP.run.forest;
+    FUP.facts.set('region:tower', 1);
+    f.raid = { rooms: FUP.raidData.store.towerOrder.slice(), index: 0, room: null, spored: 0, tower: true };
+    this.enter(f, 0, rng);
+    return f;
+  },
+
   // Walk into room i of the raid. Rooms are one-way, so each one starts fresh.
   enter(f, i, rng = Math.random) {
     const R = f.raid;
@@ -137,7 +149,7 @@ FUP.raid = Object.assign(FUP.tilemap(() => FUP.raid.room(), '#kd<h'), {
         seen.add(k); queue.push({ tx: nx, ty: ny });
       }
     }
-    for (const ch of '>tsmbpiwuA123xLqj') for (const s of this.find(ch)) if (!seen.has(s.tx + ',' + s.ty)) problems.push(`${a.name}: "${ch}" at ${s.tx},${s.ty} can't be reached`);
+    for (const ch of '>tsmbpiwuA123xLqjvy') for (const s of this.find(ch)) if (!seen.has(s.tx + ',' + s.ty)) problems.push(`${a.name}: "${ch}" at ${s.tx},${s.ty} can't be reached`);
     if (a.kind !== 'office' && this.find('>').length !== 1) problems.push(`${a.name}: needs exactly one ">" exit`);
     if (a.kind === 'office' && this.find('L').length !== 1) problems.push(`${a.name}: needs the Guardian "L"`);
     if (a.hazard === 'shelves' && !this.find('w').length) problems.push(`${a.name}: no shelf aisle ("w")`);

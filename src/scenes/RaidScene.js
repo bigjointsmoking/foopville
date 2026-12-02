@@ -15,7 +15,7 @@ class RaidScene extends WorldScene {
     const R = FUP.raid, T = R.size();
     this.f = FUP.run.forest;
     this.raid = this.f.raid;
-    FUP.facts.set('region:raid', 1);   // the collection log's Areas page (E2)
+    if (!this.raid.tower) FUP.facts.set('region:raid', 1);   // the collection log's Areas page (E2) (v1.54: not for the rooms under Ledgerwick's tower)
     R.use(this.raid.rooms[this.raid.index]);
     this.tiles = R;
     this.A = this.raid.room;            // this room's state (enemies, cracks, where you stand)
@@ -63,11 +63,12 @@ class RaidScene extends WorldScene {
     const n = this.raid.index + 1, total = this.raid.rooms.length;
     if (this.info.kind === 'office') return this.info.name;
     if (this.raid.hall) return `${this.info.name} (Hall ${n}/${total})`;   // (v1.50) the practice hall
+    if (this.raid.tower) return `${this.info.name} (Tower ${n}/${total})`;   // (v1.54) under Ledgerwick's tower
     if (this.raid.store && n > this.raid.storeStart) return `${this.info.name} (Store ${n - this.raid.storeStart}/${total - this.raid.storeStart})`;   // (v1.43)
     return `${this.info.name} (${n}/${total - 1})`;
   }
   // The raid's numbers, or the elders' store's (v1.43)
-  zone() { return FUP.raid.isStore(this.A.id) ? FUP.raidData.store : FUP.raidData; }
+  zone() { const S = FUP.raidData.store; return this.raid.tower ? { ...S, ...S.towerZone } : FUP.raid.isStore(this.A.id) ? S : FUP.raidData; }   // (v1.54) the tower's guards are built for Melee ~48
   fogData() { return FUP.gear.withSight(FUP.raidData.fog); }
 
   // ---------- Arriving, or coming back from a fight ----------
@@ -98,7 +99,7 @@ class RaidScene extends WorldScene {
   // First steps into a room: the door behind you slams shut.
   arriveFresh() {
     const kind = this.info.kind;
-    this.say(this.raid.index === 0 && !this.raid.hall ? 'raidEnter' : this.info.enterLine ? this.info.enterLine : FUP.raid.isStore(this.A.id) && kind === 'fight' ? 'storeFightRoom' : this.info.hazardLine ? this.info.hazardLine
+    this.say(this.raid.index === 0 && !this.raid.hall && !this.raid.tower ? 'raidEnter' : this.info.enterLine ? this.info.enterLine : FUP.raid.isStore(this.A.id) && kind === 'fight' ? 'storeFightRoom' : this.info.hazardLine ? this.info.hazardLine
       : kind === 'office' ? 'officeEnter' : kind === 'fight' ? 'raidFightRoom' : 'raidHazard_' + this.info.hazard);
     if (this.backDoor) {
       const d = this.backDoor;
@@ -267,7 +268,7 @@ class RaidScene extends WorldScene {
 
   // (v1.43) The end of the elders' store (v1.44: the quiet room's chute): all the way home.
   storeEnd() {
-    this.say(this.raid.hall ? FUP.raidData.store.hallEndLine : FUP.raidData.store.endLine);   // (v1.50) the practice hall's chute
+    this.say(this.raid.tower ? FUP.raidData.store.towerEndLine : this.raid.hall ? FUP.raidData.store.hallEndLine : FUP.raidData.store.endLine);   // (v1.50) the practice hall's chute (v1.54: the tower's)
     this.time.delayedCall(1800, () => {
       this.cameras.main.fadeOut(600, 0, 0, 0);
       this.time.delayedCall(620, () => { if (FUP.run.forest) FUP.run.finishRun(); FUP.save.write(); this.scene.start('Village', { from: 'run' }); });
@@ -360,7 +361,33 @@ class RaidScene extends WorldScene {
       const beam = this.info.beams;   // (v1.43) the store's swinging beams: bigger, wood with an iron band, no steam
       return { ...p, rod: this.add.graphics(), bob: this.add.circle(0, 0, beam ? 22 : 15, C.pipe).setStrokeStyle(beam ? 6 : 4, C.pipeDark), steam: this.add.circle(0, 0, 8, C.steam, beam ? 0 : 0.5) };
     });
+    // (v1.54) Dropping iron gates (under Ledgerwick's tower): one per row, on its own timer
+    this.gates = (this.info.gates || []).map(gt => {
+      const row = R.rows()[gt.row];
+      return { ...gt, x0: row.indexOf('.') * T, x1: (row.lastIndexOf('.') + 1) * T, y: gt.row * T, g: this.add.graphics().setDepth(gt.row * T + T + 12), cycle: -1 };
+    });
     this.updateHazards(0);
+  }
+
+  // (v1.54) Where a gate is in its cycle: 'up', 'warn' (shaking: get off that row) or 'down'
+  gateState(gt, t) {
+    const G = FUP.raidData.gates, ph = ((t + gt.offset) % gt.every + gt.every) % gt.every;
+    return { state: ph >= gt.every - G.down ? 'down' : ph >= gt.every - G.down - G.warn ? 'warn' : 'up', cycle: Math.floor((t + gt.offset) / gt.every) };
+  }
+  drawGate(gt, state, t) {
+    const T = FUP.raid.size(), C = FUP.raidData.colors, g = gt.g, w = gt.x1 - gt.x0;
+    g.clear();
+    g.fillStyle(C.pipeDark); g.fillRect(gt.x0, gt.y - 4, w, 6);   // the slot it hangs in
+    if (state === 'up') return;
+    if (state === 'warn') {
+      g.fillStyle(FUP.look.num('x'), 0.25 + 0.15 * Math.sin(t * 40)); g.fillRect(gt.x0, gt.y, w, T);   // the shadow on the row
+      g.fillStyle(C.pipe); g.fillRect(gt.x0, gt.y + (Math.random() - 0.5) * 3, w, 6);                    // the gate's edge, shaking
+      return;
+    }
+    g.fillStyle(C.pipeDark, 0.35); g.fillRect(gt.x0, gt.y, w, T);
+    g.lineStyle(5, C.pipe);
+    for (let x = gt.x0 + 8; x < gt.x1; x += 16) g.lineBetween(x, gt.y, x, gt.y + T - 2);               // iron bars
+    g.lineStyle(6, C.pipeDark); g.lineBetween(gt.x0, gt.y + T * 0.35, gt.x1, gt.y + T * 0.35); g.lineBetween(gt.x0, gt.y + T - 4, gt.x1, gt.y + T - 4);
   }
 
   // (v1.44) The box under the quiet room's reading stand: the Sealed Page (spell piece 1) and the first primer page,
@@ -484,6 +511,14 @@ class RaidScene extends WorldScene {
       p.rod.lineStyle(4, FUP.raidData.colors.pipe); p.rod.lineBetween(b.x, railY, b.x, b.y);
       if (this.hz >= this.safeUntil && Math.hypot(px - b.x, py - b.y) < (this.info.hit || D.pipes.hit)) this.pipeHit();
     }
+
+    // (v1.54) Dropping iron gates: under one while it's down = hurt and knocked back (once per drop)
+    for (const gt of this.gates || []) {
+      const { state, cycle } = this.gateState(gt, t);
+      if (state !== gt.last) { if (state === 'down') { FUP.audio.sfx('guard'); FUP.fx.shake(this, 'trap'); } gt.last = state; }
+      this.drawGate(gt, state, t);
+      if (state === 'down' && gt.cycle !== cycle && !this.falling && Math.floor(py / T) === gt.row && px >= gt.x0 && px <= gt.x1) { gt.cycle = cycle; this.pipeHit(D.gates); }
+    }
   }
 
   sporeHit() {
@@ -512,9 +547,9 @@ class RaidScene extends WorldScene {
   }
 
   // A pipe hit: hurt, knocked back toward the door you came in
-  pipeHit() {
-    const P = FUP.raidData.pipes, T = FUP.raid.size(), p = this.player;
-    this.safeUntil = this.hz + P.safeSeconds;
+  pipeHit(P = FUP.raidData.pipes) {   // (v1.54) a dropping gate uses its own numbers (data/raid.js gates)
+    const T = FUP.raid.size(), p = this.player;
+    this.safeUntil = this.hz + (P.safeSeconds || 1);
     this.hazardHurt(P.damage, this.info.hitLine || 'raidPipe');
     let ty = Math.floor(p.y / T);
     const tx = Math.floor(p.x / T);

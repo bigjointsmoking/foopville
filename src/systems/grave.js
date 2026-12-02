@@ -23,7 +23,10 @@ FUP.grave = {
     // Where: on the spot you fell in the Forest. Died in the raid: next to the hole in the Deep Woods.
     let region = f && f.area ? f.area : 'edge', spot = null;
     const A = f && f.areas[region];
-    if (f && f.raid) {
+    if (f && f.raid && f.raid.tower) {   // (v1.54) under Ledgerwick's tower: the grave waits outside the tower
+      const G = FUP.raidData.store.towerGrave;
+      region = G.region; F.use(region); spot = F.center(G.tx, G.ty);
+    } else if (f && f.raid) {
       if (A && A.hole) { F.use(region); spot = F.besideExit(A.hole); }
     } else if (A && A.player) {
       spot = { x: A.player.x, y: A.player.y };

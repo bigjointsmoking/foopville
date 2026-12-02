@@ -182,6 +182,7 @@ Object.assign(BattleScene.prototype, {
     if (sig && sig.id === 'bodyguard' && this.liveReal().some(o => o.bodyguard)) m *= sig.takenMult;
     if (sig && sig.id === 'escorted' && this.liveReal().some(o => o.key === sig.guards)) m *= sig.takenMult;   // (v1.45) Brask, while a House Bruiser stands
     if (sig && sig.id === 'glare' && e.glowing) m *= sig.takenMult;   // (v1.53) the Lamp Crab, glowing (Draw takes it off)
+    if (this.isWarded(e)) m *= e.warded.mult;   // (v1.54) a Tower Warder under another's Ward (Draw takes it off)
     if (sig && sig.id === 'scrapShield' && e.shieldUp) m *= sig.takenMult;   // (v1.19) the Scrap Goblin hides behind scrap
     if (sig && sig.id === 'shell' && !e.cracked) m *= sig.takenMult;         // (v1.19) the Rubble Crab's shell, until it cracks
     if (sig && sig.id === 'tuck' && e.tucked) m *= sig.takenMult;            // (v1.41) Old Mossback, pulled into its shell
@@ -200,10 +201,11 @@ Object.assign(BattleScene.prototype, {
 
   // Every bit of damage an enemy takes goes through here (counts toward contesting the Last Warning).
   applyDamage(e, amount, kind = 'melee') {
-    const ls = e.signature;   // (v1.50) the Teacher: below `below` of its HP, only magic hurts it
-    if (ls && ls.id === 'lesson' && kind !== 'magic' && e.hp - amount < e.maxHp * ls.below) {
-      amount = Math.max(0, e.hp - Math.ceil(e.maxHp * ls.below));
-      if (!this.saidLesson) { this.saidLesson = true; this.bigMoment('ONLY MAGIC NOW', FUP.ui.colors.info); this.time.delayedCall(300, () => { if (!this.over) this.say('teacherOnlyMagic', { enemy: e.name }); }); }
+    const ls = e.signature;   // (v1.50) the Teacher: below `below` of its HP, only magic hurts it (v1.55: so does the tower's guardian's last phase)
+    const below = ls && (ls.id === 'lesson' ? ls.below : ls.id === 'exam' ? ls.stages[ls.stages.length - 1] : null);
+    if (below && kind !== 'magic' && e.hp - amount < e.maxHp * below) {
+      amount = Math.max(0, e.hp - Math.ceil(e.maxHp * below));
+      if (!this.saidLesson) { this.saidLesson = true; this.bigMoment('ONLY MAGIC NOW', FUP.ui.colors.info); this.time.delayedCall(300, () => { if (!this.over) this.say(ls.id === 'exam' ? 'towerOnlyMagic' : 'teacherOnlyMagic', { enemy: e.name }); }); }
     }
     const before = e.hp;
     e.hp = Math.max(this.lesson ? 1 : 0, e.hp - amount);   // the lesson's dummy never falls over
@@ -280,7 +282,7 @@ Object.assign(BattleScene.prototype, {
   },
   // (v1.47) Something with fire hit this enemy (a fire Skill, fire ammo, a fire dish): the Ridge Keeper can't rebuild next time
   noteFire(e, element) {
-    if (!e || (element || '').toLowerCase() !== 'fire' || !e.signature || e.signature.id !== 'rebuild') return;
+    if (!e || (element || '').toLowerCase() !== 'fire' || !e.signature || !['rebuild', 'exam'].includes(e.signature.id)) return;   // (v1.55) + the tower's guardian
     if (!e.scorched && !this.over) { this.time.delayedCall(450, () => { if (!this.over && !e.gone) this.say('ridgeKeeperScorched', { enemy: e.name }); }); }
     e.scorched = true;
   },
@@ -308,6 +310,11 @@ Object.assign(BattleScene.prototype, {
     } else if (!this.saidShell) { this.saidShell = true; this.time.delayedCall(450, () => { if (!this.over) this.say((sig.lines || {}).tough || 'shellTough', { enemy: e.name }); }); }
   },
 
+  // (v1.54) A Tower Warder's Ward: on until Draw pulls it off or the warded one has made `turns` more moves
+  isWarded(e) { return !!(e && e.warded && (e.movesDone || 0) < e.warded.until); },
+  // The other warders this one could ward (not warded yet)
+  wardable(e) { return this.liveReal().filter(o => o !== e && o.signature && o.signature.id === 'wardOthers' && !this.isWarded(o)); },
+
   // ---------- Enemy plans ----------
   // A signature move this enemy wants to use next, or null (then it picks a normal move).
   planSignature(e) {
@@ -334,6 +341,17 @@ Object.assign(BattleScene.prototype, {
       if ((e.movesDone + 1) % sig.every === 0 && stage >= 1) return stage >= 2 && (e.tricksDone || 0) % 2 === 1 ? sig.scareMove : sig.pushMove;   // last stage: push, scare, push, scare...
     }
     if (sig.id === 'shieldwall' && !e.shielding && !this.liveReal().some(o => o.shielding)) return sig.move;   // (v1.43) nobody's shielding: this one raises its shield
+    if (sig.id === 'wardOthers' && (e.movesDone + 1) % sig.every === 0 && this.wardable(e).length) return sig.move;   // (v1.54) a Tower Warder wards another
+    if (sig.id === 'charge') {   // (v1.54) the Tower Heavy: winds up `windUps` moves (shown), then the big hit
+      if ((e.charging || 0) >= sig.windUps) return sig.hitMove;
+      if (e.charging || (e.movesDone + 1) % sig.every === 0) return sig.windMove;
+    }
+    if (sig.id === 'exam') {   // (v1.55) the tower's guardian: phase 1 pushes you back, phase 2 rebuilds, phase 3 only magic (applyDamage)
+      const stage = sig.stages.filter(t => e.hp <= Math.ceil(e.maxHp * t)).length;   // (at the only-magic floor counts as the last phase)
+      if (stage > (e.examStage || 0)) { e.examStage = stage; this.bigMoment(stage === 1 ? 'IT REBUILDS NOW' : 'ONLY MAGIC NOW', FUP.ui.colors.bad); this.say('towerStage' + stage, { enemy: e.name }); }
+      const st = e.examStage || 0;
+      if (st < 2 && (e.movesDone + 1) % sig.every === 0) return st === 0 ? sig.pushMove : sig.rebuildMove;
+    }
     if (sig.id === 'test') {   // (v1.42) the Shrine Keeper: it announces a big blow a turn ahead, then lands it
       if (e.blowNext) return sig.blowMove;
       if ((e.movesDone + 1) % sig.every === 0) return sig.warnMove;
@@ -500,6 +518,19 @@ Object.assign(BattleScene.prototype, {
         if (!this.over) { p.gauge = Math.min(p.gauge, m.stunGauge); this.popup(this.playerSprite, '😨 SCARED', 'bad', -70); this.say('wardenScare', { enemy: e.name }); }
         return true;
       }
+      case 'wardAlly': {   // (v1.54) a Tower Warder casts Ward on another warder: it takes much less until Draw pulls it off
+        const S = e.signature, list = this.wardable(e), o = list[Math.floor(Math.random() * list.length)];
+        if (!o) { this.popup(e.view, '✨ FIZZLES', 'info'); return true; }
+        o.warded = { mult: S.takenMult, until: (o.movesDone || 0) + S.turns };
+        this.popup(o.view, '✨ WARDED', 'info');
+        this.say('warderWard', { enemy: o.name });
+        return true;
+      }
+      case 'windUp':   // (v1.54) the Tower Heavy winds up: the big hit comes after the last wind-up
+        e.charging = (e.charging || 0) + 1;
+        this.popup(e.view, `🔨 WINDING UP ${e.charging}/${e.signature.windUps}`, 'info');
+        this.say(e.charging >= e.signature.windUps ? 'heavyReady' : 'heavyWind', { enemy: e.name });
+        return true;
       case 'raiseShield':   // (v1.43) a Store Sentry raises its iron shield: the other sentries take less until it's beaten
         e.shielding = true;
         for (const o of this.liveReal()) if (o !== e && o.nextMove && o.nextMove.type === 'raiseShield') this.planMove(o);   // only one shield at a time: the others think again
@@ -528,6 +559,10 @@ Object.assign(BattleScene.prototype, {
         e.tucked = true;
         this.popup(e.view, e.signature.popup || '🐢 SHELL', 'info');
         this.say((e.signature.lines || {}).tuck || 'mossbackTuck', { enemy: e.name });   // (v1.46) the Crag Lizard has its own
+        return true;
+      case 'chargeHit':   // (v1.54) ...and the Tower Heavy lets go. Defend it: Perfect Block + counter
+        e.charging = 0;
+        this.strike(e, m.power, true, false, m.counterMult || 1);
         return true;
       case 'snap': {   // ...and comes out with the big bite. Defend it: Perfect Block + counter
         e.tucked = false;
@@ -582,6 +617,7 @@ Object.assign(BattleScene.prototype, {
         return true;
       case 'rebuild': {   // (v1.47) the Ridge Keeper heals, unless fire hit it since its last rebuild (then the charred wood won't take)
         const S = e.signature, burnt = !!e.scorched;
+        if (S.id === 'exam' && e.hp <= Math.ceil(e.maxHp * S.stages[S.stages.length - 1])) { this.popup(e.view, '🪵 TOO LATE TO REBUILD', 'good'); return true; }   // (v1.55) the tower's guardian, already down to its last phase
         e.scorched = false;
         if (burnt) { this.popup(e.view, '🔥 CHARRED: IT WON\'T TAKE', 'good'); this.say('ridgeKeeperCharred', { enemy: e.name }); return true; }
         const heal = Math.min(e.maxHp - e.hp, Math.round(e.maxHp * S.healPct));
@@ -849,7 +885,7 @@ Object.assign(BattleScene.prototype, {
     if (e.chewing) f.push('📄 eating pages');
     if (e.dodge) f.push('🦋 dodgy');
     if (e.landed) f.push('🪶 on the ground');
-    if (e.hidden) f.push('❄️ hidden'); if (e.tucked) f.push((e.signature && e.signature.flag) || '🐢 in its shell'); if (e.glowing) f.push('💡 glowing'); if (e.passed) f.push(`🙇 weakened ×${e.passed}`); if (e.shielding) f.push('🛡️ shielding the others'); if (e.stunnedOpen) f.push('💫 stunned');   // (v1.31) Old Whitepaw   // (v1.29) the Highland Eagle
+    if (e.hidden) f.push('❄️ hidden'); if (e.tucked) f.push((e.signature && e.signature.flag) || '🐢 in its shell'); if (e.glowing) f.push('💡 glowing'); if (this.isWarded(e)) f.push('✨ warded'); if (e.charging) f.push(`🔨 winding up ${e.charging}/${e.signature.windUps}`); if (e.passed) f.push(`🙇 weakened ×${e.passed}`); if (e.shielding) f.push('🛡️ shielding the others'); if (e.stunnedOpen) f.push('💫 stunned');   // (v1.31) Old Whitepaw   // (v1.29) the Highland Eagle
     if (this.latched && this.latched.by === e) f.push('🦡 latched on');
     if (e.signature && e.signature.id === 'plates') f.push(this.platesOpen(e) ? '💔 plates cracked' : '🪨 stone plates');   // (v1.27) Jarvin
     const SH = e.bossRules && e.bossRules.shelves;

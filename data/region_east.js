@@ -10,7 +10,7 @@
 //
 // MAP KEY (like the Docks, data/region_docks.js):
 //   #  tree / wall (can't walk)   .  grass   =  path   ~  pond (can't walk)
-//   F  fishing water (can't walk; stand next to it)   C  the campfire
+//   F  fishing water (can't walk; stand next to it)   C  the campfire   W  the old stone tower (v1.54, can't walk)
 // Check with: tests/east_town.js
 // ============================================================
 window.FUP = window.FUP || {};
@@ -35,9 +35,9 @@ FUP.worldData.areas.east = {
       '======================================##',
       '======================================.#',
       '##.................==..................#',
-      '#..................==.................##',
-      '#..................==.................##',
-      '##.................==..........###....##',
+      '#..................==.WWW.............##',
+      '#..................==.WWW.............##',
+      '##.................==.WWW......###....##',
       '#..................==..........###....##',
       '##.....~~~F~~~.....==..................#',
       '##....~~~~~~~~~....==.....C...........##',
@@ -57,8 +57,12 @@ FUP.worldData.areas.east = {
     { kind: 'sign', tx: 3, ty: 12, text: 'LEDGERWICK. Population: counted. Dues: due. Have a pleasant stay. It will be itemised.' },
     { kind: 'sign', tx: 23, ty: 7, text: 'THE COUNTING HOUSE. Office of the Resident Receiver. All payments welcome. All payments expected.' },
     { kind: 'sign', tx: 27, ty: 11, text: 'REPOSSESSED GOODS. Everything here belonged to somebody. Now it belongs to a price tag.' },
+    { kind: 'stair', tx: 23, ty: 19, needFact: 'tower:hatchOpen', run: 'tower', sprite: 'tower_hatch', label: '🪜 Down the hatch' },   // v1.54 (MQ7): the elders' rooms under the tower
   ],
   landmarks: [['vil_house', 19, 6], ['vil_board', 6, 10], ['vil_shop', 29, 10]],   // placeholder pictures on the wall blocks
+  // v1.54 (plans/MQ7.md, Main Quest 7): the old stone tower in the middle of town, older than everything around it.
+  // The townsfolk store things in it; under the junk, an iron hatch Gran's key opens (fact tower:hatchOpen).
+  buildings: [{ sprite: 'ledger_tower', tx: 23.5, ty: 18, size: 150 }],
   trees: { tree_birch: 4, tree_round: 4, tree_pine: 2 },
   decorations: { deco_flowers: 0.06, deco_stump: 0.005, bush: 0.012 },
   ground: { ...FUP.look.mood('docks'), treeShade: 0.85, waterChars: '~F' },

@@ -670,7 +670,9 @@ class BattleScene extends Phaser.Scene {
       if (s.power) this.hitEnemy(e, s.power * bare, 180, false, { kind: 'spell', magic: true, element: s.element });
       if (s.push && !e.fake && !e.gone) { e.gauge -= s.push; this.popup(e.view, '💨 PUSHED', 'info', -40); }
       if (s.strip && !e.gone) {   // (v1.52) Draw: pulls its buffs, its burn and the Lamp Crab's glow off it
-        const before = (e.buffs || []).length + (e.burn ? 1 : 0) + (e.glowing ? 1 : 0);
+        const warded = this.isWarded(e);   // (v1.54) a Tower Warder's Ward comes off too
+        const before = (e.buffs || []).length + (e.burn ? 1 : 0) + (e.glowing ? 1 : 0) + (warded ? 1 : 0);
+        if (warded) { e.warded = null; this.bigMoment('WARD DRAWN!', FUP.ui.colors.good); this.say('warderDrawn', { enemy: e.name }); }
         e.buffs = (e.buffs || []).filter(b => !(b.mult > 1 && ['atk', 'def', 'spd'].includes(b.stat)));
         e.burn = null;
         if (e.glowing) { e.glowing = false; this.bigMoment('GLOW DRAWN!', FUP.ui.colors.good); this.say('lampCrabDrawn', { enemy: e.name }); }
