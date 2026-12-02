@@ -18,10 +18,17 @@ Object.assign(WorldScene.prototype, {
     if (o.solid) this.solid.push({ tx: o.tx, ty: o.ty });
     this.spots.push({ kind: 'sign', x: c0.x, y: c0.y, label: o.label || 'Read', text: o.text, o });
   },
+  // (v1.50) The stair down into the practice hall (Main Quest 5)
+  drawStair(o) {
+    const c0 = this.tiles.center(o.tx, o.ty);
+    FUP.ui.sprite(this, c0.x, c0.y, 'hall_stair', '🪜', 28).setDepth(c0.y - 20);
+    this.spots.push({ kind: 'stair', o, x: c0.x, y: c0.y, label: o.label || 'Go down' });
+  },
   // (v1.42) Signs whose fact just came true while you're here (the Shrine Keeper kneels after its fight): draw them now
   showNewSigns() {
     if (!this.feature('objects')) return;
     for (const o of this.info.objects || []) if (o.kind === 'sign' && o.needFact && FUP.facts.has(o.needFact) && !this._shownObjects.has(o)) { this._shownObjects.add(o); this.drawSign(o); }
+    for (const o of this.info.objects || []) if (o.kind === 'stair' && o.needFact && FUP.facts.has(o.needFact) && !this._shownObjects.has(o)) { this._shownObjects.add(o); this.drawStair(o); }   // (v1.50) the hall's stair
   },
 
   // ---------- Drawing (every visit: this screen is reused) ----------
@@ -44,6 +51,7 @@ Object.assign(WorldScene.prototype, {
       this._shownObjects.add(o);
       const c0 = at(o.tx, o.ty);
       if (o.kind === 'sign') this.drawSign(o);
+      if (o.kind === 'stair') this.drawStair(o);   // (v1.50) the stair under the melted square: down into the elders' practice hall
       if (o.kind === 'office') {   // a boss's office (v0.93: the Senior Partner): book a fight for a fee
         this.add.text(c0.x, c0.y, o.emoji || '🚪', { fontSize: '26px' }).setOrigin(0.5).setDepth(c0.y + 10);
         ui.text(this, c0.x, c0.y - 22, 'OFFICE', 10, c.ink, { stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(5000);
@@ -103,6 +111,7 @@ Object.assign(WorldScene.prototype, {
     this._qSig = sig;
     const center = (tx, ty) => this.tiles.center(tx, ty);
     this.drawGuests();
+    this.showNewSigns();   // (v1.50) e.g. the hall's stair, the moment the pages open it
     // (v1.49) A villager who steps away while a quest is on a step (the Leftover King, while his duel's ❗ stands there)
     for (const s of this.spots || []) if (s.kind === 'npc' && s.hide) {
       const a = FUP.quests.state.active[s.hide.quest], off = !!a && (a.step || 0) === s.hide.step;
@@ -324,7 +333,14 @@ Object.assign(WorldScene.prototype, {
     if (s.kind === 'shrine') { this.openShrine(); return; }
     if (s.kind === 'office') { this.openOffice(s.o); return; }
     if (s.kind === 'lair') { this.openLair(s.o); return; }
-    if (s.kind === 'worldRepair') { this.openWorldRepair(s.id); return; }   // (v1.46) the Rope Bridge
+    if (s.kind === 'worldRepair') { this.openWorldRepair(s.id); return; }
+    if (s.kind === 'stair') {   // (v1.50) down into the practice hall: a raid of its own rooms (src/systems/raid.js startHall)
+      this.saveHere(); this.leaving = true; FUP.audio.sfx('step');
+      FUP.raid.startHall(this.f);
+      this.cameras.main.fadeOut(400, 0, 0, 0);
+      this.time.delayedCall(420, () => this.scene.start('Raid', {}));
+      return;
+    }   // (v1.46) the Rope Bridge
     if (s.kind === 'stash') { this.digStash(s.room); return; }   // side rooms (E3, WorldSideRooms.js)
     if (s.kind === 'hank') { this.openHank(s.room); return; }
     if (s.kind === 'qsearch') { FUP.questUi.search(this, s, () => this.refreshQuestMarks(true)); return; }

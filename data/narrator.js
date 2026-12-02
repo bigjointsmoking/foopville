@@ -555,6 +555,16 @@ FUP.narrator = {
   stoneRolls: ['You catch the worst of it. The stone rolls off down the hill. The {enemy} sighs and plods after it. "Nearly there," he says, going the wrong way.'],
   stoneChase: ['The {enemy} is still walking after his stone.'],
   // v1.24: Staff Q5, Gravel-Hand Dunn (PLACEHOLDER lines)
+  magicFirstCast: ['A small flame, on purpose, from your own hand. Your ancestors would be proud. Your eyebrows less so.'],   // v1.51, approved
+  staffBack: ['The Blacksmith had the elders\' staff back. Somebody found it where you fell. It\'s in your storage at home. Try not to die on it again.'],   // v1.51 PLACEHOLDER
+  hallEnter: ['Down the stair, into the dark. It smells of old smoke and older dust. Somebody practised something down here. A lot.'],   // v1.50 PLACEHOLDER
+  hallLessonEnter: ['A quiet room. A reading stand. Something on it is waiting for you.'],   // v1.50 PLACEHOLDER
+  hallAlcoveEnter: ['Behind the Teacher\'s room, a small alcove. A niche in the wall, humming.'],   // v1.50 PLACEHOLDER
+  hallEnd: ['Behind the niche, a chute. Of course. The elders loved a chute. Down you go, all the way home.'],   // v1.50 PLACEHOLDER
+  hallPieceTake: ['The fifth piece. You\'ve learned more in one afternoon than the elders did in a year. You also cheated: you had their notes.'],   // v1.50, approved
+  teacherStart: ['A tall figure of wood and iron unfolds from the wall, holding something like a ruler. It looks at you the way every teacher has ever looked at you.'],   // v1.50 PLACEHOLDER
+  teacherWin: ['The Teacher lowers its ruler and nods, once. Somewhere, a very old gold star is implied.'],   // v1.50 PLACEHOLDER
+  teacherOnlyMagic: ['Your blow lands and does nothing. The Teacher waits. It won\'t fall to a sword. Not at the end. (Cast a spell.)'],   // v1.50 PLACEHOLDER
   kingStart: ['The Leftover King draws a sword older than the castle\'s roof, which isn\'t saying much. "Nobody touches the portrait. Nobody. En garde. Or whatever it is."'],   // v1.49 PLACEHOLDER
   kingWin: ['The Leftover King lowers his sword and, for the first time, looks old. "Fine. Fine. Look at the wretched thing."'],   // v1.49 PLACEHOLDER
   kingCalls: ['"FAMILY!" A relative appears from somewhere with a ladle. They do not look thrilled.', 'The King yells for help. A cousin sighs, puts down a book and picks up a chair leg.'],   // v1.49 PLACEHOLDER

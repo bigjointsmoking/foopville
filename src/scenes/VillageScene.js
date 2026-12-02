@@ -63,6 +63,7 @@ class VillageScene extends Phaser.Scene {
     FUP.save.write();
     FUP.audio.music('village');
     const a = this.arrive;
+    { const sb = FUP.magic && FUP.magic.restoreStaff(); if (sb) this.time.delayedCall(3200, () => { if (this.scene.isActive()) this.sayLine(sb); }); }   // (v1.51) the Blacksmith has the staff back
     if (a.lostRun) this.say('villageLostRun');
     else if (a.from === 'respawn') this.say('villageRespawn');
     else if (a.fresh) this.say('villageFirst', { name: FUP.run.hero.name });

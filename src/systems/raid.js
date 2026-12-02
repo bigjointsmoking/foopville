@@ -53,6 +53,14 @@ FUP.raid = Object.assign(FUP.tilemap(() => FUP.raid.room(), '#kd<h'), {
     this.enter(f, R.index + 1);
   },
 
+  // ---------- The practice hall (v1.50, data/raid.js store.hallOrder; Main Quest 5) ----------
+  // Down the stair under the melted square (Western Ruins): a raid of the hall's rooms only, ending in a chute home.
+  startHall(f, rng = Math.random) {
+    FUP.facts.set('region:hall', 1);
+    f.raid = { rooms: FUP.raidData.store.hallOrder.slice(), index: 0, room: null, spored: 0, hall: true };
+    this.enter(f, 0, rng);
+  },
+
   // Walk into room i of the raid. Rooms are one-way, so each one starts fresh.
   enter(f, i, rng = Math.random) {
     const R = f.raid;

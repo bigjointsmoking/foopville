@@ -190,6 +190,7 @@ FUP.quests = {
     }
     if (b.fragment && FUP.spell) { const r = FUP.spell.add(id || b.fragment); got.push(`✨ A piece of lost magic (${r.count}/${FUP.spell.size()}): see ✨ Spell in your 🎒 backpack`); this.spellLine = r.line; }
     if (b.primer && FUP.spell) { FUP.spell.add(b.primer); const P = (FUP.spellData.primer || []).find(p => p.id === b.primer); got.push(`📜 ${P ? P.name : 'A primer page'}: see ✨ Spell in your 🎒 backpack`); }   // (v1.45) an elders' primer page, kept like spell pieces
+    if (b.stepGear && FUP.gear) { const it = FUP.gear.fromShop(b.stepGear); if (FUP.run.addGear(it)) got.push(`${it.emoji} ${it.name} (in your backpack)`); else { FUP.house.state.gear = FUP.house.state.gear || []; FUP.house.state.gear.push(it); got.push(`${it.emoji} ${it.name} (sent home: backpack full)`); } }   // (v1.51) the staff
     if (b.gearDrop && FUP.gear) {   // a random piece of gear (The Bowl: early gear)
       const it = FUP.gear.rollDrop(true, Math.random, b.gearDrop.rarity || null, 1 / FUP.gearData.dropChance.boss, b.gearDrop.tier || 1);
       if (it) { if (FUP.run.addGear(it)) got.push(`${it.emoji} ${it.name} (in your backpack)`); else { FUP.house.state.gear = FUP.house.state.gear || []; FUP.house.state.gear.push(it); got.push(`${it.emoji} ${it.name} (sent home: backpack full)`); } }

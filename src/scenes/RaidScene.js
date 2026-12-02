@@ -62,6 +62,7 @@ class RaidScene extends WorldScene {
   hudLabel() {
     const n = this.raid.index + 1, total = this.raid.rooms.length;
     if (this.info.kind === 'office') return this.info.name;
+    if (this.raid.hall) return `${this.info.name} (Hall ${n}/${total})`;   // (v1.50) the practice hall
     if (this.raid.store && n > this.raid.storeStart) return `${this.info.name} (Store ${n - this.raid.storeStart}/${total - this.raid.storeStart})`;   // (v1.43)
     return `${this.info.name} (${n}/${total - 1})`;
   }
@@ -97,7 +98,7 @@ class RaidScene extends WorldScene {
   // First steps into a room: the door behind you slams shut.
   arriveFresh() {
     const kind = this.info.kind;
-    this.say(this.raid.index === 0 ? 'raidEnter' : this.info.enterLine ? this.info.enterLine : FUP.raid.isStore(this.A.id) && kind === 'fight' ? 'storeFightRoom' : this.info.hazardLine ? this.info.hazardLine
+    this.say(this.raid.index === 0 && !this.raid.hall ? 'raidEnter' : this.info.enterLine ? this.info.enterLine : FUP.raid.isStore(this.A.id) && kind === 'fight' ? 'storeFightRoom' : this.info.hazardLine ? this.info.hazardLine
       : kind === 'office' ? 'officeEnter' : kind === 'fight' ? 'raidFightRoom' : 'raidHazard_' + this.info.hazard);
     if (this.backDoor) {
       const d = this.backDoor;
@@ -266,7 +267,7 @@ class RaidScene extends WorldScene {
 
   // (v1.43) The end of the elders' store (v1.44: the quiet room's chute): all the way home.
   storeEnd() {
-    this.say(FUP.raidData.store.endLine);
+    this.say(this.raid.hall ? FUP.raidData.store.hallEndLine : FUP.raidData.store.endLine);   // (v1.50) the practice hall's chute
     this.time.delayedCall(1800, () => {
       this.cameras.main.fadeOut(600, 0, 0, 0);
       this.time.delayedCall(620, () => { if (FUP.run.forest) FUP.run.finishRun(); FUP.save.write(); this.scene.start('Village', { from: 'run' }); });
@@ -364,15 +365,17 @@ class RaidScene extends WorldScene {
 
   // (v1.44) The box under the quiet room's reading stand: the Sealed Page (spell piece 1) and the first primer page,
   // both kept like spell pieces (they survive a new life); Main Quest 1 moves on. Already have it: the box is empty.
+  // (v1.50) The practice hall's page and niche work the same way: their own piece / primer / quest event / line (data/raid.js).
   openBox(l) {
-    const S = FUP.spell, piece = FUP.raidData.store.piece, primer = FUP.raidData.store.primer;
-    const had = S.has(piece), waiting = FUP.quests.waitingFor('quietRoom');
+    const St = FUP.raidData.store, S = FUP.spell;
+    const piece = l.piece !== undefined ? l.piece : St.piece, primer = l.primer !== undefined ? l.primer : St.primer, ev = l.event || 'quietRoom';
+    const had = piece ? S.has(piece) : S.has(primer), waiting = FUP.quests.waitingFor(ev);
     if (had && !waiting) { this.readPaper(l.emptyText); return; }
-    S.add(piece); S.add(primer);   // (a new Hardcore life keeps its pieces, but the quest still counts the box)
-    if (waiting) FUP.quests.event('quietRoom');
+    if (piece) S.add(piece); if (primer) S.add(primer);   // (a new Hardcore life keeps its pieces, but the quest still counts it)
+    if (waiting) FUP.quests.event(ev);
     FUP.save.write();
     FUP.audio.sfx('fanfare');
-    this.readPaper(l.text + '\n\n✨ The Sealed Page and 📜 the first primer page: see ✨ Spell in your 🎒 backpack.', 'quietTake');
+    this.readPaper(l.text + '\n\n' + (l.got || '✨ The Sealed Page and 📜 the first primer page: see ✨ Spell in your 🎒 backpack.'), l.after || (l.event ? null : 'quietTake'));
   }
 
   // (v1.44) A paper in the quiet room: a card with the whole text (too long for the narrator). Tap anywhere to put it down;
@@ -396,7 +399,7 @@ class RaidScene extends WorldScene {
       const c = FUP.raid.center(l.tx, l.ty);
       if (Math.hypot(c.x - this.player.x, c.y - this.player.y) > FUP.raid.size() * 1.3) continue;
       this.A.read[i] = true;
-      if (l.box) { this.openBox(l); continue; }   // (v1.44) the quiet room's box
+      if (l.box || l.page) { this.openBox(l); continue; }   // (v1.44) the quiet room's box (v1.50: the hall's page and niche)
       const open = l.openText && FUP.raid.canOpenStore();
       if (this.info.kind === 'quiet') { this.readPaper(l.text, l.after); FUP.audio.sfx('questStep'); continue; }   // (v1.44) a paper: its own reading card
       this.say('raidLore', { item: open ? l.openText : l.text });

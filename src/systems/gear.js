@@ -20,6 +20,7 @@ FUP.gear = {
       rarity: d.chase ? 'Legendary' : d.starter ? 'Starter' : d.quest ? 'Quest' : 'Shop', color: d.chase ? '#f0d06a' : d.quest ? '#9ad0f0' : '#f1ead2',
       sell: d.chase ? FUP.gearData.chaseSell : d.quest ? (d.sell || 1) : Math.floor((d.price || 0) * FUP.gearData.sellShare),
       tier: d.tier || 1, effect: d.effect || null,
+      staff: !!d.staff,   // (v1.51) the elders' staff: spells, not shots
     };
   },
 
@@ -62,7 +63,7 @@ FUP.gear = {
 
   // Everything you're wearing, added up. Missing stats count as 0.
   totals() {
-    const t = { atk: 0, ratk: 0, def: 0, hp: 0, spd: 0, crit: 0, rizz: 0, heal: 0, resistPoison: 0, resistFire: 0, stealLess: 0, satchel: 0, sight: 0, effects: [] };
+    const t = { atk: 0, ratk: 0, matk: 0, def: 0, hp: 0, spd: 0, crit: 0, rizz: 0, heal: 0, resistPoison: 0, resistFire: 0, stealLess: 0, satchel: 0, sight: 0, effects: [] };
     const eq = (FUP.run && FUP.run.equipped) || {};
     for (const slot of FUP.gearData.slots) {
       const it = eq[slot];
@@ -161,6 +162,7 @@ FUP.gear = {
     const out = [];
     if (stats.atk) out.push(`+${stats.atk} ATK`);
     if (stats.ratk) out.push(`+${stats.ratk} Ranged ATK`);
+    if (stats.matk) out.push(`+${stats.matk} Magic ATK`);   // (v1.51) the staff
     if (stats.def) out.push(`+${stats.def} DEF`);
     if (stats.hp) out.push(`+${stats.hp} HP`);
     if (stats.spd) out.push(`${pct(stats.spd)} speed`);

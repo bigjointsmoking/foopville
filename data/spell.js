@@ -25,7 +25,8 @@ FUP.spellData = {
     { quest: 'mainQuest1', word: 'SEALED' },
     { quest: 'mainQuest2', word: 'SEALED' },   // v1.45: the second piece, from the Iron House box (Main Quest 2). Sealed like piece 1 (approved)   // v1.44: the Sealed Page, from the quiet room (Main Quest 1). It can't be read yet. Word PLACEHOLDER
     { quest: 'mainQuest3', word: 'SEALED' },
-    { quest: 'mainQuest4', word: 'SEALED' },   // v1.49: the fourth piece, from behind the portrait in Castle Leftover (Main Quest 4)   // v1.47: the third piece, from the lookout hut on Windy Ridge (Main Quest 3). Sealed like 1 and 2
+    { quest: 'mainQuest4', word: 'SEALED' },
+    { quest: 'mainQuest5', word: 'SEALED' },   // v1.51: the fifth piece, behind the Teacher in the elders' practice hall (Main Quest 5)   // v1.49: the fourth piece, from behind the portrait in Castle Leftover (Main Quest 4)   // v1.47: the third piece, from the lookout hut on Windy Ridge (Main Quest 3). Sealed like 1 and 2
   ],
   // v1.44: the elders' primer, one page per hiding place (Jesus: on the ✨ Spell page, kept like spell pieces). Approved wording.
   primer: [
@@ -33,6 +34,7 @@ FUP.spellData = {
     { id: 'primer:2', name: 'The Second Lesson', text: 'What you feel, you can hold. Close your hand around it slowly, the way you would hold something small and alive. If it pulls away, let it go. It will come back. (The rest of the lesson is on pages you don\'t have.)' },   // v1.45, approved
     { id: 'primer:3', name: 'The Third Lesson', text: 'What you hold, you can move. Not far. Not fast. Ask it, don\'t push it. If you push, it will push back, and it is stronger than you. (The rest of the lesson is on pages you don\'t have.)' },   // v1.47, approved
     { id: 'primer:4', name: 'The Fourth Lesson', text: 'What you move, you can shape. Slowly. Give it a form it already wants: a flame wants to rise, water wants to fall. Don\'t argue with it. (The rest of the lesson is on pages you don\'t have.)' },   // v1.49, approved
+    { id: 'primer:5', name: 'The Fifth Lesson', text: 'Now do it all at once. Feel it. Hold it. Move it. Shape it. And when it\'s done, let it go, and thank it. It was never yours. That\'s the whole of the first lesson. Now practise.' },   // v1.51, approved
   ],
   // Pieces the old story quests used to give (cut or changed in v1.38): cleared from old saves on load.
   retired: ['tollRecords', 'theBowl', 'oldAccounts', 'archivist', 'rightForm'],

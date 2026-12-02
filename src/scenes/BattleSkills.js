@@ -199,10 +199,15 @@ Object.assign(BattleScene.prototype, {
 
   // Every bit of damage an enemy takes goes through here (counts toward contesting the Last Warning).
   applyDamage(e, amount, kind = 'melee') {
+    const ls = e.signature;   // (v1.50) the Teacher: below `below` of its HP, only magic hurts it
+    if (ls && ls.id === 'lesson' && kind !== 'magic' && e.hp - amount < e.maxHp * ls.below) {
+      amount = Math.max(0, e.hp - Math.ceil(e.maxHp * ls.below));
+      if (!this.saidLesson) { this.saidLesson = true; this.bigMoment('ONLY MAGIC NOW', FUP.ui.colors.info); this.time.delayedCall(300, () => { if (!this.over) this.say('teacherOnlyMagic', { enemy: e.name }); }); }
+    }
     const before = e.hp;
     e.hp = Math.max(this.lesson ? 1 : 0, e.hp - amount);   // the lesson's dummy never falls over
     e.dmgBy = e.dmgBy || { melee: 0, ranged: 0 };            // v1.01: who hurt it (its XP is split by this)
-    e.dmgBy[kind] += before - e.hp;
+    e.dmgBy[kind] = (e.dmgBy[kind] || 0) + before - e.hp;   // (v1.51) + magic
     const n = e.notice;
     if (n && !e.fake) {
       n.dealt += amount;

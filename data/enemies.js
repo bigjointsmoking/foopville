@@ -797,6 +797,22 @@ FUP.enemies = {
     ],
   },
 
+  // ---------- v1.50 (plans/MQ5.md MQ5-A): the Teacher, the elders' practice-hall guardian (wood and iron). ----------
+  // Lesson: you can beat it down with anything, but below `below` (its last 10%) of its HP only magic hurts it (data kind 'magic', MQ5-B:
+  // Ember). One time (gone for that life: bossOnce in data/raid.js). Name Jesus's; numbers (a step past the Leftover King,
+  // Lv 38: 600 / 21 / 11) and lines PLACEHOLDERS.
+  teacher: {
+    name: 'The Teacher', emoji: '🪵', size: 200, sprite: 'teacher', mapSprite: 'teacher_map',
+    maxHp: 640, atk: 22, def: 12, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, ownLevel: true, level: 41,
+    xp: 1000, coins: 0, boss: false, weak: 'fire', resists: ['frost'],
+    say: { start: 'teacherStart', win: 'teacherWin' },
+    moves: [
+      { name: 'Ruler Rap', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'A Stern Correction', type: 'attack', power: 1.6, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'lesson', below: 0.1 },
+  },
+
   // ---------- The Causeway Serpent (v1.39, archive/plans-done/OT.md OT-B; Jesus 2026-11-26/27) ----------
   // A plain swamp monster (no paperwork jokes) in the deep channel where the old causeway crosses at the Marsh's east edge.
   // Beat it once and the road east opens for that life. About the Senior Partner's strength (Melee ~18).

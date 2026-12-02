@@ -502,6 +502,38 @@ Object.assign(FUP.questData.quests, {
         say: 'You tell him about the King, the duel, the letter and the reply nobody sent. "Friends," he says. "They had friends. Up there, of all places." He nods slowly. "Good. I\'d wondered if they were lonely."' },
     ] },
 
+  // v1.51 (plans/MQ5.md MQ5-B, story/MAIN_QUEST_LINE.md 2c Quest 5): Main Quest 5 "The First Lesson" (name Jesus's, 2026-12-02).
+  // The four primer pages point under the melted square (Western Ruins); a stair opens into the elders' practice hall
+  // (data/raid.js store.hallOrder). Page five unlocks Magic (Ember works bare-handed in the hall); the Teacher falls only to magic;
+  // piece 5 behind it; Pip's spark; the Blacksmith gives the staff (data/gear.js elder_staff). Approved wording:
+  // plans/MQ5_wording_draft.md (the clue, the papers, page five, two narrator lines). Every other line is a STAND-IN.
+  mainQuest5: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The First Lesson',
+    req: { skills: { melee: 42 }, facts: { 'quest:mainQuest4': 1 } },
+    text: 'Four pieces, four pages of the elders\' lesson. The Old-timer says a lesson isn\'t much use unread.',
+    reward: { coins: 3000, xp: { melee: 2000 } },
+    steps: [
+      { talk: 'oldtimer', log: 'The Old-timer wants the four primer pages laid out properly. Somewhere quiet. Somewhere they\'d have practised.',
+        say: '"Four pages of a lesson. You\'ve read them one at a time, like letters. Lay them out together. In order. A lesson\'s meant to be read in order." He taps the bench. "Not here. Somewhere they\'d have used them. Where the staff was hottest, you said."' },
+      { search: { region: 'west', tx: 30, ty: 9, name: 'the melted square', label: '📜 Lay out the four pages', icon: '📜' },
+        goal: 'In the Western Ruins, lay the four primer pages out on the melted square', log: 'Laid in order, the pages said: practise under the square. The stone opened onto a stair.',
+        paper: 'Laid side by side, in order, the four pages line up. Along their bottom edges, a faint line of writing runs across all four:\n\nPractise under the square, where it\'s quiet. Not in the house. You\'ll set the curtains on fire again.',
+        say: 'You read it twice. Under the square. The melted stone under your feet shifts, groans and sinks, one slab at a time, into a stair going down into the dark.',
+        give: { fact: 'hall:stairOpen' } },
+      { event: 'hallPage', goal: 'Go down the stair into the elders\' practice hall and find the rest of the lesson',
+        log: 'The fifth page finished the lesson. You can cast now: Ember, even without a staff, down here.',
+        give: { fact: 'magic:learned' } },
+      { event: 'hallPiece', goal: 'Get past the Teacher (only magic finishes it: ✨ Cast Ember) and take what it guards',
+        log: 'The Teacher let you pass. Behind it: the fifth piece. A chute took you home.' },
+      { search: { region: 'village', tx: 53, ty: 55, name: 'Pip\'s old plot', label: '✨ Practise on the spark', icon: '✨' }, guest: { region: 'village', tx: 51, ty: 55, npc: 'seeds' },
+        goal: 'Go to Pip\'s old plot and practise on the spark', log: 'You practised on the spark at Pip\'s plot. It came when you asked. Pip watched, arms folded.',
+        say: 'You do it the way the pages said. Slowly. You ask. The spark lifts out of the brown patch, turns once in the air and settles in your hand, warm. Pip says nothing for a long time. Then: "Don\'t set my seeds on fire." That\'s practically a blessing.' },
+      { talk: 'smith', goal: 'Tell the Blacksmith you can cast now', log: 'The Blacksmith gave you the staff.',
+        say: 'He listens, then goes very quiet, then goes to the bench and comes back with the staff, cap and all. "It hasn\'t hummed since you fixed it. It hummed just now, when you walked in." He holds it out. "It was made for someone who could use it. That\'s you, apparently. Bring it back in one piece."',
+        give: { stepGear: 'elder_staff', fact: 'magic:staff' } },
+      { talk: 'oldtimer', goal: 'Go and tell the Old-timer', log: 'You told the Old-timer you can cast now.',
+        say: 'You show him: a small flame, on purpose, over his open palm. He doesn\'t flinch. "Gran would have liked to see that," he says. "Go on, then. Practise. They said to."' },
+    ] },
+
   // ---------------- Pip the Seed Seller ----------------
   // Pip believes nothing he hasn't seen. Not dragons, not the sea.
   neverSeenSea: { kind: 'quest', from: 'seeds', difficulty: 'easy', length: 'medium', name: 'Never Seen the Sea',

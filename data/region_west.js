@@ -61,6 +61,7 @@ FUP.worldData.areas.west = {
   // Crumbling walls (w): a stretch of `chunk` squares drops rubble `delay` s after you step in (-damage x max HP, never below 1)
   rubble: { chunk: 3, delay: 0.9, down: 2.5, damage: 0.08, safeSeconds: 1 },   // PLACEHOLDER (like the Vault's shelves)
   objects: [
+    { kind: 'stair', tx: 31, ty: 8, needFact: 'hall:stairOpen', label: '🪜 Go down the stair' },   // v1.50 (MQ5): under the melted square (opens in Main Quest 5)
     { kind: 'sign', tx: 45, ty: 14, text: 'A board nailed across nothing, painted long ago: KEEP OUT. Underneath, smaller: SERIOUSLY.' },
   ],
   trees: { ruin_wall: 6, ruin_wall_tall: 3, ruin_wall_glass: 2 },   // what stands on the # squares

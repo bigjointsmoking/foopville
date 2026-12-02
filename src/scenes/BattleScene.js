@@ -58,6 +58,7 @@ class BattleScene extends Phaser.Scene {
     this.meleeXp = 0;       // XP earned so far this fight (given the moment each enemy goes down)
     this.rizzXp = 0;
     this.rangedXp = 0;      // v1.01: shots' share of each enemy's XP
+    this.magicXp = 0;       // (v1.51) spells' share
     this.shotYet = false;   // Opening Shot perk: the first shot each fight
     this.saidShoot = false;
     this.saidBack = false;  // the back-row hint (once a fight)
@@ -67,7 +68,7 @@ class BattleScene extends Phaser.Scene {
     this.saidHidden = false; // (v1.31) Old Whitepaw's 'not there' hint (once a fight)
     this.saidGate = false; this.saidStone = false;   // (v1.22) Gurrow's gate / Brannock's stone hints (once a fight)
     this.sweetGifts = [];   // what Sweet Talk got you this fight (for the results screen)
-    this.startLevels = { melee: FUP.skills.level('melee'), rizz: FUP.skills.level('rizz'), ranged: FUP.skills.level('ranged') };
+    this.startLevels = { melee: FUP.skills.level('melee'), rizz: FUP.skills.level('rizz'), ranged: FUP.skills.level('ranged'), magic: FUP.skills.level('magic') };
     FUP.progressUi.attach(this);
     this.questNews = [];    // quests finished during this fight
     this.targetIdx = 0;
@@ -471,6 +472,7 @@ class BattleScene extends Phaser.Scene {
       items = [
         { id: 'attack', label: 'Attack', act: () => this.withTarget(() => this.doAttack()) },
         ...(FUP.run.hasSling() ? [this.shootButton()] : []),   // v1.01: a slingshot is worn
+        ...(FUP.magic && FUP.magic.spells().length ? [{ id: 'cast', label: '✨ Cast', nav: () => this.setMenu('cast') }] : []),   // (v1.51) Magic: the staff, or Ember in the practice hall
         { id: 'skills', label: `Skills (${this.allSkills().filter(k => this.skillReady(k)).length})`, nav: () => this.setMenu('skills') },
         { id: 'defend', label: 'Defend', act: () => this.doDefend() },
         { id: 'rizz', label: 'Rizz', nav: () => this.setMenu('rizz') },
@@ -526,6 +528,12 @@ class BattleScene extends Phaser.Scene {
         return { label: `${art ? '' : d.emoji + ' '}${st.n > 1 ? `×${st.n} ` : ''}${d.tier}\n${this.dishFx(d)} (+50%)`, act: () => this.act(() => { const [dish] = this.satchel.splice(i, 1); this.runSkill(sk, dish); }, { cat: 'skill', skillId: sk.id }), size: 12, icon: pic };
       });
       items.push({ label: '← Back', nav: () => this.setMenu('skills'), back: true, size: 15 });
+    } else if (mode === 'cast') {
+      // (v1.51) Your spells (data/magic.js): Focus only
+      cols = 2;
+      items = FUP.magic.spells().map(s => ({ id: 'cast', label: `${s.emoji} ${s.name} · ${s.focus} Focus\n${s.desc}${FUP.magic.bare() ? ' (bare-handed: weak)' : ''}`,
+        act: () => s.target ? this.withTarget(() => this.castSpell(s)) : this.castSpell(s), needs: () => this.player.focus >= s.focus, size: 12, hot: this.player.focus >= s.focus }));
+      items.push({ label: '← Back', nav: () => this.setMenu('main'), back: true, size: 15 });
     } else if (mode === 'shoot') {
       // Pick the ammo (v1.01, like Throw's list): name, how many, element
       cols = 3;
@@ -642,6 +650,28 @@ class BattleScene extends Phaser.Scene {
     return this.liveReal().some(x => x !== e && x.row !== 'back') ? FUP.balance.rows.meleeBackMult : 1;
   }
 
+  // ---------- Cast (v1.51, data/magic.js) ----------
+  castSpell(s) {
+    if (this.player.focus < s.focus) return;
+    this.act(() => {
+      const p = this.player, M = FUP.magicData;
+      p.focus = Math.max(0, p.focus - s.focus);
+      if (!FUP.facts.has('magic:firstCast')) { FUP.facts.set('magic:firstCast', 1); this.say('magicFirstCast'); }   // approved line (plans/MQ5_wording_draft.md)
+      FUP.audio.sfx('heal');
+      FUP.fx.burst(this, this.playerSprite.x + 30, this.playerSprite.y - 40, 'crit', 500);
+      if (s.ward) {
+        p.ward = { mult: s.ward.mult, turns: s.ward.turns };
+        this.popup(this.playerSprite, `${s.emoji} WARD`, 'good', -60);
+        return;
+      }
+      const e = this.target();
+      if (!e) return;
+      const bare = FUP.magic.bare() ? M.bareHanded.mult : 1;
+      if (s.power) this.hitEnemy(e, s.power * bare, 180, false, { kind: 'spell', magic: true, element: s.element });
+      if (s.push && !e.fake && !e.gone) { e.gauge -= s.push; this.popup(e.view, '💨 PUSHED', 'info', -40); }
+    }, { cat: 'skill' });
+  }
+
   // ---------- Shoot (v1.01, data/ranged.js) ----------
   shootButton() {
     const kinds = FUP.run.ammoKinds(), n = FUP.run.ammoTotal();
@@ -684,6 +714,7 @@ class BattleScene extends Phaser.Scene {
   onPlayerReady() {
     const p = this.player;
     p.defending = false;
+    if (p.ward && --p.ward.turns <= 0) p.ward = null;   // (v1.51) Ward lasts `turns` of your turns
     p.defendMult = 0;      // (an audited Defend only blocks a quarter)
     p.riposte = 0;         // Riposte only lasts until your next turn
     this.readyFor = 0;
@@ -999,7 +1030,7 @@ class BattleScene extends Phaser.Scene {
     const exec = e.hp / e.maxHp < FUP.unlocks.perkBest('executeBelow', 0) ? FUP.unlocks.perkBest('executeMult', 1) : 1;   // Executioner perk
     // v1.01: shots use Ranged ATK (+ shot crit, Piercing); melee on the back row is weaker while the front row stands
     const R = FUP.rangedData, U = FUP.unlocks, pierce = o.ranged ? U.perkBest('shotPierce', 0) : 0;
-    const shooter = o.ranged ? { ...this.player, atk: this.player.ratk, crit: this.player.crit + R.shotCritAdd + U.perkSum('shotCrit') } : this.player;
+    const shooter = o.magic ? { ...this.player, atk: this.player.matk } : o.ranged ? { ...this.player, atk: this.player.ratk, crit: this.player.crit + R.shotCritAdd + U.perkSum('shotCrit') } : this.player;   // (v1.51) spells use Magic ATK
     const r = FUP.combat.damage(shooter, pierce ? { ...e, def: e.def * (1 - pierce) } : e, power * exec * this.rowMult(e, o) * (guard.mult || 1) * (kind === 'counter' ? 1 : this.deductMult), ignoreDef);
     if (!this.saidBack && this.rowMult(e, o) < 1) { this.saidBack = true; this.time.delayedCall(500, () => { if (!this.over) this.say('backRow'); }); }
     let em = o.element ? this.elementMult(e, o.element) : { mult: 1 };
@@ -1013,7 +1044,7 @@ class BattleScene extends Phaser.Scene {
       this.time.delayedCall(delay + 150, () => { if (!this.over) { this.hurtPlayer({ amount: back, crit: false }, false); this.say('stanceBounce', { enemy: e.name }); } });
       return false;
     }
-    this.applyDamage(e, r.amount, o.ranged ? 'ranged' : 'melee');
+    this.applyDamage(e, r.amount, o.magic ? 'magic' : o.ranged ? 'ranged' : 'melee');
     this.noteFire(e, o.element);   // (v1.47) the Ridge Keeper: fire stops its next rebuild
     this.afterHitLanded(e, r.amount, kind);   // Hedgehog spikes, The Retainer (BattleSkills.js, v0.93)
     if (o.burn && e.hp > 0) e.burn = { dmg: Math.max(1, Math.round(e.maxHp * o.burn.pct)), turns: o.burn.turns };
@@ -1053,10 +1084,11 @@ class BattleScene extends Phaser.Scene {
     if (how === 'killed' && !e.fake) { FUP.facts.add(`kill:${e.key}`); if (e.boss || e.miniBoss) FUP.facts.add(`boss:${e.key}`); }
     if (how === 'killed' && e.xp) {
       // v1.01: XP split by who hurt it (shots + ranged skills = Ranged, everything else = Melee)
-      const d = e.dmgBy || {}, tot = (d.melee || 0) + (d.ranged || 0);
-      const rx = tot ? Math.round(e.xp * (d.ranged || 0) / tot) : 0, mx = e.xp - rx;
+      const d = e.dmgBy || {}, tot = (d.melee || 0) + (d.ranged || 0) + (d.magic || 0);
+      const rx = tot ? Math.round(e.xp * (d.ranged || 0) / tot) : 0, gx = tot ? Math.round(e.xp * (d.magic || 0) / tot) : 0, mx = e.xp - rx - gx;   // (v1.51) + Magic's share
       if (mx) { this.meleeXp += mx; FUP.skills.addXp('melee', mx, at); }
       if (rx) { this.rangedXp += rx; FUP.skills.addXp('ranged', rx, { x: at.x, y: at.y - 26 }); }
+      if (gx) { const g = FUP.magic.xp(gx); this.magicXp += g; FUP.skills.addXp('magic', g, { x: at.x, y: at.y - 40 }); }   // (v1.51) fast early (data/magic.js xpBoost)
     }
     if (how === 'charmed' && e.xp) { const x = Math.round(e.xp * FUP.balance.charmXpShare * FUP.unlocks.perkBest('charmXpMult', 1)); this.rizzXp += x; FUP.skills.addXp('rizz', x, at); }
     // Quests count kills and charms (not the fake Guardians from the Fever Dream)
@@ -1325,6 +1357,7 @@ class BattleScene extends Phaser.Scene {
 
   hurtPlayer(r, heavy, prefix = '') {
     const p = this.player, bal = FUP.balance;
+    if (p.ward && p.ward.turns > 0 && !prefix) r = { ...r, amount: Math.max(1, Math.round(r.amount * p.ward.mult)) };   // (v1.51) Ward
     p.hp = Math.max(0, p.hp - r.amount);
     // Unbreakable perk: once per fight, a killing blow leaves you at 1 HP
     if (p.hp <= 0 && !this.usedUnbreakable && FUP.unlocks.hasPerk('unbreakable')) {
@@ -1449,6 +1482,7 @@ class BattleScene extends Phaser.Scene {
       const lvl = id => FUP.skills.level(id) > L[id] ? ` · LEVEL ${FUP.skills.level(id)}!` : '';
       if (meleeXp) gained.push(`+${meleeXp} Melee XP` + lvl('melee'));
       if (this.rangedXp) gained.push(`+${this.rangedXp} Ranged XP` + lvl('ranged'));
+      if (this.magicXp) gained.push(`+${this.magicXp} Magic XP` + lvl('magic'));   // (v1.51)
       if (rizzXp) gained.push(`+${rizzXp} Rizz XP` + lvl('rizz'));
       if (coins) gained.push(`+${coins} 🪙 (${run.coins} total)`);
       const kept = [], lost = [];
@@ -1487,7 +1521,7 @@ class BattleScene extends Phaser.Scene {
     } else if (result === 'fled' && run.battle && run.battle.lessonDone) {
       lines.push(FUP.tutorialData.lesson.resultLine);   // Orientation Isle: the combat lesson ended (BattleLesson.js)
     } else if (result === 'fled') {
-      const kept = [this.meleeXp && `+${this.meleeXp} Melee XP`, this.rangedXp && `+${this.rangedXp} Ranged XP`, this.rizzXp && `+${this.rizzXp} Rizz XP`].filter(Boolean);
+      const kept = [this.meleeXp && `+${this.meleeXp} Melee XP`, this.rangedXp && `+${this.rangedXp} Ranged XP`, this.magicXp && `+${this.magicXp} Magic XP`, this.rizzXp && `+${this.rizzXp} Rizz XP`].filter(Boolean);
       lines.push(kept.length ? `You keep the XP you earned (${kept.join(', ')}).` : 'No XP.', 'No dignity. No ingredients.', `HP left: ${p.hp}/${p.maxHp}`);
     } else if (run.isHardcore()) {
       lines.push(`You lasted ${fmt(this.elapsed)}.`, 'Hardcore: your levels, cookbook, coins and bag are gone.', 'Start a new life.');

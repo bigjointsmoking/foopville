@@ -134,11 +134,17 @@ FUP.skillData = {
   const N = k => FUP.look.num(k), S = FUP.skillData.skills, notYet = 'Not in the game yet.';
   // Ranged (v1.01): slingshots from the Blacksmith, ranged skills, perks (data/ranged.js, data/gear.js sling_*)
   S.ranged   = { order: 2,  built: true, combat: true, name: 'Ranged',   emoji: '🎯', color: N('x'),  everyLevel: () => `Every level: +${FUP.rangedData.atkPerLvl} Ranged ATK.`, guide: () => [
-      ...Object.entries(FUP.gearData.items).filter(([k, d]) => d.slot === 'ranged').map(([k, d]) => ({ level: (d.req && d.req.skills && d.req.skills.ranged) || 1, text: `${d.emoji} Wear: ${d.name} (+${d.stats.ratk} Ranged ATK, the Blacksmith)` })),
+      ...Object.entries(FUP.gearData.items).filter(([k, d]) => d.slot === 'ranged' && !d.staff).map(([k, d]) => ({ level: (d.req && d.req.skills && d.req.skills.ranged) || 1, text: `${d.emoji} Wear: ${d.name} (+${d.stats.ratk} Ranged ATK, the Blacksmith)` })),
       ...FUP.rangedData.skills.map(k => ({ level: k.level, text: `🎯 Skill: ${k.name}: ${k.desc}` })),
       ...perkGuide('ranged')(),
     ] };
-  S.magic    = { order: 3,  built: false, combat: true, name: 'Magic',    emoji: '✨', color: N('p1'), everyLevel: () => notYet, guide: perkGuide('magic') };
+  // Magic (v1.51, data/magic.js): unlocks in Main Quest 5 (fact magic:learned); the staff from the Blacksmith; spells under ✨ Cast
+  S.magic    = { order: 3, get built() { return !!(FUP.facts && FUP.magicData && FUP.facts.has(FUP.magicData.fact)); }, combat: true, name: 'Magic', emoji: '✨', color: N('p1'),
+    everyLevel: () => FUP.magicData ? `Every level: +${FUP.magicData.atkPerLvl} Magic ATK.` : notYet, guide: () => !FUP.magicData ? perkGuide('magic')() : [
+      { level: 1, text: '🪄 Wear: The Elders\' Staff (the ranged slot: staff OR slingshot)' },
+      ...FUP.magicData.spells.map(s => ({ level: s.level, text: `${s.emoji} Spell: ${s.name}: ${s.desc} (${s.focus} Focus)` })),
+      ...perkGuide('magic')(),
+    ] };
   S.fishing  = { order: 7,  built: true,  name: 'Fishing',  emoji: '🎣', color: N('b3'), everyLevel: () => 'Every level: the catch bar gets a little bigger.', guide: () => {
       const out = [];
       for (const [sid, s] of Object.entries(FUP.fishData.spots)) for (const id of Object.keys(s.fish)) {

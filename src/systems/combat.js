@@ -20,6 +20,7 @@ FUP.combat = {
       maxHp, hp: maxHp,
       atk: (s.atkBase + s.atkPerLvl * level + g.atk) * weapon.atkMult,
       ratk: R ? R.atkBase + R.atkPerLvl * rl + (g.ratk || 0) : 0,   // Ranged ATK (shots, ranged skills): your melee weapon doesn't count
+      matk: FUP.magicData ? FUP.magicData.atkBase + FUP.magicData.atkPerLvl * (FUP.skills ? FUP.skills.level('magic') : 1) + FUP.magicData.combatShare * cl + (g.matk || 0) : 0,   // (v1.51) Magic ATK (spells)
       def: s.defBase + s.defPerLvl * cl + g.def,
       spd: (s.spdBase + s.spdPerLvl * level) * weapon.spdMult * (1 + g.spd),
       crit: FUP.balance.critChance + g.crit + sum('critAdd'),
