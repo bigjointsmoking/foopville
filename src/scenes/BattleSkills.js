@@ -386,6 +386,10 @@ Object.assign(BattleScene.prototype, {
       this.bigMoment('OVERTIME!', FUP.ui.colors.bad);
       this.say('overtime', { enemy: e.name });
     }
+    if (sig && sig.id === 'familyRest' && e.hp > 0 && e.summon && this.liveReal().some(o => o !== e && o.key === e.summon.minion)) {   // (v1.49) the Leftover King rests while family fight for him
+      const heal = Math.min(e.maxHp - e.hp, Math.round(e.maxHp * sig.healPct));
+      if (heal > 0) { e.hp += heal; this.popup(e.view, `+${heal} 👪`, 'good', -60); if (!this.saidRest) { this.saidRest = true; this.say('kingRests', { enemy: e.name }); } }
+    }
     if (e.chewing && e.hp > 0) {   // the Archivist eating pages (Phase D)
       const heal = Math.min(e.maxHp - e.hp, Math.round(e.maxHp * e.chewing.pct));
       if (heal > 0) { e.hp += heal; this.popup(e.view, `+${heal} 📄`, 'good', -60); }

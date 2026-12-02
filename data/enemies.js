@@ -769,6 +769,34 @@ FUP.enemies = {
       rebuildMove: { name: 'Pulls Its Wood Back On', type: 'rebuild', tell: '🪵', tellText: 'About to rebuild itself (hit it with fire first!)' } },
   },
 
+  // ---------- v1.49 (plans/MQ4.md MQ4-B): the Leftover King, the castle family's proud old head. He duels you for the portrait. ----------
+  // Calls the family: every `summon.every` of his moves a relative joins (at most `summon.max`). While any relative stands, he
+  // catches his breath: heals `healPct` of his max HP at the start of each of his turns. Quest-only, one time (gone for that life:
+  // the quest moves on). Name Jesus's; numbers (a step past the Ridge Keeper, Lv 35: 560 / 20 / 11) and lines PLACEHOLDERS.
+  leftoverKing: {
+    name: 'The Leftover King', emoji: '👑', size: 160, sprite: 'leftoverking', mapSprite: 'leftoverking_map',
+    maxHp: 600, atk: 21, def: 11, spd: 10, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 38,
+    xp: 900, coins: 0, boss: false, weak: 'frost', resists: [],
+    say: { start: 'kingStart', win: 'kingWin' },
+    moves: [
+      { name: 'Old Sword', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'A Royal Swipe', type: 'attack', power: 1.6, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    summon: { every: 3, max: 2, minion: 'leftoverCousin', line: 'kingCalls',
+      move: { name: 'Calls the Family', type: 'summon', tell: '👪', tellText: 'Calling the family' } },
+    signature: { id: 'familyRest', healPct: 0.04 },
+  },
+  // A relative the King calls in (stand-in name). Weak; clear them fast or the King keeps healing.
+  leftoverCousin: {
+    name: 'A Cousin', emoji: '🧑', size: 95, sprite: 'leftovercousin', mapSprite: 'leftovercousin_map',
+    maxHp: 70, atk: 12, def: 4, spd: 11, resolve: 0.2, noCharm: true, questOnly: true, ownLevel: true, level: 34, minion: true,
+    xp: 60, coins: 0, boss: false, weak: 'frost', resists: [],
+    moves: [
+      { name: 'Ladle', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Family Grudge', type: 'attack', power: 1.3, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+  },
+
   // ---------- The Causeway Serpent (v1.39, archive/plans-done/OT.md OT-B; Jesus 2026-11-26/27) ----------
   // A plain swamp monster (no paperwork jokes) in the deep channel where the old causeway crosses at the Marsh's east edge.
   // Beat it once and the road east opens for that life. About the Senior Partner's strength (Melee ~18).

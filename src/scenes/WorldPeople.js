@@ -35,7 +35,7 @@ Object.assign(WorldScene.prototype, {
       if (n.tint && s.setTint) s.setTint(n.tint);   // placeholder looks (Ledgerwick's townsfolk, Phase D)
       this.tweens.add({ targets: s, scaleY: s.scaleY * 1.04, duration: 900 + Math.random() * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       const tag = ui.text(this, c0.x, c0.y - s.displayHeight * 0.8 - 2, n.name.replace('The ', ''), 11, c.ink, { stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(5000);
-      this.spots.push({ kind: 'npc', id: p.id, x: c0.x, y: c0.y, sprite: s, tag, label: 'Talk' });
+      this.spots.push({ kind: 'npc', id: p.id, x: c0.x, y: c0.y, sprite: s, tag, label: 'Talk', hide: p.hideStep || null });
       this.solid.push({ tx: p.tx, ty: p.ty });
     }
     this._shownObjects = new Set();
@@ -103,6 +103,11 @@ Object.assign(WorldScene.prototype, {
     this._qSig = sig;
     const center = (tx, ty) => this.tiles.center(tx, ty);
     this.drawGuests();
+    // (v1.49) A villager who steps away while a quest is on a step (the Leftover King, while his duel's ❗ stands there)
+    for (const s of this.spots || []) if (s.kind === 'npc' && s.hide) {
+      const a = FUP.quests.state.active[s.hide.quest], off = !!a && (a.step || 0) === s.hide.step;
+      s.off = off; s.sprite.setVisible(!off); if (s.tag) s.tag.setVisible(!off);
+    }
     if (this.placeQuestFoes) this.placeQuestFoes();
     FUP.questUi.marks(this, this.f.area, center, (this.spots || []).filter(s => s.kind === 'npc').map(s => ({ id: s.id, sprite: s.sprite })));
     this.spots = (this.spots || []).filter(s => s.kind !== 'qsearch').concat(FUP.questUi.spots(this.f.area, center));
@@ -283,6 +288,7 @@ Object.assign(WorldScene.prototype, {
   nearestThing() {
     let best = null, bestD = FUP.villageData.interactDistance;
     for (const s of this.spots || []) {
+      if (s.off) continue;   // (v1.49) stepped away
       const d = Math.hypot(s.x - this.player.x, s.y - this.player.y);
       if (d < bestD && (!s.reach || d < s.reach)) { best = s; bestD = d; }   // reach: trap squares only count when you're on them
     }

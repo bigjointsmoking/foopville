@@ -1196,7 +1196,7 @@ class BattleScene extends Phaser.Scene {
       // The Godfather calls the family
       if (this.liveReal().filter(o => o.key === e.summon.minion).length < e.summon.max) {
         this.spawnEnemy(e.summon.minion);
-        this.say('godfatherSummon');
+        this.say(e.summon.line || 'godfatherSummon');   // (v1.49) the Leftover King has his own
         FUP.audio.sfx('summon');
       }
     } else if (m.type === 'summon') {

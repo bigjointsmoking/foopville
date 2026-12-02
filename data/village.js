@@ -209,6 +209,13 @@ FUP.villageData = {
       greet: ['The Grain House feeds this town. The other two would tell you otherwise. They\'re wrong.'] },
     ts_road: { name: 'Road House Steward', sprite: 'npc_pennywise_map', portrait: 'npc_pennywise', emoji: '🐴', tint: 0xc8a888, noRizzSecrets: true,
       greet: ['Nothing comes up this mountain without us. Not even you.'] },
+    // v1.49 (plans/MQ4.md MQ4-B): Castle Leftover's family (no family name, Jesus). Stand-in looks and lines (GAME_DESIGN 21 'v1.49')
+    castle_king: { name: 'The Leftover King', sprite: 'leftoverking_map', portrait: 'leftoverking', emoji: '👑', noRizzSecrets: true,
+      greet: ['You stand in the presence of the Leftover King. Mind the hole in the floor. And the other hole.', 'We are not poor. We are between fortunes. It has been a long between.'] },
+    castle_aunt: { name: 'The King\'s Aunt', sprite: 'npc_pennywise_map', portrait: 'npc_pennywise', emoji: '🥄', tint: 0xb8a0c8, noRizzSecrets: true,
+      greet: ['Don\'t mind him. He was a king once. Well. He said he was. Nobody argued.'] },
+    castle_cousin: { name: 'The King\'s Cousin', sprite: 'npc_clerk_map', portrait: 'npc_clerk', emoji: '🎻', tint: 0xa8b8a0, noRizzSecrets: true,
+      greet: ['We used to have a ballroom. Now we have a room with a ball in it. One ball. It\'s mine.'] },
     ts_iron: { name: 'Iron House Steward', sprite: 'npc_banker_map', portrait: 'npc_banker', emoji: '⚒️', tint: 0x9aa0a8, noRizzSecrets: true,
       greet: ['Three houses, one council, zero agreement. Good for business, though.'] },
     ts_assayer: { name: 'The Iron House Assayer', sprite: 'npc_banker_map', portrait: 'npc_banker', emoji: '⚖️', tint: 0xb8c0d0, noRizzSecrets: true,   // v1.12: The Inspector's contact

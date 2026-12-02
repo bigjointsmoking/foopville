@@ -555,6 +555,10 @@ FUP.narrator = {
   stoneRolls: ['You catch the worst of it. The stone rolls off down the hill. The {enemy} sighs and plods after it. "Nearly there," he says, going the wrong way.'],
   stoneChase: ['The {enemy} is still walking after his stone.'],
   // v1.24: Staff Q5, Gravel-Hand Dunn (PLACEHOLDER lines)
+  kingStart: ['The Leftover King draws a sword older than the castle\'s roof, which isn\'t saying much. "Nobody touches the portrait. Nobody. En garde. Or whatever it is."'],   // v1.49 PLACEHOLDER
+  kingWin: ['The Leftover King lowers his sword and, for the first time, looks old. "Fine. Fine. Look at the wretched thing."'],   // v1.49 PLACEHOLDER
+  kingCalls: ['"FAMILY!" A relative appears from somewhere with a ladle. They do not look thrilled.', 'The King yells for help. A cousin sighs, puts down a book and picks up a chair leg.'],   // v1.49 PLACEHOLDER
+  kingRests: ['While the family does the fighting, the King sits down and gets his breath back. Clear them out, or he\'ll go all day.'],   // v1.49 PLACEHOLDER
   braskStart: ['A big man with a jaw like a horseshoe, and two bigger friends. "The box goes where it\'s paid to go. You don\'t." The friends crack their knuckles. Brask stays behind them. Of course he does.'],   // v1.45 PLACEHOLDER
   // v1.47 (Main Quest 3): the Ridge Keeper. All STAND-INS (GAME_DESIGN 21 'v1.47')
   ridgeKeeperStart: ['Wood and iron, bolted together by the elders and left on a mountain to wait. It has been waiting a long time. It does not want to wait any more.'],

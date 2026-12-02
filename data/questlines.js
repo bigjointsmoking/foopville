@@ -470,6 +470,38 @@ Object.assign(FUP.questData.quests, {
         say: 'You tell him about the hut, the log, the note. "They watched her," he says. "Years of it. And never wished her harm." He looks over at the statue for a long time. "Keep going, it said. Then keep going."' },
     ] },
 
+  // v1.49 (plans/MQ4.md MQ4-B, story/MAIN_QUEST_LINE.md 2c Quest 4): Main Quest 4 "The Portrait" (name Jesus's, 2026-12-01), posted by the Old-timer.
+  // The hut's watch log has a margin note; Castle Leftover's fallen family keep an ancestor's portrait that won't come off the wall.
+  // The Leftover King duels you for it (calls the family). Gran's key fits a tiny keyhole in the frame. Approved wording:
+  // plans/MQ4_wording_draft.md (the margin note, the two letters, primer page 4, the narrator line). Every other line is a STAND-IN.
+  mainQuest4: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Portrait',
+    req: { skills: { melee: 39 }, facts: { 'quest:mainQuest3': 1 } },
+    text: 'Three pieces. The Old-timer has read your account of the lookout hut four times and thinks the elders\' log has more to say.',
+    reward: { coins: 2600, xp: { melee: 1800 } },
+    steps: [
+      { talk: 'oldtimer', log: 'The Old-timer thinks the hut\'s watch log has more to say. Go back up and read it again.',
+        say: '"Years of notes, you said. In more than one hand." He taps his nose. "People who write that much write in the margins. Go back up that ridge and read the log again. Properly, this time."' },
+      { search: { region: 'ridge', tx: 9, ty: 4, name: 'the watch log', label: '📜 Read the log again', icon: '📜' },
+        goal: 'Go back to the lookout hut on Windy Ridge and read the watch log again', log: 'In the log\'s margin, in a different hand: the fourth piece went to the castle.',
+        paper: 'In the margin of the watch log, small, in a different hand:\n\nThe fourth goes to the castle. They\'ll keep it because we ask, and they won\'t ask why. They never have.',
+        say: 'The castle. North of the summit there\'s a road to a dark shape on the heights. The wind isn\'t pushing you back any more.' },
+      { talk: 'castle_king', goal: 'Take the road north from the summit to Castle Leftover and find whoever lives there', log: 'The Leftover King keeps an ancestor\'s portrait nobody may touch. He challenged you to a duel for it.',
+        say: '"An old key and a story about some elders? Everyone has a story." He waves at the wing behind him. "Great-great-grandmother\'s portrait has hung in there since before the roof fell in. It doesn\'t come off the wall, and nobody touches it. Nobody. You want to look at it, you go through me." He draws a very old sword. "En garde. Or whatever it is."' },
+      { fight: { region: 'castle', tx: 38, ty: 9, enemy: 'leftoverKing', name: 'The Leftover King' },
+        goal: 'Duel the Leftover King (he calls the family: clear them fast or he keeps catching his breath)', log: 'You beat the Leftover King. He let you look at the portrait.',
+        say: 'The King lowers his sword. "Fine. Fine. Look at the wretched thing." He doesn\'t look angry. He looks like someone who\'s been waiting a long time to be told he can stop.' },
+      { search: { region: 'castle', tx: 37, ty: 7, name: 'the portrait', label: '🗝️ Look at the frame', icon: '🗝️' },
+        goal: 'Look at the portrait in the standing wing', log: 'A tiny keyhole in the frame. Gran\'s key opened it. Behind it: the elders\' letter, the ancestor\'s reply, the fourth piece and the fourth primer page.',
+        paper: [
+          'Behind the portrait: a letter to the ancestor.\n\nOld friend,\nYou\'ve fed us, housed us and lent us your library more times than we can count, and never once asked what we were doing in it.\nWe are asking one more thing. Hang this behind your grandmother\'s portrait and leave it there.\nIf someone comes with our key, let them take it. If no one does, let it hang.',
+          'Pinned under it: the ancestor\'s reply, never sent.\n\nOf course. You needn\'t have asked. You never need to ask.\nI\'ve told the children the portrait is not to be moved. They think it\'s because she was fierce. Let them.',
+        ],
+        say: 'Generations of a family not touching a painting because someone said so. Your own family can\'t keep a biscuit tin shut.',
+        give: { fragment: true, primer: 'primer:4', fact: 'castle:portraitOpen' } },
+      { talk: 'oldtimer', goal: 'Go home and tell the Old-timer what was behind the portrait', log: 'You told the Old-timer about the castle and its family.',
+        say: 'You tell him about the King, the duel, the letter and the reply nobody sent. "Friends," he says. "They had friends. Up there, of all places." He nods slowly. "Good. I\'d wondered if they were lonely."' },
+    ] },
+
   // ---------------- Pip the Seed Seller ----------------
   // Pip believes nothing he hasn't seen. Not dragons, not the sea.
   neverSeenSea: { kind: 'quest', from: 'seeds', difficulty: 'easy', length: 'medium', name: 'Never Seen the Sea',

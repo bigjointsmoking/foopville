@@ -75,6 +75,8 @@ FUP.worldData.areas.castle = {
     { sprite: 'castle_tower', tx: 6, ty: 26, size: 130 }, { sprite: 'castle_tower', tx: 43, ty: 26, size: 130 },
     { sprite: 'castle_gate', tx: 24.5, ty: 26, size: 120, over: true },   // the gatehouse arch over the road
   ],
+  // v1.49 (MQ4-B): the family in front of their wing. The King steps away while you duel him (hideStep: his ❗ stands there instead)
+  npcs: [{ id: 'castle_king', tx: 37, ty: 9, hideStep: { quest: 'mainQuest4', step: 3 } }, { id: 'castle_aunt', tx: 33, ty: 9 }, { id: 'castle_cousin', tx: 42, ty: 9 }],
   objects: [
     { kind: 'sign', tx: 26, ty: 36, text: 'A carved stone by the road, the letters worn soft: CASTLE ... Somebody has scratched LEFTOVER underneath. Somebody else has crossed it out. Then put it back.' },   // PLACEHOLDER
   ],
