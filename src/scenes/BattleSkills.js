@@ -181,6 +181,7 @@ Object.assign(BattleScene.prototype, {
     const sig = e.signature;
     if (sig && sig.id === 'bodyguard' && this.liveReal().some(o => o.bodyguard)) m *= sig.takenMult;
     if (sig && sig.id === 'escorted' && this.liveReal().some(o => o.key === sig.guards)) m *= sig.takenMult;   // (v1.45) Brask, while a House Bruiser stands
+    if (sig && sig.id === 'glare' && e.glowing) m *= sig.takenMult;   // (v1.53) the Lamp Crab, glowing (Draw takes it off)
     if (sig && sig.id === 'scrapShield' && e.shieldUp) m *= sig.takenMult;   // (v1.19) the Scrap Goblin hides behind scrap
     if (sig && sig.id === 'shell' && !e.cracked) m *= sig.takenMult;         // (v1.19) the Rubble Crab's shell, until it cracks
     if (sig && sig.id === 'tuck' && e.tucked) m *= sig.takenMult;            // (v1.41) Old Mossback, pulled into its shell
@@ -365,7 +366,8 @@ Object.assign(BattleScene.prototype, {
       if (e.platesUntil != null && !e.resetNext && e.movesDone >= e.platesUntil) { e.resetNext = true; return sig.resetMove; }
       if ((e.movesDone + 1) % sig.slamEvery === 0) return sig.slamMove;
     }
-    if (sig.id === 'rebuild' && (e.movesDone + 1) % sig.every === 0) return sig.rebuildMove;   // (v1.47) the Ridge Keeper pulls its wood back on
+    if (sig.id === 'rebuild' && (e.movesDone + 1) % sig.every === 0) return sig.rebuildMove;
+    if (sig.id === 'glare' && !e.glowing && (e.movesDone + 1) % sig.every === 0) return sig.move;   // (v1.53) the Lamp Crab soaks up the light   // (v1.47) the Ridge Keeper pulls its wood back on
     if (sig.id === 'mark' && !this.marked && e.movesDone % sig.every === 0) return sig.markMove;   // (v1.22) Old Carrow
     if (sig.id === 'runner' && e.grabbed) return sig.move;                          // the Debt Runner legs it (v0.93)
     if (sig.id === 'windup' && (e.movesDone + 1) % sig.every === 0) return sig.move;   // the Moss Bear's big swipe (v0.93)
@@ -572,6 +574,11 @@ Object.assign(BattleScene.prototype, {
         this.popup(e.view, '🪨 PLATES BACK ON', 'info');
         this.say('platesReset', { enemy: e.name });
         FUP.audio.sfx('guard');
+        return true;
+      case 'glare':   // (v1.53) the Lamp Crab glows: hits do much less until Draw pulls it off
+        e.glowing = true;
+        this.popup(e.view, '💡 GLOWING', 'info');
+        this.say('lampCrabGlow', { enemy: e.name });
         return true;
       case 'rebuild': {   // (v1.47) the Ridge Keeper heals, unless fire hit it since its last rebuild (then the charred wood won't take)
         const S = e.signature, burnt = !!e.scorched;
@@ -842,7 +849,7 @@ Object.assign(BattleScene.prototype, {
     if (e.chewing) f.push('📄 eating pages');
     if (e.dodge) f.push('🦋 dodgy');
     if (e.landed) f.push('🪶 on the ground');
-    if (e.hidden) f.push('❄️ hidden'); if (e.tucked) f.push((e.signature && e.signature.flag) || '🐢 in its shell'); if (e.passed) f.push(`🙇 weakened ×${e.passed}`); if (e.shielding) f.push('🛡️ shielding the others'); if (e.stunnedOpen) f.push('💫 stunned');   // (v1.31) Old Whitepaw   // (v1.29) the Highland Eagle
+    if (e.hidden) f.push('❄️ hidden'); if (e.tucked) f.push((e.signature && e.signature.flag) || '🐢 in its shell'); if (e.glowing) f.push('💡 glowing'); if (e.passed) f.push(`🙇 weakened ×${e.passed}`); if (e.shielding) f.push('🛡️ shielding the others'); if (e.stunnedOpen) f.push('💫 stunned');   // (v1.31) Old Whitepaw   // (v1.29) the Highland Eagle
     if (this.latched && this.latched.by === e) f.push('🦡 latched on');
     if (e.signature && e.signature.id === 'plates') f.push(this.platesOpen(e) ? '💔 plates cracked' : '🪨 stone plates');   // (v1.27) Jarvin
     const SH = e.bossRules && e.bossRules.shelves;

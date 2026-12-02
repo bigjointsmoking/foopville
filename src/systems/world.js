@@ -115,6 +115,21 @@ FUP.world = {
     return { scene: r.scene, to, arrive };
   },
 
+  // ---------- (v1.53) By boat (Lamp Rock): straight there, arriving at a square (at) or an edge's gap ----------
+  sail(to, at) {
+    const from = this.state.region, r = this.region(to);
+    if (this.safe(from) && !this.safe(to)) this.startTrip();
+    if (!this.safe(from) && this.safe(to)) this.endTrip('walk');
+    this.state.region = to; this.state.seen[to] = true;
+    FUP.facts.set('region:' + to, 1);
+    this.visit = null;
+    const T = this.tileSize(to);
+    const spot = at && at.tx !== undefined ? { tx: at.tx, ty: at.ty, x: at.tx * T + T / 2, y: at.ty * T + T / 2 } : this.gapMiddle(to, at || 'S');
+    if (!this.safe(to) && FUP.run.forest) { FUP.forest.enter(FUP.run.forest, to, 'S'); FUP.run.forest.areas[to].player = { x: spot.x, y: spot.y }; }
+    if (this.safe(to) && r.scene === 'World') this.startVisit(to, spot);
+    return { scene: r.scene, to, arrive: spot };
+  },
+
   // ---------- Safe World regions (the Docks) ----------
   // Walking around somewhere safe: the World screen needs a "trip-like" state, but nothing is lost on a reload.
   startVisit(id, at) {

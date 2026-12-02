@@ -49,6 +49,8 @@ FUP.worldData.areas.docks = {
     { kind: 'trap', tx: 5, ty: 11, spot: 'pier' }, { kind: 'trap', tx: 10, ty: 11, spot: 'pier' },
     { kind: 'trap', tx: 29, ty: 11, spot: 'pier' }, { kind: 'trap', tx: 34, ty: 11, spot: 'pier' },
     { kind: 'sign', tx: 21, ty: 11, text: 'PIER. Fish at your own risk. The fish certainly do.' },
+    { kind: 'boat', tx: 20, ty: 20, to: 'lamprock', at: { tx: 18, ty: 22 }, req: { quests: ['mainQuest6'] }, label: '⛵ Gill rows you to Lamp Rock',   // v1.53 (MQ6)
+      notYet: 'Gill\'s rowing boat, tied up at the end of the pier. "Where would I take you? There\'s nothing out there but the old light." (Main Quest 6)' },
   ],
   landmarks: [['vil_shop', 26, 6]],                                  // Gill's shack on the wall block, cols 25-27 rows 5-6 (placeholder picture)
   sand: { rows: [9, 11] },

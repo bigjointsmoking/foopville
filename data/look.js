@@ -137,6 +137,7 @@ FUP.look = {
     tollroad:  { sky: ['w4', 'w5', 'w5', 'k4'], far: 'w3', farTop: 'x',  trees: ['tree_autumn', 'tree_autumn_red', 'tree_dead'], ground: ['g3', 'g2', 'w3'], front: 'g1', light: null, clouds: true },
     deepwoods: { sky: ['k0', 'b1', 'b1', 'b2'], far: 'g1', farTop: 't',  trees: ['tree_dark', 'tree_spruce_dark', 'tree_dead'], ground: ['g2', 'g1', 'g1'], front: 'k0', light: { color: 'b3', alpha: 0.25 } },
     highsnows: { sky: ['b2', 'b3', 'b4', 'k4'], far: 's2', farTop: 'k4', trees: ['tree_pine_snow'], ground: ['k4', 'k4', 's3'], front: 's3', light: null, clouds: true },   // (v1.29) the High Snows
+    lamprock:  { sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 'b3', trees: ['hs_rock'], ground: ['y1', 'w4', 'w3'], front: 'w3', light: null, clouds: true },   // (v1.53) Lamp Rock: sea behind, sand. PLACEHOLDER
     castle:    { sky: ['s1', 's2', 's3', 'k4'], far: 's1', farTop: 's2', trees: ['castle_wall'], ground: ['s2', 's1', 'g1'], front: 'k1', light: null, clouds: true },   // (v1.48) Castle Leftover. PLACEHOLDER
     ridge:     { sky: ['b3', 'b4', 'b4', 'k4'], far: 's2', farTop: 's3', trees: ['tree_pine'], ground: ['g3', 's2', 's1'], front: 's1', light: null, clouds: true },   // (v1.46) Windy Ridge. PLACEHOLDER
     boss:      { sky: ['k0', 'p1', 'p1', 'p2'], far: 'k1', farTop: 'p1', trees: ['tree_dead', 'tree_dark'], ground: ['k2', 'k1', 'k1'], front: 'k0', light: null },

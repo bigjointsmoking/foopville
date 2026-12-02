@@ -534,6 +534,46 @@ Object.assign(FUP.questData.quests, {
         say: 'You show him: a small flame, on purpose, over his open palm. He doesn\'t flinch. "Gran would have liked to see that," he says. "Go on, then. Practise. They said to."' },
     ] },
 
+  // v1.52-v1.53 (plans/MQ6.md, story/MAIN_QUEST_LINE.md 2c Quest 6): Main Quest 6 "The Far Light" (name Jesus's, 2026-12-02).
+  // Pip's tool teaches Draw; Draw cleans Pip's field (afterwards he plants it again: data/village.js props after quest:mainQuest6);
+  // the last of her fire shows a moment (cutscene farlight); Gill rows you to Lamp Rock; the lighthouse family; the Lamp Crab;
+  // the lamp room: the log, the elders' note, piece 6. Approved wording: plans/MQ6_wording_draft.md. Every other line is a STAND-IN.
+  mainQuest6: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Far Light',
+    req: { skills: { melee: 45 }, facts: { 'quest:mainQuest5': 1 } },
+    text: 'You can cast now. The Old-timer has been looking at Pip\'s black field for a long time, and so has Pip.',
+    reward: { coins: 3400, xp: { melee: 2200 } },
+    steps: [
+      { talk: 'oldtimer', log: 'The Old-timer thinks your magic could fix Pip\'s field. Go and see Pip.',
+        say: '"You pulled a spark out of that field once. One spark. Now you can do more than hold a light." He nods across the farm. "Go and see Pip. That field\'s been dead longer than he\'s been grumpy, and that\'s saying something."' },
+      { talk: 'seeds', goal: 'Talk to Pip about his field', log: 'Pip lent you the elders\' tool. Holding it, you learned Draw.',
+        say: 'Pip takes the elders\' tool off its hook and holds it out without a word. You take it. It pulls. Not at your hand: at something under your hand. You\'ve felt that before. Now you know what to do with it. (You learned ✨ Draw.)',
+        give: { fact: 'magic:draw', perk: '🌀 New spell: Draw (✨ Cast in fights, with the staff)' } },
+      { dig: { region: 'village', name: 'the glowing patches', all: true, spots: [
+          [54, 55, { label: '🌀 Draw the fire out', icon: '🌀', say: 'You ask, slowly. The glow under the ash lifts, thins and comes up into your hand like steam. One patch of plain soil.' }],
+          [53, 56, { label: '🌀 Draw the fire out', icon: '🌀', say: 'Another. It fights a little this time. You let go, wait, ask again. It comes.' }],
+          [54, 56, { label: '🌀 Draw the fire out', icon: '🌀', say: 'The last of it. It comes up all at once, bright, and for a moment you see something in it.' }],
+        ] }, guest: { region: 'village', tx: 51, ty: 55, npc: 'seeds' }, cutscene: 'farlight',
+        goal: 'Draw her fire out of the glowing patches of Pip\'s field (Pip is watching)', log: 'The field is clean. The last of the fire showed you an elder handing something to a boat, and a far light answering.',
+        say: 'The ground goes quiet. Just soil. Pip kneels and puts his hand flat on it, and for once he hasn\'t got anything to say.' },
+      { talk: 'fishmonger', goal: 'Ask Gill at the Docks about a far light out at sea', log: 'Gill knows the light: the old lighthouse on Lamp Rock. He\'ll row you over.',
+        say: '"A light out past the pier? That\'s the old lamp on Lamp Rock. Family\'s kept it lit for longer than anyone can say. Nobody goes out there." He looks at you. He sighs. "Fine. The boat\'s at the end of the pier."' },
+      { talk: 'lr_keeper', goal: 'Take Gill\'s boat from the end of the Docks pier to Lamp Rock and find the lighthouse family', log: 'The lighthouse family can\'t reach their own lamp room: something huge has nested in it.',
+        say: '"Visitors. Twice in a lifetime." The Keeper looks up at the lamp, which is flickering. "Something\'s got in the lamp room. Big. Shiny. We can\'t get up there. There\'s an old spare part for the lamp up there, too, that my grandmother said never to lose. Well. We\'ve lost the whole room."' },
+      { fight: { region: 'lamprock', tx: 18, ty: 8, enemy: 'lampCrab', name: 'The Lamp Crab' },
+        goal: 'Clear the lamp room (when the crab glows, Cast Draw to pull the light off it)', log: 'The Lamp Crab is gone. The lamp room is yours.',
+        say: 'The lamp room is a mess of shell and glass and old rope. In the middle of it all, wrapped in oilcloth: the "spare part". It hums.' },
+      { search: { region: 'lamprock', tx: 17, ty: 7, name: 'the lamp room', label: '🏮 Look in the lamp room', icon: '🏮' },
+        goal: 'Look in the lamp room', log: 'The lamp room: the ancestor\'s log, the elders\' note and the sixth piece.',
+        paper: [
+          'In the old log by the lamp:\n\nTook two of them over again. Calm sea. They didn\'t say much, they never do. Brought them back three days later, quieter still.\nI don\'t ask what\'s over there. I\'ve seen her fly that way at dusk. I don\'t need to ask.',
+          'Under the "spare part":\n\nTo the keeper of the light.\nYou\'ve carried us across and back more times than we can repay. Keep this for us. It isn\'t for the lamp, whatever you tell the children.\nIf someone comes with the key and the other pages, give it to them, and tell them the way across is still there.',
+        ],
+        say: 'Wrapped in oilcloth: a page under a wax seal that won\'t lift. The sixth. The Keeper reads the note twice and then looks out to sea for a long while.',
+        give: { fragment: true, fact: 'lamprock:lampRoom' } },
+      { talk: 'oldtimer', goal: 'Go home and tell the Old-timer', log: 'You told the Old-timer about Pip\'s field and Lamp Rock.',
+        say: 'You tell him about the field, the boat in the moment, the lighthouse and the note. "Across the sea," he says. "The way across is still there." He doesn\'t say anything else for a long time. Out on the farm, Pip is already digging.' },
+    ] },
+
   // ---------------- Pip the Seed Seller ----------------
   // Pip believes nothing he hasn't seen. Not dragons, not the sea.
   neverSeenSea: { kind: 'quest', from: 'seeds', difficulty: 'easy', length: 'medium', name: 'Never Seen the Sea',

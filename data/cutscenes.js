@@ -99,6 +99,26 @@ FUP.cutsceneData = {
     // (v1.32) Ash Q5 "Full Ground": at Pip's dead plot at dusk, the elders' tool is drawn across the ash. Orange light crawls up into it and
     // gathers in the cupped hand as one spark; one patch turns plain brown. The field is NOT fixed. Pip watches.
     // Pictures cs_plot / cs_rod / cs_spark / cs_patch (+ Pip's own picture). Captions PLACEHOLDER. Stage x: the plot spans about 300-1200.
+    // (v1.52, Main Quest 6 "The Far Light") the moment that comes out of Pip's field with the last of her fire. Captions approved
+    // (plans/MQ6_wording_draft.md). Pictures cs_shore (backdrop), cs_elder (an elder), cs_boat (a small boat with a lantern), cs_far_light.
+    farlight: {
+      backdrop: { key: 'cs_shore', height: 430, bottom: 480 },
+      sky: 'k0', ground: 'k1', pan: [-80, -340], length: 20, tint: 'b2',
+      steps: [
+        { t: 0.2, caption: 'Night. The old shore, below the village.' },
+        { t: 0.3, add: { id: 'boat', key: 'cs_boat', emoji: '🛶', x: 980, y: 492, h: 90 } },
+        { t: 0.4, add: { id: 'lamp', key: 'cs_far_light', emoji: '✨', x: 1260, y: 330, h: 26, alpha: 0 } },
+        { t: 0.5, add: { id: 'elder', key: 'cs_elder', emoji: '🧙', x: 560, y: 476, h: 130 } },
+        { t: 3.0, caption: 'An elder walks down to the water with something wrapped in cloth.' },
+        { t: 3.2, move: { id: 'elder', x: 880, y: 476, dur: 4 } },
+        { t: 7.0, caption: 'A small boat is waiting. Its lantern is the only light on the sea.' },
+        { t: 10.4, caption: 'The elder hands it over. The boat pushes off.' },
+        { t: 11.0, move: { id: 'boat', x: 1240, y: 470, dur: 5 } },
+        { t: 14.4, caption: 'Far out, a light answers.' },
+        { t: 14.6, fade: { id: 'lamp', alpha: 1, dur: 1.2 } },
+        { t: 18.4, flash: { color: 'k4', ms: 900 } },
+      ],
+    },
     spark: {
       backdrop: { key: 'cs_plot', height: 430, bottom: 480 },
       sky: 'w4', ground: 'k1', pan: [-120, -320], length: 18, tint: 'w5',

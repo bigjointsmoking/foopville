@@ -210,6 +210,11 @@ FUP.villageData = {
     ts_road: { name: 'Road House Steward', sprite: 'npc_pennywise_map', portrait: 'npc_pennywise', emoji: '🐴', tint: 0xc8a888, noRizzSecrets: true,
       greet: ['Nothing comes up this mountain without us. Not even you.'] },
     // v1.49 (plans/MQ4.md MQ4-B): Castle Leftover's family (no family name, Jesus). Stand-in looks and lines (GAME_DESIGN 21 'v1.49')
+    // v1.53 (plans/MQ6.md MQ6-B): Lamp Rock's lighthouse family (no names yet). Stand-in looks and lines (GAME_DESIGN 21 'v1.53')
+    lr_keeper: { name: 'The Lighthouse Keeper', sprite: 'npc_receiver_map', portrait: 'npc_receiver', emoji: '🏮', tint: 0xc8d0e0, noRizzSecrets: true,
+      greet: ['We keep the light. My mother kept it, and hers. Nobody\'s ever asked us to stop, so we don\'t.'] },
+    lr_keeper_son: { name: 'The Keeper\'s Son', sprite: 'npc_clerk_map', portrait: 'npc_clerk', emoji: '🧶', tint: 0xb0c0a0, noRizzSecrets: true,
+      greet: ['Visitors! We had one of those once. He fell in.'] },
     castle_king: { name: 'The Leftover King', sprite: 'leftoverking_map', portrait: 'leftoverking', emoji: '👑', noRizzSecrets: true,
       greet: ['You stand in the presence of the Leftover King. Mind the hole in the floor. And the other hole.', 'We are not poor. We are between fortunes. It has been a long between.'] },
     castle_aunt: { name: 'The King\'s Aunt', sprite: 'npc_pennywise_map', portrait: 'npc_pennywise', emoji: '🥄', tint: 0xb8a0c8, noRizzSecrets: true,
@@ -474,7 +479,11 @@ FUP.villageData = {
     // Spot and wording are PLACEHOLDERS. Picture: the plain signpost until it gets its own art.
     { sprite: 'deco_signpost', tx: 13, ty: 2, text: 'FOOPVILLE, in thick, proud paint. Under it, faint scratches of some other word. You can\'t make it out.' },
     // Pip's old plot (story Phase C, v0.82): burned black, nothing grows. Stays dead (a later quest fixes it).
-    { sprite: 'deco_scorch', tx: 53, ty: 55 }, { sprite: 'deco_scorch', tx: 54, ty: 55 }, { sprite: 'deco_scorch', tx: 53, ty: 56 }, { sprite: 'deco_scorch', tx: 54, ty: 56 },
+    // (v1.52, Main Quest 6) cleaned with Draw; afterwards Pip plants it again (Jesus): his crops show there from then on
+    { sprite: 'deco_scorch', tx: 53, ty: 55, after: { fact: 'quest:mainQuest6', sprite: 'prop_pip_crops', text: 'Pip\'s field. Green, in rows, a bit crooked. He\'s out here every morning. He says he isn\'t.' } },
+    { sprite: 'deco_scorch', tx: 54, ty: 55, after: { fact: 'quest:mainQuest6', sprite: 'prop_pip_crops' } },
+    { sprite: 'deco_scorch', tx: 53, ty: 56, after: { fact: 'quest:mainQuest6', sprite: 'prop_pip_crops' } },
+    { sprite: 'deco_scorch', tx: 54, ty: 56, after: { fact: 'quest:mainQuest6', sprite: 'prop_pip_crops' } },
     // v1.14: the Blacksmith's find from the old ruins, on a bench beside the forge (staff thread; clear of Sparky's kennel site at 8, 4). The bench shows empty while you carry it.
     { sprite: 'prop_staff_bench', empty: 'prop_staff_bench_empty', staff: true, tx: 10, ty: 4, solid: true },
     { sprite: 'prop_telescope', tx: 33, ty: 11, text: "You look through the telescope. Far off, a light flickers in the Deep Woods. Something down there is still awake." },
@@ -491,7 +500,7 @@ FUP.villageData = {
     { sprite: 'deco_signpost', tx: 6, ty: 28, text: "Hollis's Orchard. The apples are for looking at. Hollis counts them every night. Twice." },
     // Plaque wording: the draft from the story chats (2026-11-17). PLACEHOLDER: the final wording is still open.
     // (v1.32) Ash Q5: one plain brown patch on Pip's black plot, and the elders' tool hanging by Pip's stall (only after the quest)
-    { sprite: null, tx: 53, ty: 55, after: { fact: 'quest:ash5', sprite: 'prop_brown_patch', text: 'One square of plain brown dirt in the middle of the black. Pip waters it every morning. Nothing grows. He waters it anyway.' } },
+    { sprite: null, tx: 53, ty: 55, after: { fact: 'quest:ash5', unless: 'quest:mainQuest6', sprite: 'prop_brown_patch', text: 'One square of plain brown dirt in the middle of the black. Pip waters it every morning. Nothing grows. He waters it anyway.' } },
     { sprite: null, tx: 20, ty: 38, after: { fact: 'quest:ash5', sprite: 'prop_tool_hook', text: 'The elders\' tool hangs on a hook by Pip\'s stall, glowing faintly. A sign under it: NOT FOR SALE. NOT A BACK SCRATCHER.' } },
     { sprite: 'prop_statue', tx: 17, ty: 28, solid: true, text: 'The plaque reads: "IN HONOR OF SIR REGINALD FOOP, WHO ENDED THE DRAGON. WE ARE FOREVER GRATEFUL."',
       // (v1.28) after Glass Q5 it goes back up, bigger (Jesus). PLACEHOLDER text

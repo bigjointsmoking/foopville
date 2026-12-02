@@ -545,6 +545,43 @@ FUP.enemies = {
     ],
     signature: { id: 'shell', takenMult: 0.3, banner: 'PLATE KNOCKED LOOSE!', lines: { tough: 'armourTough', cracked: 'armourCracked' } },
   },
+  // ---------- v1.53 (plans/MQ6.md MQ6-B): Lamp Rock (Lv 42-48). Names Jesus's (2026-12-02); numbers PLACEHOLDER ----------
+  // Cliff Gull: back row; dives (Defend it; then it's on the rocks, open) and steals snacks.
+  cliffGull: {
+    name: 'Cliff Gull', emoji: '🕊️', size: 90, row: 'back', sprite: 'cliffgull', mapSprite: 'cliffgull_map',
+    maxHp: 55, atk: 11, def: 3, spd: 16, resolve: 0.2,
+    xp: 130, coins: 22, boss: false, weak: 'frost', resists: [],
+    moves: [
+      { name: 'Peck', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Snatch', type: 'steal', power: 0.5, tell: '🎒', tellText: 'Eyeing your snacks', weight: 2 },
+    ],
+    signature: { id: 'swoop', every: 3, landedMult: 1.5,
+      move: { name: 'Dive', type: 'swoop', power: 2.0, tell: '🕊️', tellText: 'DIVING (Defend!)' } },
+  },
+  // Rock Crab: one huge claw. Every 3rd move a big claw swipe: Defend it for a Perfect Block counter.
+  rockCrab: {
+    name: 'Rock Crab', emoji: '🦀', size: 110, sprite: 'rockcrab', mapSprite: 'rockcrab_map',
+    maxHp: 95, atk: 11, def: 8, spd: 8, resolve: 0.3,
+    xp: 140, coins: 24, boss: false, weak: 'acid', resists: [],
+    moves: [
+      { name: 'Small Claw', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Shell Bash', type: 'attack', power: 1.3, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'windup', every: 3,
+      move: { name: 'The Big Claw', type: 'attack', power: 2.4, counterMult: 2, tell: '🦀', tellText: 'BIG CLAW (Defend!)' } },
+  },
+  // Pool Lurker: waits in a rock pool and grabs. While it has hold of you, you lose some HP each turn until you hit it.
+  poolLurker: {
+    name: 'Pool Lurker', emoji: '🐙', size: 100, sprite: 'poollurker', mapSprite: 'poollurker_map',
+    maxHp: 80, atk: 11, def: 5, spd: 12, resolve: 0.3,
+    xp: 135, coins: 24, boss: false, weak: 'fire', resists: ['frost'],
+    moves: [
+      { name: 'Slap', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Slimy Squeeze', type: 'attack', power: 1.3, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'latch', every: 3, perTurn: 0.05,
+      move: { name: 'Grab', type: 'latch', power: 1.1, tell: '🐙', tellText: 'Reaching for you (hit it to get loose)' } },
+  },
   // Deep Woods (Lv 9-13). Every 3rd move is a huge swipe; Defend it (Perfect Block) for a counter x counterMult.
   // v1.12: quest-only (The Inspector). A lone Deep Woods wolf changed by leftover dragon magic, drawn to the ash.
   // Tuned for Melee ~15 (PLACEHOLDER numbers). 'lungeAlly' goes for the Iron House Assayer; Defend that turn and you take it.
@@ -811,6 +848,23 @@ FUP.enemies = {
       { name: 'A Stern Correction', type: 'attack', power: 1.6, tell: '💥', tellText: 'Heavy hit', weight: 2 },
     ],
     signature: { id: 'lesson', below: 0.1 },
+  },
+
+  // ---------- v1.53 (plans/MQ6.md MQ6-B): the Lamp Crab, nested in Lamp Rock's lamp room, on the piece ----------
+  // Hoards the light: every `every` of its moves it soaks up the lamp's glare and glows; while it glows, hits do x`takenMult`.
+  // Draw (Main Quest 6's spell) pulls the glow off; then Ember or a big hit. Quest-only, one time (the quest moves on).
+  // Name Jesus's; numbers (a step past the Teacher, Lv 41: 640 / 22 / 12) and lines PLACEHOLDERS.
+  lampCrab: {
+    name: 'The Lamp Crab', emoji: '🦀', size: 190, sprite: 'lampcrab', mapSprite: 'lampcrab_map',
+    maxHp: 680, atk: 23, def: 13, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 44,
+    xp: 1100, coins: 0, boss: false, weak: 'acid', resists: ['fire'],
+    say: { start: 'lampCrabStart', win: 'lampCrabWin' },
+    moves: [
+      { name: 'Pincer', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Shell Slam', type: 'attack', power: 1.6, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'glare', every: 3, takenMult: 0.25,
+      move: { name: 'Soaks Up the Light', type: 'glare', tell: '💡', tellText: 'Glowing with the lamp\'s light (Draw it off!)' } },
   },
 
   // ---------- The Causeway Serpent (v1.39, archive/plans-done/OT.md OT-B; Jesus 2026-11-26/27) ----------

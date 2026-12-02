@@ -84,6 +84,10 @@ FUP.worldData = {
     // Safe: no trip, no enemies, no fog. Map in data/region_docks.js (v0.54)
     docks:     { name: 'Foopville Docks', kind: 'cozy', scene: 'World', box: { col: 0, row: 4 }, features: ['npcs', 'objects', 'fishing'],
                  links: { N: { to: 'village', edge: 'S' } } },
+    // v1.53 (plans/MQ6.md MQ6-B): Lamp Rock, an island off the Docks. No walking links: Gill's boat (objects kind 'boat'). Map in data/region_lamprock.js
+    lamprock:  { name: 'Lamp Rock', kind: 'danger', scene: 'World', box: { col: 0, row: 5 }, band: [42, 48], dropTier: 3,
+                 respawn: { enemies: 540 },   // PLACEHOLDER
+                 features: ['enemies', 'npcs', 'fog', 'campfire', 'objects'], links: {} },
     // The tutorial island (v0.62): where a new life wakes up. No links: the ferry (data/tutorial.js) goes to the village, one way.
     isle:      { name: 'Orientation Isle', kind: 'cozy', scene: 'World', box: { col: 1, row: 4 }, features: ['npcs', 'objects', 'fishing', 'campfire', 'tutorial'],
                  links: {} },

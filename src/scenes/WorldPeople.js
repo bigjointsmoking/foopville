@@ -51,7 +51,11 @@ Object.assign(WorldScene.prototype, {
       this._shownObjects.add(o);
       const c0 = at(o.tx, o.ty);
       if (o.kind === 'sign') this.drawSign(o);
-      if (o.kind === 'stair') this.drawStair(o);   // (v1.50) the stair under the melted square: down into the elders' practice hall
+      if (o.kind === 'stair') this.drawStair(o);
+      if (o.kind === 'boat') {   // (v1.53) Gill's boat: to Lamp Rock and back
+        ui.sprite(this, c0.x, c0.y, 'lr_boat', '🛶', 28).setDepth(c0.y - 20);
+        this.spots.push({ kind: 'boat', o, x: c0.x, y: c0.y, label: o.label || 'Row' });
+      }   // (v1.50) the stair under the melted square: down into the elders' practice hall
       if (o.kind === 'office') {   // a boss's office (v0.93: the Senior Partner): book a fight for a fee
         this.add.text(c0.x, c0.y, o.emoji || '🚪', { fontSize: '26px' }).setOrigin(0.5).setDepth(c0.y + 10);
         ui.text(this, c0.x, c0.y - 22, 'OFFICE', 10, c.ink, { stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(5000);
@@ -334,6 +338,14 @@ Object.assign(WorldScene.prototype, {
     if (s.kind === 'office') { this.openOffice(s.o); return; }
     if (s.kind === 'lair') { this.openLair(s.o); return; }
     if (s.kind === 'worldRepair') { this.openWorldRepair(s.id); return; }
+    if (s.kind === 'boat') {   // (v1.53) Gill rows you over (src/systems/world.js sail)
+      if (s.o.req && !FUP.req.met(s.o.req)) { this.sayLine(s.o.notYet || 'Not yet.'); FUP.audio.sfx('error'); return; }
+      this.saveHere(); this.leaving = true; FUP.audio.sfx('step');
+      const r = FUP.world.sail(s.o.to, s.o.at);
+      this.cameras.main.fadeOut(500, 0, 0, 0);
+      this.time.delayedCall(520, () => this.scene.start(r.scene, {}));
+      return;
+    }
     if (s.kind === 'stair') {   // (v1.50) down into the practice hall: a raid of its own rooms (src/systems/raid.js startHall)
       this.saveHere(); this.leaving = true; FUP.audio.sfx('step');
       FUP.raid.startHall(this.f);

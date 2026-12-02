@@ -13,7 +13,7 @@ FUP.magic = {
   spells() {
     const D = FUP.magicData;
     if (!this.learned()) return [];
-    if (this.hasStaff()) return D.spells.filter(s => s.level <= FUP.skills.level('magic'));
+    if (this.hasStaff()) return D.spells.filter(s => s.level <= FUP.skills.level('magic') && (!s.fact || FUP.facts.has(s.fact)));   // (v1.52) Draw: learned in Main Quest 6
     if (this.bareHere()) return D.spells.filter(s => s.id === D.bareHanded.spell);
     return [];
   },

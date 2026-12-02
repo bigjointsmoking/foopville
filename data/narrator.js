@@ -557,6 +557,11 @@ FUP.narrator = {
   // v1.24: Staff Q5, Gravel-Hand Dunn (PLACEHOLDER lines)
   magicFirstCast: ['A small flame, on purpose, from your own hand. Your ancestors would be proud. Your eyebrows less so.'],   // v1.51, approved
   staffBack: ['The Blacksmith had the elders\' staff back. Somebody found it where you fell. It\'s in your storage at home. Try not to die on it again.'],   // v1.51 PLACEHOLDER
+  lampCrabStart: ['Something huge shifts in the lamp room. A crab the size of a cart, its shell shining like the lamp itself. It has been eating the light. Apparently that works.'],   // v1.53 PLACEHOLDER
+  lampCrabWin: ['The Lamp Crab scuttles to the window, looks back once, and drops into the sea with a very big splash.'],   // v1.53 PLACEHOLDER
+  lampCrabGlow: ['The {enemy} soaks up the lamp\'s glare and shines. Your hits slide right off. (✨ Cast Draw.)'],   // v1.53 PLACEHOLDER
+  learnDraw: ['It pulls. Not at your hand: at something under your hand. You\'ve felt that before. Now you know what to do with it.'],   // v1.52, approved
+  lampCrabDrawn: ['The glow comes off the {enemy} like a sheet off a bed. Underneath, just a very big, very annoyed crab.'],   // v1.53 PLACEHOLDER
   hallEnter: ['Down the stair, into the dark. It smells of old smoke and older dust. Somebody practised something down here. A lot.'],   // v1.50 PLACEHOLDER
   hallLessonEnter: ['A quiet room. A reading stand. Something on it is waiting for you.'],   // v1.50 PLACEHOLDER
   hallAlcoveEnter: ['Behind the Teacher\'s room, a small alcove. A niche in the wall, humming.'],   // v1.50 PLACEHOLDER

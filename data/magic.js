@@ -22,5 +22,7 @@ FUP.magicData = {
     { id: 'ember', level: 1, name: 'Ember', emoji: '🔥', focus: 30, power: 1.1, element: 'fire', target: true, desc: 'A small fire hit on one enemy' },
     { id: 'ward',  level: 1, name: 'Ward',  emoji: '🛡️', focus: 35, ward: { mult: 0.6, turns: 2 }, desc: 'Take less damage for 2 turns' },
     { id: 'push',  level: 1, name: 'Push',  emoji: '💨', focus: 25, power: 0.5, push: 60, target: true, desc: 'Shove an enemy: its next move comes later' },
+    // v1.52 (plans/MQ6.md, Main Quest 6): learned from Pip's tool (fact magic:draw), not by level. Wording approved.
+    { id: 'draw',  level: 1, fact: 'magic:draw', name: 'Draw', emoji: '🌀', focus: 25, strip: true, target: true, desc: 'Pull her fire out of something. In a fight: takes a buff or a burn off an enemy.' },
   ],
 };
