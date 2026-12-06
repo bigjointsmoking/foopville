@@ -6,7 +6,7 @@ Everything in Foopville is made for the game (code, Blender art made by script) 
 |---|---|---|---|
 | Pixelify Sans (font) | All game text (`fupville/assets/font.js`, original in `fupville/assets/fonts/`) | The Pixelify Sans Project Authors (github.com/eifetx/Pixelify-Sans) | SIL Open Font License 1.1 (`fupville/assets/fonts/PixelifySans-OFL.txt`) |
 | Jacquard 24 (font) | The FOOPVILLE logo on the title screen. Blender renders it into a picture (`title_logo`); the font file itself stays in `art/fonts/` and is not shipped | The Soft Type Project Authors (github.com/scfried/soft-type-jacquard) | SIL Open Font License 1.1 (`art/fonts/Jacquard24-OFL.txt`) |
-| Phaser 3 (game engine) | Loaded from cdnjs | Phaser Studio | MIT |
+| Phaser 3.80.1 (game engine) | `fupville/assets/phaser.min.js` (since v1.56 kept in the game folder so it works offline; downloaded once from cdnjs) | Phaser Studio (phaser.io) | MIT |
 | Sound effects: Interface Sounds, Impact Sounds, RPG Audio (50 RPG sound effects), Music Jingles (pizzicato + hits), UI Audio | Every recorded sound (`art/sounds/` → `fupville/assets/sfx.js`): clicks, footsteps, hits, clangs, coins, jingles; v0.89: shrine bell, spell chime, page flips, quest + bed jingles, doors, wood thunks | Kenney (kenney.nl) | CC0 1.0 (public domain) |
 | Sound effects: 80 CC0 RPG SFX | Sword swishes, fire / magic spells, creature roars + slime, coins, gems | rubberduck (opengameart.org/content/80-cc0-rpg-sfx) | CC0 1.0 (public domain) |
 | Sound effects: 7 Eating Crunches (v0.90) | Eating bites (`eat_*`) | StarNinjas (opengameart.org/content/7-eating-crunches) | CC0 1.0 (public domain) |

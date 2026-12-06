@@ -14,6 +14,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- v1.56 (plans/OFF1_offline.md): the home-screen icon and app description (placeholder icon) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
 <style>
   /* Single dark look on purpose: it's a game screen, not a document. */
   :root {
@@ -91,10 +94,10 @@
 
 <div id="game"></div>
 <script src="src/loading.js"></script>
-<p class="foot">FOOPVILLE · prototype v1.55 · fix the well, farm, cook, rebuild the Market, wade into the Marsh, pay (or punch) the tax goblin, upset the pigeons, raid the old storehouse, face the Mushroom Guardian, out-paperwork the Notary, wake the Causeway Serpent, find an old man's keepsakes, sling a pebble</p>
+<p class="foot">FOOPVILLE · prototype v1.56 · fix the well, farm, cook, rebuild the Market, wade into the Marsh, pay (or punch) the tax goblin, upset the pigeons, raid the old storehouse, face the Mushroom Guardian, out-paperwork the Notary, wake the Causeway Serpent, find an old man's keepsakes, sling a pebble</p>
 
 <!-- The game engine (Phaser 3), loaded from the web -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script src="assets/phaser.min.js"></script>  <!-- v1.56: the game engine (Phaser 3.80.1, MIT) kept in the game folder, so it works offline -->
 
 <!-- Data: numbers and content you can tweak -->
 <script src="assets/font.js"></script>
