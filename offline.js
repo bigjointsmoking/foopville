@@ -7,10 +7,11 @@
 //   A new version (Jesus's pick, "updates on the next open"): it downloads in the background while you play and is
 //   used the next time the game is opened; then the old copy is deleted. If the download is cut off, the old copy
 //   keeps working. Saves live elsewhere (browser storage) and are never touched.
-// VERSION and FILES are filled in by offline_list.py (run by publish_site.sh). Here in the game folder they're a
-// stand-in: 'dev' and an empty list.
+// VERSION, FILES and SIZES (bytes, for the progress line) are filled in by offline_list.py (run by publish_site.sh).
+// Here in the game folder they're a stand-in: 'dev' and empty lists.
+// (v1.57) While saving it tells the open game how far it's got; the title screen shows it (src/offlineStatus.js).
 // ============================================================
-const VERSION = 'v1.56-56b83564';
+const VERSION = 'v1.57-e085364e';
 const FILES = [
 "./",
 "index.html",
@@ -101,6 +102,7 @@ const FILES = [
 "src/worldMapUi.js",
 "src/goalCard.js",
 "src/questTracker.js",
+"src/offlineStatus.js",
 "src/questUi.js",
 "src/cutscene.js",
 "src/logUi.js",
@@ -182,12 +184,33 @@ const FILES = [
 "assets/icons/icon-192.png",
 "assets/icons/icon-512.png"
 ];
+const SIZES = [11644, 11644, 2663, 1181917, 105983, 10197895, 11806392, 3644371, 18238, 5476, 4177, 69316, 72469, 11715, 16498, 3084, 20254, 10267, 2862, 4264, 3071, 17291, 15761, 2801, 2445, 2773, 16844, 11384, 2781, 4171, 6669, 4594, 6350, 4418, 3668, 3381, 4443, 4372, 5651, 3761, 2916, 31925, 1949, 42514, 14850, 145425, 10439, 1502, 8376, 4556, 17190, 2405, 3909, 4952, 1148, 1279, 8078, 3452, 18931, 18580, 1238, 5012, 4605, 3975, 19243, 965, 3433, 17389, 6579, 2237, 34496, 11188, 21349, 11060, 3520, 9814, 17105, 3436, 11713, 5806, 4009, 11438, 3610, 4019, 6124, 7409, 4083, 2174, 3574, 2772, 13074, 9817, 6255, 3766, 5525, 11821, 13618, 9630, 18892, 3665, 12519, 6564, 8752, 34306, 10996, 27497, 6356, 7668, 3670, 5809, 4525, 14541, 2107, 11046, 2803, 3533, 2799, 3075, 4835, 12065, 3499, 1833, 5362, 10543, 8395, 1939, 2496, 3301, 14097, 17882, 1828, 15830, 13940, 99624, 53251, 6104, 46473, 21493, 62335, 27717, 8277, 4547, 17602, 32238, 43314, 54668, 19694, 20741, 6601, 11050, 15129, 3021, 1533405, 1901743, 1649397, 2139383, 2097268, 1885065, 1325634, 1445626, 2387616, 1285434, 943166, 1865679, 2524036, 2249821, 464, 7337, 8100, 32754];
 const CACHE = 'foopville-' + VERSION;
 
-// Save every file. If any one fails (the internet drops), this version isn't used and the old copy stays.
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
-});
+// Tell every open page of the game how the saving is going: { state: 'saving' | 'saved', pct, update }
+async function tell(msg) {
+  for (const c of await self.clients.matchAll({ includeUncontrolled: true, type: 'window' })) c.postMessage({ offline: true, ...msg });
+}
+
+// Save every file, a few at a time. If any one fails (the internet drops), this version isn't used and the old copy stays.
+async function saveAll() {
+  const update = (await caches.keys()).some(k => k.startsWith('foopville-') && k !== CACHE);   // an older copy exists: this is a new version
+  const c = await caches.open(CACHE), total = SIZES.reduce((a, b) => a + b, 0) || 1;
+  let done = 0, next = 0, lastPct = -1;
+  const worker = async () => {
+    while (next < FILES.length) {
+      const i = next++, res = await fetch(new Request(FILES[i], { cache: 'reload' }));
+      if (!res.ok) throw new Error('offline: could not save ' + FILES[i]);
+      await c.put(FILES[i], res);
+      done += SIZES[i] || 0;
+      const pct = Math.min(99, Math.floor(done * 100 / total));
+      if (pct !== lastPct) { lastPct = pct; tell({ state: 'saving', pct, update }); }
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  tell({ state: 'saved', pct: 100, update });
+}
+self.addEventListener('install', event => { event.waitUntil(saveAll().catch(async err => { await caches.delete(CACHE); throw err; })); });   // cut off: throw the half copy away
 
 // This version takes over (only once no page of the old one is open): delete older saved copies.
 self.addEventListener('activate', event => {

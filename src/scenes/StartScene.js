@@ -54,7 +54,7 @@ class StartScene extends Phaser.Scene {
     this.tweens.add({ targets: logo, alpha: 1, scale: logo.type === 'Image' ? FUP.ui.artScale(LG.scale) : LG.scale, duration: LG.dropMs, ease: 'Back.easeOut', delay: 250,
       onComplete: () => { FUP.fx.shake(this, 'kill'); FUP.fx.burst(this, W / 2 - 200, LG.y + 30, 'coins', 11); FUP.fx.burst(this, W / 2 + 200, LG.y + 30, 'coins', 11);
         this.tweens.add({ targets: logo, y: LG.y - 4, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); } });
-    ui.text(this, W / 2, LG.y + 58, 'HARDCORE OR NORMAL MODE · v1.56', 13, c.dim, { letterSpacing: 3, stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5).setDepth(10);
+    ui.text(this, W / 2, LG.y + 58, 'HARDCORE OR NORMAL MODE · v1.57', 13, c.dim, { letterSpacing: 3, stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5).setDepth(10);
     this.startQuips(W);
 
     ui.muteButton(this, W - 30, 30);
@@ -63,6 +63,12 @@ class StartScene extends Phaser.Scene {
     ui.text(this, W / 2, H - 30, 'Music: Kevin MacLeod (incompetech.com), CC BY 4.0 · Sounds: Kenney, rubberduck (CC0)', 10, c.dim, { stroke: c.stroke, strokeThickness: 2 }).setOrigin(0.5, 1).setDepth(10);
     ui.text(this, W / 2, H - 10, 'Time doesn\'t stop while you choose an action. In Hardcore, dying wipes everything.', 13, c.dim,
       { stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(10);
+    // (v1.57) Offline play: one line above the credits (src/offlineStatus.js; empty on play.html and the claude.ai link)
+    const OS = FUP.offlineStatus, offLine = ui.text(this, W / 2, H - 46, '', 12, c.dim, { stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(10);
+    const showOffline = () => { if (!offLine.active) return; offLine.setText(OS.text).setColor(OS.kind === 'ready' ? c.good : OS.kind === 'update' ? c.info : c.dim); };
+    showOffline();
+    const stopOffline = OS.on(showOffline);
+    this.events.once('shutdown', stopOffline);
   }
 
   // ---------- Painted layers (palette colours only, half size, shown at 2x) ----------

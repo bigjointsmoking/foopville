@@ -50,9 +50,5 @@ try {
   boot();
 }
 // v1.56 (plans/OFF1_offline.md): the offline helper (offline.js) saves the game on this device so it opens with no
-// internet. The public site only (https, not inside a frame): never on a double-clicked play.html (file://, which works
-// offline anyway) or the claude.ai link (a frame). localhost too, for testing.
-try {
-  const web = location.protocol === 'https:' || location.hostname === 'localhost';
-  if ('serviceWorker' in navigator && web && window.self === window.top) navigator.serviceWorker.register('offline.js').catch(() => {});
-} catch (err) { /* no offline helper: the game still works online */ }
+// internet. Turned on (public site only) by src/offlineStatus.js, which also keeps the title screen's line (v1.57).
+FUP.offlineStatus.start();
