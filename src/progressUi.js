@@ -1,7 +1,7 @@
 // ============================================================
 // PROGRESS UI — the "leveling feel" for every skill:
 //   - a "+12 Cooking XP" pop-up every time you earn XP
-//   - a big LEVEL UP banner with a fanfare (and what you unlocked)
+//   - a LEVEL UP screen that stays until you tap it (and what you unlocked; v1.62)
 //   - the Skill Guide: each skill's levels and what they unlock
 // Works for any skill in data/skills.js, so new skills get all of this for free.
 //
@@ -15,6 +15,7 @@ FUP.progressUi = {
     scene._xpPops = [];
     scene._banners = [];
     scene._bannerOn = null;
+    scene._holdLevels = false; scene._held = []; scene._afterBanners = null;   // (v1.62) reset every visit
     const stop = FUP.skills.onXp(res => {
       if (!scene.sys.isActive()) return;
       this.pop(scene, res);
@@ -50,58 +51,144 @@ FUP.progressUi = {
     });
   },
 
-  // ---------- LEVEL UP banner ----------
+  // ---------- LEVEL UP screen (v1.62, Jesus 2026-12-06) ----------
+  // A full celebration that stays until you tap / click it (or press Enter, Space or Esc). One screen per skill:
+  // several level-ups of the same skill waiting together become one screen ("Level 23 → 25").
+  // In a fight (Jesus: "after the fight") the screen hides its level-ups until the fight is over:
+  // FUP.progressUi.hold(scene) at the start, release(scene, then) at the end shows them, then runs `then` (the results page).
   queueBanner(scene, res) {
-    scene._banners.push(res);
-    if (!scene._bannerOn) this.nextBanner(scene);
+    const list = scene._holdLevels ? scene._held : scene._banners;
+    const same = list.find(r => r.id === res.id);
+    if (same) same.to = Math.max(same.to, res.to);
+    else list.push({ id: res.id, from: res.from, to: res.to });
+    if (!scene._holdLevels && !scene._bannerOn) this.nextBanner(scene);
+  },
+  hold(scene) { scene._holdLevels = true; scene._held = []; },
+  release(scene, then) {
+    scene._holdLevels = false;
+    (scene._held || []).forEach(r => this.queueBanner(scene, r));
+    scene._held = [];
+    if (scene._bannerOn || scene._banners.length) { scene._afterBanners = then; if (!scene._bannerOn) this.nextBanner(scene); }
+    else if (then) then();
   },
 
   nextBanner(scene) {
     const res = scene._banners.shift();
-    if (!res) { scene._bannerOn = null; return; }
-    const ui = FUP.ui, c = ui.colors, sk = FUP.skillData.skills[res.id];
-    const W = scene.scale.width, H = scene.scale.height, cy = H * 0.42;
+    if (!res) {
+      scene._bannerOn = null;
+      const then = scene._afterBanners; scene._afterBanners = null;
+      if (then) then();
+      return;
+    }
+    const ui = FUP.ui, c = ui.colors, sk = FUP.skillData.skills[res.id], D = FUP.skillData.display;
+    const W = scene.scale.width, H = scene.scale.height, cx = W / 2;
     const unlocks = FUP.skills.unlocksBetween(res.id, res.from, res.to);
     const hex = '#' + sk.color.toString(16).padStart(6, '0');
-    const parts = [];
-    const fix = (o, d = 0) => { o.setScrollFactor(0).setDepth(25000 + d); parts.push(o); return o; };
+    const parts = [], fix = (o, d = 0) => { o.setScrollFactor(0).setDepth(25000 + d); parts.push(o); return o; };
+    scene._bannerOn = res;
+    // Map screens (village, world, house) stand still behind it, like any other window
+    const pauses = 'panel' in scene && !scene.panel;
+    const handle = { destroy: () => close() };
+    if (pauses) scene.panel = handle;
 
-    // Band across the screen (tap it to close)
-    const lines = unlocks.length ? unlocks.map(u => '🔓 ' + u) : [sk.everyLevel ? sk.everyLevel() : ''];
-    const bandH = 118 + lines.length * 22;
-    const band = fix(ui.panel(scene, 0, 0, W, bandH, 'panel', sk.color).setOrigin(0.5).setPosition(W / 2, cy).setAlpha(0.95));
-    band.setInteractive({ useHandCursor: true });
-    fix(ui.text(scene, W / 2, cy - bandH / 2 + 34, `${sk.emoji} ${sk.name.toUpperCase()} LEVEL ${res.to}!`, 40, hex, {
-      fontStyle: '700', stroke: c.stroke, strokeThickness: 7,
-    }).setOrigin(0.5), 1);
-    fix(ui.text(scene, W / 2, cy - bandH / 2 + 70, lines.join('\n'), 16, unlocks.length ? c.good : c.ink, {
-      align: 'center', lineSpacing: 6, wordWrap: { width: W - 80 },
-    }).setOrigin(0.5, 0), 1);
+    // Dark backdrop over everything (catches the tap that closes it)
+    const shade = fix(scene.add.rectangle(0, 0, W, H, 0x000000, 0.78).setOrigin(0).setAlpha(0).setInteractive({ useHandCursor: true }));
+    scene.tweens.add({ targets: shade, alpha: 1, duration: 260 });
+
+    // The window: its height fits what you unlocked
+    const lines = unlocks.length ? unlocks : [sk.everyLevel ? sk.everyLevel() : ''];
+    const PW = Math.min(620, W - 40), PH = 290 + (unlocks.length ? 30 : 0) + lines.length * 28;
+    const cy = H / 2, top = cy - PH / 2;
+
+    // Slow-turning light rays in the skill's colour, behind the window
+    const rays = fix(scene.add.graphics({ x: cx, y: top + 92 }), 1).setBlendMode(Phaser.BlendModes.ADD);
+    rays.fillStyle(sk.color, 0.16);
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, b = a + 0.12; rays.fillTriangle(0, 0, Math.cos(a) * 520, Math.sin(a) * 520, Math.cos(b) * 520, Math.sin(b) * 520); }
+    rays.setScale(0.2).setAlpha(0);
+    scene.tweens.add({ targets: rays, scale: 1, alpha: 1, duration: 600, ease: 'Cubic.easeOut' });
+    scene.tweens.add({ targets: rays, angle: 360, duration: 24000, repeat: -1 });
+
+    const win = [];   // everything in the window (it pops in together)
+    const add = (o, d) => { fix(o, d); win.push(o); return o; };
+    add(ui.panel(scene, 0, 0, PW, PH, 'panel', sk.color).setOrigin(0.5).setPosition(cx, cy), 2);
+    const title = add(ui.text(scene, cx, top + 46, 'LEVEL UP!', 50, c.crit, { fontStyle: '700', stroke: c.stroke, strokeThickness: 8 }).setOrigin(0.5), 4);
+    add(ui.text(scene, cx, top + 98, `${sk.emoji} ${sk.name}`, 26, hex, { fontStyle: '700', stroke: c.stroke, strokeThickness: 5 }).setOrigin(0.5), 4);
+    // The level number counts up from your old level to the new one
+    const num = add(ui.text(scene, cx, top + 158, `Level ${res.from}`, 52, c.ink, { fontStyle: '700', stroke: c.stroke, strokeThickness: 7 }).setOrigin(0.5), 4);
+    // What you unlocked, one line at a time (or what every level gives, if nothing new)
+    let y = top + 206;
+    const reveal = [];
+    if (unlocks.length) { reveal.push(add(ui.text(scene, cx, y, 'You unlocked:', 17, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0), 4)); y += 30; }
+    for (const l of lines) {
+      reveal.push(add(ui.text(scene, cx, y, unlocks.length ? '🔓 ' + l : l, unlocks.length ? 17 : 15, unlocks.length ? c.good : c.ink, { align: 'center', wordWrap: { width: PW - 60 } }).setOrigin(0.5, 0), 4));
+      y += 28;
+    }
+    reveal.forEach(o => o.setAlpha(0));
     const quips = FUP.narrator.levelUp || [];
     if (quips.length) {
       const q = Phaser.Utils.Array.GetRandom(quips).replace(/\{skill\}/g, sk.name).replace(/\{level\}/g, res.to);
-      fix(ui.text(scene, W / 2, cy + bandH / 2 - 22, q, 14, c.dim, { fontStyle: 'italic', align: 'center', wordWrap: { width: W - 80 } }).setOrigin(0.5), 1);
+      add(ui.text(scene, cx, top + PH - 52, q, 14, c.dim, { fontStyle: 'italic', align: 'center', wordWrap: { width: PW - 60 } }).setOrigin(0.5), 4);
     }
-    // Sparkles bursting out
-    for (let i = 0; i < 14; i++) {
-      const s = fix(ui.text(scene, W / 2, cy, '✦', Phaser.Math.Between(14, 26), i % 2 ? hex : c.crit).setOrigin(0.5), 2);
-      const a = (i / 14) * Math.PI * 2, r = Phaser.Math.Between(180, 380);
-      scene.tweens.add({ targets: s, x: W / 2 + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.45, alpha: 0, duration: 900, ease: 'Cubic.easeOut' });
-    }
+    const hint = add(ui.text(scene, cx, top + PH - 20, 'Tap to continue', 14, c.accent, { fontStyle: '700' }).setOrigin(0.5).setAlpha(0), 4);
 
-    FUP.audio.sfx('fanfare');
-    parts.forEach(o => { if (o.scaleY !== undefined) o.scaleY = 0.1; });
-    scene.tweens.add({ targets: parts, scaleY: 1, duration: 220, ease: 'Back.easeOut' });
+    // The window pops in with a bounce; the title punches in after it
+    win.filter(o => o !== title).forEach(o => { o.setScale(0.6); scene.tweens.add({ targets: o, scale: 1, duration: 340, ease: 'Back.easeOut' }); });
+    title.setScale(0.1);
+    scene.tweens.add({ targets: title, scale: 1, duration: 520, delay: 120, ease: 'Back.easeOut' });
+    FUP.audio.sfx('levelup');
 
-    let done = false;
-    const close = () => {
-      if (done) return;
-      done = true;
-      scene.tweens.add({ targets: parts, alpha: 0, duration: 250, onComplete: () => { parts.forEach(o => o.destroy()); this.nextBanner(scene); } });
+    // Sparkles: one big burst, then a gentle stream rising while it's open
+    const sparkle = (x, y0, big) => {
+      const s = fix(ui.text(scene, x, y0, '✦', Phaser.Math.Between(big ? 16 : 10, big ? 30 : 18), Math.random() < 0.5 ? hex : c.crit).setOrigin(0.5), 3);
+      return s;
     };
-    band.on('pointerdown', close);
-    scene._bannerOn = res;
-    scene.time.delayedCall(FUP.skillData.display.bannerSeconds * 1000, close);
+    for (let i = 0; i < 26; i++) {
+      const s = sparkle(cx, top + 92, true), a = (i / 26) * Math.PI * 2, r = Phaser.Math.Between(200, 440);
+      scene.tweens.add({ targets: s, x: cx + Math.cos(a) * r, y: top + 92 + Math.sin(a) * r * 0.55, alpha: 0, angle: 180, duration: 1100, ease: 'Cubic.easeOut', onComplete: () => s.destroy() });
+    }
+    const stream = scene.time.addEvent({ delay: 170, loop: true, callback: () => {
+      const s = sparkle(cx + Phaser.Math.Between(-PW / 2, PW / 2), cy + PH / 2 + 10, false);
+      scene.tweens.add({ targets: s, y: s.y - Phaser.Math.Between(160, 320), alpha: 0, duration: Phaser.Math.Between(1400, 2400), onComplete: () => s.destroy() });
+    } });
+
+    // Count the level up (a tick per level), then the landing: flash, shake, the unlocks appear
+    const steps = res.to - res.from, tick = Math.min(320, 900 / Math.max(1, steps));
+    const timers = [stream];
+    for (let k = 1; k <= steps; k++) timers.push(scene.time.delayedCall(560 + k * tick, () => {
+      num.setText(`Level ${res.from + k}`);
+      if (k < steps) { FUP.audio.sfx('click'); scene.tweens.add({ targets: num, scale: { from: 1.15, to: 1 }, duration: 160 }); return; }
+      num.setColor(hex);
+      scene.tweens.add({ targets: num, scale: { from: 1.5, to: 1 }, duration: 420, ease: 'Back.easeOut' });
+      const flash = fix(scene.add.circle(cx, top + 158, 60, 0xffffff, 0.8).setBlendMode(Phaser.BlendModes.ADD), 3);
+      scene.tweens.add({ targets: flash, scale: 3.2, alpha: 0, duration: 500, onComplete: () => flash.destroy() });
+      if (FUP.fx && FUP.fx.shake) FUP.fx.shake(scene, 'crit');
+      FUP.audio.sfx('fanfare');
+      reveal.forEach((o, i) => {
+        o.y += 10;
+        scene.tweens.add({ targets: o, alpha: 1, y: o.y - 10, duration: 260, delay: 200 + i * 240, onStart: () => { if (i && unlocks.length) FUP.audio.sfx('select'); } });
+      });
+    }));
+
+    // It stays until you close it (a short wait first, so a tap meant for the fight doesn't skip it)
+    let ready = false, done = false;
+    const readyAt = 560 + steps * tick + D.levelUpTapAfter * 1000;
+    timers.push(scene.time.delayedCall(readyAt, () => {
+      ready = true;
+      scene.tweens.add({ targets: hint, alpha: { from: 0.35, to: 1 }, duration: 700, yoyo: true, repeat: -1 });
+    }));
+    const keys = e => { if (['Enter', ' ', 'Escape'].includes(e.key)) close(); };
+    function close() {
+      if (done || !ready) return;
+      done = true;
+      timers.forEach(t => t.remove(false));
+      if (scene.input.keyboard) scene.input.keyboard.off('keydown', keys);
+      if (pauses && scene.panel === handle) scene.panel = null;
+      FUP.audio.sfx('select');
+      scene.tweens.add({ targets: parts, alpha: 0, duration: 220, onComplete: () => { parts.forEach(o => o.destroy()); FUP.progressUi.nextBanner(scene); } });
+    }
+    shade.on('pointerdown', close);
+    if (scene.input.keyboard) scene.input.keyboard.on('keydown', keys);
+    scene.events.once('shutdown', () => { done = true; if (scene.input.keyboard) scene.input.keyboard.off('keydown', keys); });
   },
 
   // ---------- Skill Guide ----------

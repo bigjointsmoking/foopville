@@ -70,6 +70,7 @@ class BattleScene extends Phaser.Scene {
     this.sweetGifts = [];   // what Sweet Talk got you this fight (for the results screen)
     this.startLevels = { melee: FUP.skills.level('melee'), rizz: FUP.skills.level('rizz'), ranged: FUP.skills.level('ranged'), magic: FUP.skills.level('magic') };
     FUP.progressUi.attach(this);
+    FUP.progressUi.hold(this);   // (v1.62, Jesus) level-ups wait until the fight is over
     this.questNews = [];    // quests finished during this fight
     this.targetIdx = 0;
     this.fever = 0;         // player turns left in a Fever Dream
@@ -1467,7 +1468,7 @@ class BattleScene extends Phaser.Scene {
     // Music stops; a little tune says how it went
     FUP.audio.stopMusic();
     FUP.audio.sfx({ lose: 'lose', fled: 'flee', boss: 'fanfare' }[result] || 'win');
-    this.time.delayedCall(1300, () => this.showResults(result));
+    this.time.delayedCall(1300, () => FUP.progressUi.release(this, () => this.showResults(result)));   // (v1.62) the level-up screens first, then the results
   }
 
   showResults(result) {

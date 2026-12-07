@@ -26,7 +26,7 @@ FUP.skillData = {
   // How the XP pop-ups and the level-up banner behave
   display: {
     popSeconds: 1.4,      // how long a "+12 XP" pop-up floats
-    bannerSeconds: 3.5,   // how long the LEVEL UP banner stays (tap it to close sooner)
+    levelUpTapAfter: 0.6, // (v1.62) the LEVEL UP screen stays until tapped; taps count this many seconds after the number lands
   },
 
   skills: {
