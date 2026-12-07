@@ -978,7 +978,7 @@ FUP.enemies = {
     name: 'The Dragon', emoji: '🐉', size: 260, sprite: 'herfight', mapSprite: 'herfight_map',
     maxHp: 1500, atk: 27, def: 15, spd: 10, resolve: 0.6, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 52,
     xp: 2000, coins: 0, boss: false, weak: null, resists: ['fire'],
-    winTitle: 'SHE FALLS', say: { start: 'herStart', win: 'herWin', counter: 'bigCounter' },
+    winTitle: 'SHE FALLS', say: { start: 'herStart', win: 'herWin', counter: 'bigCounter' }, music: 'dragon', startSfx: 'roar',   // (v1.63) her own song and a roar as it starts (placeholders)
     moves: [
       { name: 'Big Swipe', type: 'attack', power: 1.1, tell: '⚔️', tellText: 'Swiping', weight: 5 },
       { name: 'Tail Swing', type: 'attack', power: 1.6, tell: '💥', tellText: 'Tail swing (heavy)', weight: 2 },

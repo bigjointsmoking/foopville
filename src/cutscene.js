@@ -18,6 +18,7 @@ FUP.cutscene = {
     scene.panel = { destroy: () => skip(), cutscene: true };   // pauses the map underneath (ESC there = skip)
     const song = FUP.audio.song;   // back to whatever was playing afterwards
     FUP.audio.stopMusic();
+    if (S.music) FUP.audio.music(S.music);   // (v1.63) a cutscene with its own song
 
     // Sky, stage (backdrop + actors, pans), ground
     const sky = fix(scene.add.rectangle(0, 0, W, H, num(S.sky || 'b2')).setOrigin(0));

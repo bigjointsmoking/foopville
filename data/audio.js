@@ -46,6 +46,14 @@ FUP.audioData = {
     reelTick:  { keys: ['ui_tick'], vol: 0.25, pitch: 0.06 },
     catch:     { keys: ['jingle_catch'], vol: 0.6 },
     step:      { keys: ['step_0', 'step_1', 'step_2', 'step_3', 'step_4'], vol: 0.16, pitch: 0.08 },
+    // v1.63 (placeholders): footsteps for each kind of ground, made from the same recordings (rate = deeper / higher)
+    step_grass: { keys: ['step_0', 'step_1', 'step_2', 'step_3', 'step_4'], vol: 0.11, pitch: 0.1, rate: 0.8 },
+    step_stone: { keys: ['step_0', 'step_1', 'step_2', 'step_3', 'step_4'], vol: 0.17, pitch: 0.06, rate: 1.25 },
+    step_snow:  { keys: ['step_0', 'step_1', 'step_2', 'step_3', 'step_4'], vol: 0.1, pitch: 0.1, rate: 0.7, layer: ['cloth', 'cloth_2'], layerVol: 0.14, layerRate: 1.3 },
+    step_sand:  { keys: ['step_0', 'step_1', 'step_2', 'step_3', 'step_4'], vol: 0.09, pitch: 0.1, rate: 0.85, layer: ['cloth', 'cloth_2'], layerVol: 0.08, layerRate: 0.9 },
+    step_mud:   { keys: ['step_0', 'step_1', 'step_2', 'step_3', 'step_4'], vol: 0.1, pitch: 0.1, rate: 0.7, layer: ['slime_3'], layerVol: 0.06, layerRate: 1.4 },
+    step_wood:  { keys: ['wood_0', 'wood_1', 'wood_2'], vol: 0.09, pitch: 0.08, rate: 1.5 },
+    roar:       { keys: ['roar_2'], vol: 0.95, rate: 0.72, layer: ['monster_1'], layerVol: 0.4, layerRate: 0.6 },   // (v1.63) her roar as her fight starts
     pickup:    { keys: ['bag', 'bag_2'], vol: 0.6, pitch: 0.05, layer: ['gem_1'], layerVol: 0.25 },
     encounter: { keys: ['stinger'], vol: 0.6 },
     campfire:  { keys: ['fire_1'], vol: 0.6 },
@@ -99,8 +107,40 @@ FUP.audioData = {
     edge: ['edge'], tollroad: ['tollroad'], deepwoods: ['deepwoods'], marsh: ['marsh'], north: ['village2'], west: ['deepwoods'], hill: ['tollroad'],   // west = the Western Ruins (v1.19), hill = the Old Hill Road (v1.22): placeholder songs
       // north = Three Scales (v1.10, placeholder song)
     battle: ['battle', 'battle2'], boss: ['boss'], raid: ['raid'],
+    // v1.63 (Jesus 2026-12-06): a placeholder song for every place, her fight and the ending (Kevin MacLeod, CC BY 4.0;
+    // art/fupville_audio.py MUSIC). Jesus may make his own songs later: swap the file, keep the name.
+    quarry: ['quarry'], ridge: ['ridge'], castle: ['castle'], lamprock: ['lamprock'], farisle: ['farisle'], ficave: ['ficave'],
+    highsnows: ['highsnows'], east: ['ledgerwick'], ruins: ['ruins'], hillroad: ['hillroad'], threescales: ['threescales'],
+    dragon: ['dragon'], ending: ['ending'],
   },
-  regionSongs: { village: 'village', docks: 'docks', isle: 'docks', edge: 'edge', tollroad: 'tollroad', deepwoods: 'deepwoods', marsh: 'marsh', north: 'north', west: 'west', hill: 'hill' },
+  // v1.63 (Jesus 2026-12-06, placeholders): BACKGROUND SOUND for each place, made by the synthesizer (src/audio.js ambience).
+  //   beds (always on, swelling slowly): wind, waves, rumble  ·  bits (now and then): birds, drips, frogs, crackle
+  //   places: which layers play where (a region id from data/world.js, or village / raid / campfire). Not listed = quiet.
+  ambience: {
+    volume: 0.55, fade: 1.5,   // the whole layer (under the sound-effect volume); seconds to fade in or out
+    beds: {
+      wind:   { filter: 'bandpass', freq: 520, q: 0.7, vol: 0.10, swell: 0.07, swellHz: 0.06, sweep: 260 },
+      gusts:  { filter: 'bandpass', freq: 700, q: 0.9, vol: 0.16, swell: 0.12, swellHz: 0.11, sweep: 420 },   // strong wind (Windy Ridge, the High Snows)
+      waves:  { filter: 'lowpass', freq: 600, q: 0.5, vol: 0.14, swell: 0.13, swellHz: 0.13, sweep: 220 },
+      rumble: { filter: 'lowpass', freq: 140, q: 0.6, vol: 0.16, swell: 0.05, swellHz: 0.04, sweep: 30 },
+    },
+    bits: {   // chance per quarter second
+      birds:   { chance: 0.07 }, drips: { chance: 0.09 }, frogs: { chance: 0.08 }, crackle: { chance: 0.35 },
+    },
+    places: {
+      village: ['birds'], edge: ['birds'], tollroad: ['birds'], deepwoods: ['birds', 'wind'], west: ['wind'], hill: ['wind', 'birds'],
+      quarry: ['wind'], ridge: ['gusts'], castle: ['wind', 'drips'], highsnows: ['gusts'], north: ['wind'], east: ['birds'],
+      marsh: ['frogs'], docks: ['waves'], isle: ['waves', 'birds'], lamprock: ['waves', 'wind'], farisle: ['waves', 'crackle'],
+      ficave: ['rumble', 'drips', 'crackle'], raid: ['drips'], campfire: ['crackle'],
+    },
+  },
+  // v1.63: the ground in each place, for footsteps (step_<ground> above). Not listed = the plain step.
+  grounds: { edge: 'grass', tollroad: 'grass', deepwoods: 'grass', west: 'grass', hill: 'grass', east: 'grass', quarry: 'stone', ridge: 'stone',
+    castle: 'stone', ficave: 'stone', raid: 'stone', highsnows: 'snow', north: 'snow', docks: 'wood', house: 'wood', isle: 'sand', lamprock: 'sand',
+    farisle: 'sand', marsh: 'mud' },
+  regionSongs: { village: 'village', docks: 'docks', isle: 'docks', edge: 'edge', tollroad: 'tollroad', deepwoods: 'deepwoods', marsh: 'marsh',
+    north: 'threescales', west: 'ruins', hill: 'hillroad',   // (v1.63) their own songs now (were borrowed)
+    quarry: 'quarry', ridge: 'ridge', castle: 'castle', lamprock: 'lamprock', farisle: 'farisle', ficave: 'ficave', highsnows: 'highsnows', east: 'east' },
 
   sfx: {
     // Menus

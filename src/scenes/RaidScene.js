@@ -54,6 +54,7 @@ class RaidScene extends WorldScene {
     this.afterBattle();
     this.updateSight();
     FUP.audio.music(this.info.kind === 'office' ? 'boss' : 'raid');
+    FUP.audio.ambience('raid');   // (v1.63) drips
     this.stepTimer = 0;
     FUP.ambience.attach(this, { place: 'raid', tiles: R, T });   // spores, shadows, dark corners (src/ambience.js)
     this.keepSaving();   // the basement saves where you stand too (v0.73)
@@ -260,7 +261,7 @@ class RaidScene extends WorldScene {
       return;
     }
     this.leaving = true;
-    FUP.audio.sfx('step');
+    FUP.audio.step('raid');   // (v1.63) stone floor
     if (this.raid.index + 1 >= this.raid.rooms.length) { this.storeEnd(); return; }   // (v1.43) the end of the store: a chute home
     this.cameras.main.fadeOut(350, 0, 0, 0);
     this.time.delayedCall(370, () => { FUP.raid.enter(this.f, this.raid.index + 1); this.scene.start('Raid', {}); });

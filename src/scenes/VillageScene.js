@@ -62,6 +62,7 @@ class VillageScene extends Phaser.Scene {
 
     FUP.save.write();
     FUP.audio.music('village');
+    FUP.audio.ambience('village');   // (v1.63) birds
     const a = this.arrive;
     { const sb = FUP.magic && FUP.magic.restoreStaff(); if (sb) this.time.delayedCall(3200, () => { if (this.scene.isActive()) this.sayLine(sb); }); }   // (v1.51) the Blacksmith has the staff back
     this._vessaT = 0; this.time.delayedCall(8500, () => { const k = this.scene.isActive() && !this.leaving && FUP.magic && FUP.magic.vessaLine('village'); if (k) this.say(k); });   // (v1.60) her line, back in the village (with Vessa's Staff); after the arrival lines (VillageRepairs.js 'rundown' at 5.2 s)

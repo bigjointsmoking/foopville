@@ -54,6 +54,7 @@ class HouseScene extends Phaser.Scene {
     this.centerCam();
     this.cameras.main.fadeIn(250, 0, 0, 0);
     FUP.audio.music('home');
+    FUP.audio.ambience(null);   // (v1.63) quiet indoors
     FUP.save.write();
     this.say(from === 'stove' ? 'houseFromStove' : from === 'slept' ? 'sleepDay' : 'houseArrive');
   }
@@ -246,7 +247,7 @@ class HouseScene extends Phaser.Scene {
     }
     if (!dx && !dy) return;
     this.stepTimer -= dt;
-    if (this.stepTimer <= 0) { this.stepTimer = 0.3; FUP.audio.sfx('step'); }
+    if (this.stepTimer <= 0) { this.stepTimer = 0.3; FUP.audio.step('house'); }   // (v1.63) wooden floor
     const len = Math.hypot(dx, dy), step = FUP.homeData.playerSpeed * dt, s = this.player, T = FUP.villageData.tileSize;
     const mx = dx / len * step, my = dy / len * step, bx = s.x, by = s.y;
     const hit = (x, y) => FUP.homeMap.blockedBox(x, y, 12) || FUP.place.blockedBox('home', x, y, 12, T);

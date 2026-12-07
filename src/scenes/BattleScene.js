@@ -113,7 +113,11 @@ class BattleScene extends Phaser.Scene {
       R.spored = 0;
       this.time.delayedCall(900, () => { if (!this.over) this.say('sporedStart', { item: this.player.poison }); });
     }
-    FUP.audio.music(this.isBossFight || this.isMiniBoss ? 'boss' : 'battle');
+    const own = this.enemyKeys.map(k => FUP.enemies[k]).find(d => d.music);   // (v1.63) a fight with its own song (her fight)
+    FUP.audio.music(own ? own.music : this.isBossFight || this.isMiniBoss ? 'boss' : 'battle');
+    FUP.audio.ambience(null);   // (v1.63) the fight's music alone
+    const roar = this.enemyKeys.map(k => FUP.enemies[k]).find(d => d.startSfx);   // (v1.63) her roar as her fight starts
+    if (roar) this.time.delayedCall(500, () => FUP.audio.sfx(roar.startSfx));
     if (this.player.hp < this.player.maxHp * 0.3) { this.saidLowHp = true; this.say('startWounded'); }
     this.lesson = null;                   // Orientation Isle's combat lesson (BattleLesson.js)
     if (rb.lesson) this.startLesson();

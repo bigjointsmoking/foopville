@@ -173,7 +173,7 @@ FUP.cutsceneData = {
     // (plans/MQ8_wording_draft.md). Pictures cs_cave / cs_her_fallen / cs_fire / cs_staff / cs_staff_glow, timings PLACEHOLDER.
     ending: {
       backdrop: { key: 'cs_cave', height: 430, bottom: 480 },
-      sky: 'k0', ground: 'k1', pan: [-120, -300], length: 44, tint: 'w5',
+      sky: 'k0', ground: 'k1', pan: [-120, -300], length: 44, tint: 'w5', music: 'ending',   // (v1.63) its own song (placeholder)
       steps: [
         { t: 0.2, edges: { color: 'r2', alpha: 0.2 } },
         { t: 0.3, add: { id: 'her', key: 'cs_her_fallen', emoji: '🐉', x: 760, y: 640, h: 440, depth: true } },

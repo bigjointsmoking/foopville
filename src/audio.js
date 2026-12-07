@@ -52,6 +52,77 @@ FUP.audio = {
     if (this.ctx.state === 'suspended') this.ctx.resume();
     if (this.track && this.track.el && this.track.el.paused && !this.muted) this.track.el.play().catch(() => {});
     if (this.song && !this._timer && !this.track) this._startSong(this.song);
+    if (this.ambName && !this.amb) this._startAmb(this.ambName);   // (v1.63) the place's background sound
+  },
+
+  // (v1.63) A footstep that sounds like the ground of that place (data/audio.js grounds: step_grass, step_snow, ...)
+  step(place) {
+    const g = (FUP.audioData.grounds || {})[place];
+    this.sfx(g && (FUP.audioData.samples || {})['step_' + g] ? 'step_' + g : 'step');
+  },
+
+  // ---------- Background sound (v1.63, data/audio.js ambience) ----------
+  // FUP.audio.ambience('ridge') starts that place's sounds (fading out the last place's); ambience(null) = quiet.
+  ambName: null, amb: null,
+  ambience(name) {
+    const D = FUP.audioData.ambience;
+    if (name && !(D && D.places[name])) name = null;
+    if (name === this.ambName && (this.amb || !this.ctx)) return;
+    this.ambName = name;
+    this._stopAmb();
+    if (this.ctx && name) this._startAmb(name);
+  },
+  _startAmb(name) {
+    const D = FUP.audioData.ambience, ctx = this.ctx, t = ctx.currentTime;
+    const bus = ctx.createGain(); bus.gain.setValueAtTime(0.0001, t); bus.gain.exponentialRampToValueAtTime(D.volume, t + D.fade); bus.connect(this.sfxBus);
+    const amb = { bus, nodes: [], bits: [] };
+    for (const layer of D.places[name]) {
+      const b = D.beds[layer];
+      if (b) {   // a loop of hiss through a filter, its loudness and pitch swelling slowly
+        const src = ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
+        src.playbackRate.value = 0.7 + Math.random() * 0.3;   // (no two loops quite alike)
+        const f = ctx.createBiquadFilter(); f.type = b.filter; f.frequency.value = b.freq; f.Q.value = b.q;
+        const g = ctx.createGain(); g.gain.value = b.vol;
+        const lfo = ctx.createOscillator(); lfo.frequency.value = b.swellHz;
+        const depth = ctx.createGain(); depth.gain.value = b.swell; lfo.connect(depth); depth.connect(g.gain);
+        const lfo2 = ctx.createOscillator(); lfo2.frequency.value = b.swellHz * 0.63;
+        const sweep = ctx.createGain(); sweep.gain.value = b.sweep; lfo2.connect(sweep); sweep.connect(f.frequency);
+        src.connect(f); f.connect(g); g.connect(bus);
+        src.start(); lfo.start(); lfo2.start();
+        amb.nodes.push(src, lfo, lfo2);
+      } else if (D.bits[layer]) amb.bits.push(layer);
+    }
+    if (amb.bits.length) amb.timer = setInterval(() => {
+      if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+      for (const k of amb.bits) if (Math.random() < D.bits[k].chance) this._ambBit(k, bus);
+    }, 250);
+    this.amb = amb;
+  },
+  _stopAmb() {
+    const a = this.amb; this.amb = null;
+    if (!a) return;
+    if (a.timer) clearInterval(a.timer);
+    const t = this.ctx.currentTime, fade = FUP.audioData.ambience.fade;
+    a.bus.gain.cancelScheduledValues(t); a.bus.gain.setValueAtTime(Math.max(0.0001, a.bus.gain.value), t); a.bus.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+    a.nodes.forEach(n => { try { n.stop(t + fade + 0.1); } catch (e) { /* already stopped */ } });
+  },
+  // One little sound: a bird's chirp, a drip, a frog, a crackle of fire
+  _ambBit(kind, bus) {
+    const t = this.ctx.currentTime + 0.02, r = (a, b) => a + Math.random() * (b - a);
+    if (kind === 'birds') {
+      const base = r(2200, 3600), n = 2 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) this._tone({ wave: 'sine' }, t + i * r(0.07, 0.12), base * r(0.9, 1.15), base * r(1.1, 1.4), bus, r(0.05, 0.09), 0.06);
+    } else if (kind === 'drips') {
+      const f = r(1100, 1900);
+      this._tone({ wave: 'sine' }, t, f, f * 0.55, bus, r(0.08, 0.14), 0.09);
+      this._tone({ wave: 'sine' }, t + 0.18, f, f * 0.55, bus, 0.03, 0.08);   // its echo
+    } else if (kind === 'frogs') {
+      const f = r(110, 170), n = 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < n; i++) this._tone({ wave: 'triangle' }, t + i * 0.13, f, f * 0.8, bus, r(0.08, 0.13), 0.09);
+    } else if (kind === 'crackle') {
+      const n = 1 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) this._tone({ noise: true }, t + i * r(0.02, 0.06), r(1800, 4200), null, bus, r(0.04, 0.1), 0.025);
+    }
   },
 
   applyMute() {
@@ -74,12 +145,12 @@ FUP.audio = {
       } catch (e) { /* a broken sample: that sound uses the synth */ }
     }
   },
-  _play(key, vol, pitch, t) {
+  _play(key, vol, pitch, t, rate = 1) {   // rate (v1.63): the recording's base speed (lower = deeper)
     const buf = this.buffers[key];
     if (!buf) return false;
     const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
     src.buffer = buf;
-    src.playbackRate.value = 1 + (pitch ? (Math.random() * 2 - 1) * pitch : 0);
+    src.playbackRate.value = rate * (1 + (pitch ? (Math.random() * 2 - 1) * pitch : 0));
     g.gain.value = vol;
     src.connect(g); g.connect(this.sfxBus);
     src.start(t);
@@ -99,8 +170,8 @@ FUP.audio = {
     if (!this.ctx || this.muted) return;
     const t = this.ctx.currentTime + 0.005;
     const rec = (FUP.audioData.samples || {})[name];
-    if (rec && this._play(this._pick(rec.keys), rec.vol, rec.pitch, t)) {
-      if (rec.layer) this._play(this._pick(rec.layer), rec.layerVol || 0.3, rec.pitch, t);
+    if (rec && this._play(this._pick(rec.keys), rec.vol, rec.pitch, t, rec.rate)) {
+      if (rec.layer) this._play(this._pick(rec.layer), rec.layerVol || 0.3, rec.pitch, t, rec.layerRate || rec.rate);
       return;
     }
     const d = FUP.audioData.sfx[name];

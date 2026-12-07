@@ -62,7 +62,8 @@ class WorldScene extends Phaser.Scene {
 
     this.afterBattle();
     this.updateSight();
-    FUP.audio.music(FUP.audio.songFor(this.f.area, this.safe));   // each region has its own song (data/audio.js regionSongs)
+    FUP.audio.music(FUP.audio.songFor(this.f.area, this.safe));
+    FUP.audio.ambience(this.f.area);   // (v1.63) the place's background sound (data/audio.js ambience)   // each region has its own song (data/audio.js regionSongs)
     this.keepSaving();   // safe places and trips both save where you stand (v0.73)
     this.stepTimer = 0;
     // The life layer: extra scenery, wind, critters, birds, day/night light (src/ambience.js)
@@ -727,7 +728,7 @@ class WorldScene extends Phaser.Scene {
     if (!dx && !dy) return;
     // Footsteps
     this.stepTimer -= dt;
-    if (this.stepTimer <= 0) { this.stepTimer = 0.28; FUP.audio.sfx('step'); }
+    if (this.stepTimer <= 0) { this.stepTimer = 0.28; FUP.audio.step(this.f.area); }   // (v1.63) the place's ground
 
     const len = Math.hypot(dx, dy), step = d.playerSpeed * dt * (this.speedMult ? this.speedMult() : 1);   // ink puddles (RaidScene, Phase D)
     this.slide(this.player, (dx / len) * step, (dy / len) * step, 12);

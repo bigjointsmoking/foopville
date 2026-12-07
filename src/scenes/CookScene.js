@@ -70,6 +70,7 @@ class CookScene extends Phaser.Scene {
     this.drawBottomButtons();
     this.refreshAll();
     FUP.audio.music(fire ? 'campfire' : 'home');
+    FUP.audio.ambience(fire ? 'campfire' : null);   // (v1.63) the fire crackles
     if (fire) this.say('campfireArrive');
     else this.say(FUP.run.runs === 0 ? 'campFirst' : 'campReturn');
     // At home, every change is saved (closing the page keeps your dishes).
