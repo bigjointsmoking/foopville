@@ -104,6 +104,7 @@ class BattleScene extends Phaser.Scene {
     const ownSay = (FUP.enemies[first].say || {}).start;   // v1.12: a non-boss with its own opening line (the Ash-Grey Wolf)
     if (ownSay && !this.isBossFight) this.say(ownSay); else
     this.say(this.isBossFight ? (bossSay.start || 'bossStart') : this.isMiniBoss ? 'godfatherStart' : rb.tutorial ? 'dummyStart' : first === 'pigeon' ? 'pigeonStart' : rb.ambush ? 'raidAmbushStart' : first === 'sporeBouncer' ? 'bouncerStart' : 'start');
+    if (!rb.lesson && !rb.tutorial) this.time.delayedCall(2400, () => { const k = !this.over && FUP.magic && FUP.magic.vessaLine('fight'); if (k) this.say(k); });   // (v1.60) her line, your first fight after the ending (with Vessa's Staff)
     // Spored in a raid hazard room: you start this fight with that many Poison stacks
     const R = this.inRaid && FUP.run.forest.raid;
     if (R && R.spored) {
@@ -1105,7 +1106,11 @@ class BattleScene extends Phaser.Scene {
     e.view.disableInteractive();
     e.tellText.setVisible(false);
     if (how === 'charmed' || how === 'flee') this.tweens.add({ targets: e.view, x: 1000, alpha: 0, duration: 900, ease: 'Sine.easeIn', onComplete: () => e.view.destroy() });
-    else {
+    else if (e.collapse) {   // (v1.59) her: she sinks down into her own fire, slowly (no spin, no poof)
+      const pic = e.pic || e.view; if (pic.setTint) pic.setTint(0xff9a50);
+      this.tweens.add({ targets: e.view, y: e.view.y + 50, alpha: 0, duration: 1800, ease: 'Sine.easeIn', onComplete: () => e.view.destroy() });
+      FUP.fx.burst(this, e.view.x, e.view.y, 'crit', 900);
+    } else {
       this.tweens.add({ targets: e.view, angle: 540, scale: 0, alpha: 0, duration: 700, ease: 'Back.easeIn', onComplete: () => e.view.destroy() });
       if (how === 'killed') { this.time.delayedCall(450, () => FUP.fx.burst(this, e.view.x, e.view.y, 'poof')); FUP.fx.shake(this, 'kill'); }
     }
@@ -1567,7 +1572,8 @@ class BattleScene extends Phaser.Scene {
     if (survived) lines.push(...FUP.quests.takeNews().slice(0, 3));   // what a quest step said or handed you (v0.82: the Guardian's last words, the bowl)
 
     const deadBoss = this.killed.find(k => k.boss);
-    const titles = { win: 'VICTORY', lose: this.isBossFight ? 'SHOWN THE DOOR' : 'YOU DIED', charmed: 'CHARMED', fled: 'ESCAPED', boss: (deadBoss && deadBoss.winTitle) || 'GUARDIAN DEFEATED' };
+    const ownTitle = this.killed.find(k => k.winTitle && !k.boss);   // (v1.59) her fight ends with its own title (a stand-in), not VICTORY
+    const titles = { win: ownTitle ? ownTitle.winTitle : 'VICTORY', lose: this.isBossFight ? 'SHOWN THE DOOR' : 'YOU DIED', charmed: 'CHARMED', fled: 'ESCAPED', boss: (deadBoss && deadBoss.winTitle) || 'GUARDIAN DEFEATED' };
     const colors = { win: c.good, lose: c.bad, charmed: FUP.look.hex('p2'), fled: c.dim, boss: c.accent };
     ui.shade(this, 0.7).setDepth(500);
     FUP.ui.panel(this, W / 2 - 250, 110, 500, 370, 'panel').setDepth(501);

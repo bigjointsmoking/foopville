@@ -22,6 +22,14 @@ FUP.magic = {
     const lv = FUP.skills.level('magic'), b = FUP.magicData.xpBoost.find(x => lv < x.below);
     return Math.round(n * (b ? b.mult : 1));
   },
+  // (v1.60, plans/MQ8.md MQ8-C) Her now-and-then lines: once each per life, only with Vessa's Staff in your ranged slot
+  // (otherwise the line waits, Jesus). Returns the narrator key to say (data/narrator.js vessa_<id>), or null.
+  vessaLine(id) {
+    const eq = FUP.run && FUP.run.equipped, f = 'vessa:said:' + id;
+    if (!FUP.facts.has('staff:vessa') || !(eq && eq.ranged && eq.ranged.key === 'vessa_staff') || FUP.facts.has(f)) return null;
+    FUP.facts.set(f, 1);
+    return 'vessa_' + id;
+  },
   // Do you own the staff anywhere (worn, in the backpack, at home)?
   ownsStaff() {
     const isStaff = it => it && it.staff;
@@ -36,7 +44,7 @@ FUP.magic = {
     if (!FUP.facts.has('magic:staff') || this.ownsStaff()) return null;
     if (FUP.grave && FUP.grave.state && (FUP.grave.state.gear || []).some(it => it && it.staff)) return null;   // still lying in your grave: go and get it
     FUP.house.state.gear = FUP.house.state.gear || [];
-    FUP.house.state.gear.push(FUP.gear.fromShop('elder_staff'));
+    FUP.house.state.gear.push(FUP.gear.fromShop(FUP.facts.has('staff:vessa') ? 'vessa_staff' : 'elder_staff'));   // (v1.60) after the ending it's Vessa's Staff
     return FUP.narrator.staffBack ? FUP.narrator.staffBack[0] : 'The Blacksmith has the staff back. It\'s in your storage.';
   },
 };

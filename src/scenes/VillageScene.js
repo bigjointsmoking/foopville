@@ -64,6 +64,7 @@ class VillageScene extends Phaser.Scene {
     FUP.audio.music('village');
     const a = this.arrive;
     { const sb = FUP.magic && FUP.magic.restoreStaff(); if (sb) this.time.delayedCall(3200, () => { if (this.scene.isActive()) this.sayLine(sb); }); }   // (v1.51) the Blacksmith has the staff back
+    this._vessaT = 0; this.time.delayedCall(8500, () => { const k = this.scene.isActive() && !this.leaving && FUP.magic && FUP.magic.vessaLine('village'); if (k) this.say(k); });   // (v1.60) her line, back in the village (with Vessa's Staff); after the arrival lines (VillageRepairs.js 'rundown' at 5.2 s)
     if (a.lostRun) this.say('villageLostRun');
     else if (a.from === 'respawn') this.say('villageRespawn');
     else if (a.fresh) this.say('villageFirst', { name: FUP.run.hero.name });
@@ -180,6 +181,12 @@ class VillageScene extends Phaser.Scene {
     if (FUP.facts && FUP.facts.has('quest:staff5')) glow.setAlpha(0.85);
     else this.tweens.add({ targets: glow, alpha: { from: 0.5, to: 1 }, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });   // a soft pulse
     this._staff = { p, s, glow, carried };
+  }
+  // (v1.60, plans/MQ8.md MQ8-C) Near Foop's statue or Pip's field with Vessa's Staff: her line there, once per life (FUP.magic.vessaLine)
+  vessaTick() {
+    if ((this._vessaT = (this._vessaT || 0) + 1) % 30 || !FUP.facts.has('staff:vessa') || !FUP.magic) return;
+    const T = FUP.villageData.tileSize, tx = this.player.x / T, ty = this.player.y / T;
+    for (const [id, x, y] of [['statue', 17.5, 29.5], ['field', 54, 56]]) if (Math.hypot(tx - x, ty - y) < 3.5) { const k = FUP.magic.vessaLine(id); if (k) this.say(k); }
   }
   staffTick() {
     const b = this._staff; if (!b || !b.s.scene) return;
@@ -357,6 +364,7 @@ class VillageScene extends Phaser.Scene {
     this.movePlayer(dt);
     FUP.questUi.escortTick(this, dt);
     this.staffTick();   // (v1.14) the staff bench shows empty while you carry the staff
+    this.vessaTick();   // (v1.60) her lines at Foop's statue and Pip's field
     this.updatePrompt();
     this.checkEdges();
   }

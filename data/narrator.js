@@ -393,6 +393,21 @@ FUP.narrator = {
   runnerGrab: ['{enemy} pockets {item} of your coins. Stop him before he runs!'],
   runnerGone: ['{enemy} legs it with {item} of your coins. Somewhere, a goblin buys a hat.'],
   // v1.58 (plans/MQ8.md MQ8-A): The Far Isle. magpieGrab ends with the approved line (plans/MQ8_wording_draft.md); the rest STAND-IN
+  // v1.59 (plans/MQ8.md MQ8-B): the cave and her fight. Approved (plans/MQ8_wording_draft.md): caveGuardianStart (the carving), caveGuardianWin,
+  // herPhase1, herPhase2, herWin. The rest STAND-IN.
+  caveGuardianStart: ['Carved on it: "Turn back. She means no harm. Neither should you."'],
+  caveGuardianWin: ['It falls apart the way the others did. Politely.'],
+  guardianSelfWard: ['The {enemy} wards itself. Your hits are going to bounce off for a bit. (✨ Cast Draw.)'],
+  herStart: ['Fire. Of course it\'s fire.'],
+  herPhase1: ['She\'s not swiping anymore. She\'s breathing.'],
+  herPhase2: ['Whatever this is, it isn\'t a fight to her. It\'s a fit. You\'re just standing in it.'],
+  herLastFit: ['Your hits don\'t matter now. She\'s gathering something huge. Defend.'],
+  herWin: ['She breathes more fire than she can hold, and goes down into it. You didn\'t do that. Not quite.'],
+  // v1.60 (plans/MQ8.md MQ8-C): her now-and-then lines through Vessa's Staff (her words approved, plans/MQ8_wording_draft.md; the "Through the staff" framing is a STAND-IN)
+  vessa_village: ['Through the staff, quietly: "Bread smell. They told me about bread."'],
+  vessa_statue: ['Through the staff, quietly: "That is not what he looked like. He looked scared."'],
+  vessa_field: ['Through the staff, quietly: "Green again. My fire was there. I am sorry."'],
+  vessa_fight: ['Through the staff, quietly: "I will help. A little. I am tired."'],
   magpieGrab: ['The {enemy} snatches {item} of your coins. Even the birds here have a hoard. Embarrassingly, theirs is bigger than yours.'],
   magpieGone: ['The {enemy} flies off with {item} of your coins. Somewhere up the cliff, a hoard gets a little bigger.'],
   lizardHot: ['The {enemy} is glowing. The rocks under it shimmer. That bite is going to be hot. (Defend, or cool it: frost or Draw.)'],

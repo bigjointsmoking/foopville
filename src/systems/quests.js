@@ -190,6 +190,17 @@ FUP.quests = {
     }
     if (b.fragment && FUP.spell) { const r = FUP.spell.add(id || b.fragment); got.push(`✨ A piece of lost magic (${r.count}/${FUP.spell.size()}): see ✨ Spell in your 🎒 backpack`); this.spellLine = r.line; }
     if (b.primer && FUP.spell) { FUP.spell.add(b.primer); const P = (FUP.spellData.primer || []).find(p => p.id === b.primer); got.push(`📜 ${P ? P.name : 'A primer page'}: see ✨ Spell in your 🎒 backpack`); }   // (v1.45) an elders' primer page, kept like spell pieces
+    if (b.staffBecomes && FUP.gear) {   // (v1.60) the elders' staff becomes Vessa's Staff wherever it is (worn, backpack, home, grave)
+      const swap = it => it && it.key === 'elder_staff' ? FUP.gear.fromShop(b.staffBecomes) : it;
+      let found = false; const mark = it => { const n = swap(it); if (n !== it) found = true; return n; };
+      const eq = FUP.run.equipped || {}; for (const k of Object.keys(eq)) eq[k] = mark(eq[k]);
+      if (FUP.run.stash) FUP.run.stash = FUP.run.stash.map(mark);
+      if (FUP.house && FUP.house.state && FUP.house.state.gear) FUP.house.state.gear = FUP.house.state.gear.map(mark);
+      if (FUP.grave && FUP.grave.state && FUP.grave.state.gear) FUP.grave.state.gear = FUP.grave.state.gear.map(mark);
+      if (!found && FUP.house && FUP.house.state) { FUP.house.state.gear = FUP.house.state.gear || []; FUP.house.state.gear.push(FUP.gear.fromShop(b.staffBecomes)); }
+      FUP.facts.set('staff:vessa', 1);
+      got.push(`🪄 ${FUP.gearData.items[b.staffBecomes].name}`);
+    }
     if (b.stepGear && FUP.gear) { const it = FUP.gear.fromShop(b.stepGear); if (FUP.run.addGear(it)) got.push(`${it.emoji} ${it.name} (in your backpack)`); else { FUP.house.state.gear = FUP.house.state.gear || []; FUP.house.state.gear.push(it); got.push(`${it.emoji} ${it.name} (sent home: backpack full)`); } }   // (v1.51) the staff
     if (b.gearDrop && FUP.gear) {   // a random piece of gear (The Bowl: early gear)
       const it = FUP.gear.rollDrop(true, Math.random, b.gearDrop.rarity || null, 1 / FUP.gearData.dropChance.boss, b.gearDrop.tier || 1);
@@ -340,6 +351,7 @@ FUP.quests = {
     }
     if (!st || !st.search) return { ok: false, line: '' };
     if (st.when && FUP.clock && FUP.clock.phase().id !== st.when) return { ok: false, line: st.notYet || 'Nothing here. Not now, anyway.' };
+    if (st.needStaff && FUP.magic && FUP.magic.bare()) return { ok: false, line: st.notYet || 'You\'ll need the staff for this.' };   // (v1.59) her: the staff in your ranged slot
     if (st.need) {   // (v1.13) things you must carry here; `take` uses them up (the Glass line's lump at the forge)
       const short = Object.entries(st.need).filter(([k, n]) => this.have(k) < n);
       if (short.length) return { ok: false, line: st.notYet || `Bring the ${short.map(([k]) => FUP.ingredients[k].name).join(' and ')}.` };

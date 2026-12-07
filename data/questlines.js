@@ -617,8 +617,22 @@ Object.assign(FUP.questData.quests, {
       { talk: 'lr_keeper', goal: 'Take Gill\'s boat to Lamp Rock and ask the lighthouse family about the way across', log: 'The lighthouse family will sail you across the sea from their boat on Lamp Rock\'s east shore.',
         say: '"The way across is still there. Great-great-someone wrote it down. Bring a coat. Bring two." The family\'s boat is tied up on the east shore, by the cottage.',
         give: { fact: 'farisle:way' } },
-      { event: 'farIsleCave', goal: 'Sail to The Far Isle from Lamp Rock\'s east shore and climb to the cave at the top',
-        log: 'The Far Isle: rocks, cliffs, and a cave at the top.' },
+      // (v1.59, MQ8-B) the cave's guardian at the mouth, then her cave (data/region_ficave.js), the meeting, her fight
+      { fight: { region: 'farisle', tx: 18, ty: 5, enemy: 'caveGuardian', name: 'the cave\'s guardian' },
+        goal: 'Sail to The Far Isle from Lamp Rock\'s east shore and climb to the cave at the top (when its guardian wards itself, Cast Draw)',
+        log: 'The elders left a guardian at her cave to warn people off. It\'s down. The way in is open.',
+        give: { fact: 'farisle:guardianDown' } },
+      { search: { region: 'ficave', tx: 13, ty: 5, name: 'her', label: '🐉 Walk up to her', icon: '🐉' }, needStaff: true,
+        notYet: 'She\'s right there, watching you. Whatever the elders made, it\'s in the staff, and the staff isn\'t in your hands. (Put the staff in your ranged slot.)',   // STAND-IN
+        goal: 'Go into the cave and walk up to her (with the staff in your ranged slot)', log: 'You found her in the cave, on all the gold. You raised the staff.',
+        give: { fact: 'ficave:met' },
+        say: 'Gold. More gold than the village has ever seen, piled up like a bed. And on it, her. She doesn\'t move. She just looks at you. Like she\'s waiting for someone. You raise the staff and cast. A flash.' },
+      { fight: { region: 'ficave', tx: 13, ty: 6, enemy: 'herDragon', name: 'the dragon' },
+        goal: 'The dragon (Defend her fire; when her last fit comes, Defend it)', log: 'She fell in her own fire. You threw the staff in after her. It glows now, whole, and she speaks through it. Her name is Vessa.',
+        cutscene: 'ending',   // (v1.60, MQ8-C) right after her fight (src/scenes/WorldScene.js)
+        give: { fact: 'farisle:herFallen', staffBecomes: 'vessa_staff' } },
+      { talk: 'oldtimer', goal: 'Sail home and tell the Old-timer', log: 'You told the Old-timer all of it.',
+        say: 'You tell him all of it. He listens to the end, then pays you, and goes to sit by the window a long while.' },   // approved
     ] },
 
   // ---------------- Pip the Seed Seller ----------------

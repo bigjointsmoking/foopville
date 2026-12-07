@@ -92,6 +92,9 @@ FUP.worldData = {
     farisle:   { name: 'The Far Isle', kind: 'danger', scene: 'World', box: { col: 0, row: 6 }, band: [48, 55], dropTier: 3,
                  respawn: { enemies: 540 },   // PLACEHOLDER
                  features: ['enemies', 'fog', 'campfire', 'objects'], links: {} },
+    // v1.59 (plans/MQ8.md MQ8-B): her cave, inside the cave at the top of The Far Isle. Danger (the trip goes on) but no creatures. Map in data/region_ficave.js
+    ficave:    { name: 'Her Cave', kind: 'danger', scene: 'World', box: { col: 0, row: 7 }, band: [50, 55], dropTier: 3,
+                 features: ['enemies', 'fog', 'objects'], links: {} },
     // The tutorial island (v0.62): where a new life wakes up. No links: the ferry (data/tutorial.js) goes to the village, one way.
     isle:      { name: 'Orientation Isle', kind: 'cozy', scene: 'World', box: { col: 1, row: 4 }, features: ['npcs', 'objects', 'fishing', 'campfire', 'tutorial'],
                  links: {} },

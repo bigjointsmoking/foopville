@@ -24,11 +24,19 @@ Object.assign(WorldScene.prototype, {
     FUP.ui.sprite(this, c0.x, c0.y, o.sprite || 'hall_stair', '🪜', 28).setDepth(c0.y - 20);   // (v1.54) the tower's hatch has its own picture
     this.spots.push({ kind: 'stair', o, x: c0.x, y: c0.y, label: o.label || 'Go down' });
   },
+  // (v1.59) A picture whose hideFact just came true while you're here goes (her resting picture, once the meeting plays)
+  hidePics() {
+    this._pics = (this._pics || []).filter(p => { if (p.o.hideFact && FUP.facts.has(p.o.hideFact)) { p.im.destroy(); return false; } return true; });
+  },
   // (v1.42) Signs whose fact just came true while you're here (the Shrine Keeper kneels after its fight): draw them now
   showNewSigns() {
     if (!this.feature('objects')) return;
     for (const o of this.info.objects || []) if (o.kind === 'sign' && o.needFact && FUP.facts.has(o.needFact) && !this._shownObjects.has(o)) { this._shownObjects.add(o); this.drawSign(o); }
     for (const o of this.info.objects || []) if (o.kind === 'stair' && o.needFact && FUP.facts.has(o.needFact) && !this._shownObjects.has(o)) { this._shownObjects.add(o); this.drawStair(o); }   // (v1.50) the hall's stair
+    for (const o of this.info.objects || []) if (o.kind === 'door' && o.needFact && FUP.facts.has(o.needFact) && !this._shownObjects.has(o)) {   // (v1.59) the way into her cave, once its guardian is down
+      this._shownObjects.add(o); const c0 = this.tiles.center(o.tx, o.ty);
+      this.spots.push({ kind: 'boat', o, x: c0.x, y: c0.y, label: o.label || 'Go in' });
+    }
   },
 
   // ---------- Drawing (every visit: this screen is reused) ----------
@@ -46,12 +54,19 @@ Object.assign(WorldScene.prototype, {
       this.solid.push({ tx: p.tx, ty: p.ty });
     }
     this._shownObjects = new Set();
+    this._pics = [];   // (v1.59) pictures that go once a fact is set (hidePics)
     if (this.feature('objects')) for (const o of info.objects || []) {
       if (o.needFact && !FUP.facts.has(o.needFact)) continue;   // (v1.42) things that appear later (the kneeling Shrine Keeper)
       this._shownObjects.add(o);
       const c0 = at(o.tx, o.ty);
       if (o.kind === 'sign') this.drawSign(o);
       if (o.kind === 'stair') this.drawStair(o);
+      if (o.kind === 'door') this.spots.push({ kind: 'boat', o, x: c0.x, y: c0.y, label: o.label || 'Go in' });   // (v1.59) a way into another map (her cave): works like a boat, no picture
+      if (o.kind === 'pic' && !(o.hideFact && FUP.facts.has(o.hideFact))) {   // (v1.59) a picture that goes once a fact is set (her, lying on the gold)
+        const im = ui.sprite(this, c0.x, c0.y, o.sprite, o.emoji || '', 60).setOrigin(0.5, 0.8).setDepth(c0.y);
+        if (im.width && this.textures.exists(o.sprite)) im.setScale((o.size || 80) / im.width);   // like the map's buildings: `size` = width on the map
+        (this._pics = this._pics || []).push({ o, im });
+      }
       if (o.kind === 'boat') {   // (v1.53) Gill's boat: to Lamp Rock and back
         ui.sprite(this, c0.x, c0.y, o.sprite || 'lr_boat', '🛶', o.sprite ? 36 : 28).setDepth(c0.y - 20);   // (v1.58) the lighthouse family's boat has its own picture
         this.spots.push({ kind: 'boat', o, x: c0.x, y: c0.y, label: o.label || 'Row' });

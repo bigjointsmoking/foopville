@@ -156,6 +156,14 @@ FUP.ambienceData = {
       critters: [], butterflies: 0, dragonflies: 0, birds: false, motes: 8, moteColor: 's3', fireflies: false, clouds: true, dayNight: 0.9, vignette: 0.55,
       dress: null,
     },
+    farisle: {   // The Far Isle (v1.58): rocky, gulls over the cliffs, no rabbits or flowers. PLACEHOLDER
+      critters: [], butterflies: 0, dragonflies: 0, birds: 'gulls', motes: 6, moteColor: 'k4', fireflies: false, clouds: true, dayNight: 1, vignette: 0.45,
+      dress: null,
+    },
+    ficave: {   // her cave (v1.59): dark, warm, gold dust in the air, nothing living. PLACEHOLDER
+      critters: [], butterflies: 0, dragonflies: 0, birds: false, motes: 14, moteColor: 'y2', fireflies: false, clouds: false, dayNight: 0, vignette: 0.7,
+      dress: null,
+    },
     raid: {
       critters: [], butterflies: 0, birds: false, motes: 18, moteColor: 'g5', fireflies: false, clouds: false, dayNight: 0, vignette: 0.7,
       dress: null,

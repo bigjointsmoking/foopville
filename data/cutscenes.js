@@ -168,6 +168,38 @@ FUP.cutsceneData = {
         { t: 22.4, flash: { color: 'k4', ms: 900 } },
       ],
     },
+    // (v1.60, plans/MQ8.md MQ8-C) The ending of Main Quest 8: right after her fight, in her cave. She lies in her own fire;
+    // you throw the staff in after her; it glows, whole; she speaks through it. Captions and her words: approved
+    // (plans/MQ8_wording_draft.md). Pictures cs_cave / cs_her_fallen / cs_fire / cs_staff / cs_staff_glow, timings PLACEHOLDER.
+    ending: {
+      backdrop: { key: 'cs_cave', height: 430, bottom: 480 },
+      sky: 'k0', ground: 'k1', pan: [-120, -300], length: 44, tint: 'w5',
+      steps: [
+        { t: 0.2, edges: { color: 'r2', alpha: 0.2 } },
+        { t: 0.3, add: { id: 'her', key: 'cs_her_fallen', emoji: '🐉', x: 760, y: 640, h: 440, depth: true } },
+        { t: 0.4, add: { id: 'fire', key: 'cs_fire', emoji: '🔥', x: 760, y: 512, h: 170, alpha: 0.95 } },
+        { t: 0.5, embers: { n: 16, dur: 14 } },
+        { t: 0.6, caption: 'The fire burns lower. She doesn\'t get up.' },
+        { t: 3.6, fade: { id: 'fire', alpha: 0.7, dur: 2 } },
+        { t: 4.6, caption: 'You don\'t know why you do it. You throw the staff in after her.' },
+        { t: 5.4, add: { id: 'staff', key: 'cs_staff', emoji: '🪄', x: 440, y: 430, h: 120 } },
+        { t: 6.4, move: { id: 'staff', x: 740, y: 504, dur: 1.2 } },
+        { t: 7.7, flash: { color: 'y2', ms: 700 } },
+        { t: 7.8, swap: { id: 'staff', key: 'cs_staff_glow', h: 130 } },
+        { t: 7.9, sfx: 'spell' },
+        { t: 8.0, ring: { x: 750, y: 504, w: 320, h: 50, color: 'y2', dur: 3 } },
+        { t: 8.6, caption: 'It glows. Not cracked. Not humming. Whole.' },
+        { t: 12.6, caption: 'The spell worked. It just needed her fire. It always did.' },
+        { t: 15.8, fade: { id: 'fire', alpha: 0.25, dur: 3 } },
+        { t: 17.0, caption: '"Vessa. My name. They knew it. The old ones."' },
+        { t: 21.2, caption: '"The gold man came. Always him. I liked him."' },
+        { t: 25.4, caption: '"He said I was a monster. Not a someone."' },
+        { t: 29.6, caption: '"I was so angry. I did not mean the village. I did not mean them."' },
+        { t: 34.4, caption: '"He never fought me. He went away."' },
+        { t: 38.6, caption: 'Sir Foop. Hero of Foopville. The statue\'s going to be awkward.' },
+        { t: 42.6, flash: { color: 'k4', ms: 900 } },
+      ],
+    },
     // (v1.24) Staff Q5 "The Last Stand": fitting the head cap at the melted square. The eldest raises the whole staff;
     // the spell cuts out in a white flash of fire. Does NOT show that it worked or needed her fire. Captions PLACEHOLDER.
     laststand: {

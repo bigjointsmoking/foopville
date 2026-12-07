@@ -3,7 +3,7 @@
 // Jesus's picks (2026-12-06): a rocky island with cliffs and a big cave at the top where she keeps all the gold she was
 // given over the years. The lighthouse family sails you over from Lamp Rock's east shore once the Blacksmith has joined
 // the 7 pieces into the staff (Main Quest 8). Scorch Lizards, Gold Magpies, Cave Bats (names Jesus's).
-// The cave stays shut until MQ8-B (the cave's guardian, then her).
+// v1.59 (MQ8-B): the cave's guardian at the mouth; behind it, her cave (data/region_ficave.js).
 //
 // MAP KEY (like the Forest, data/forest.js):
 //   ~  sea / pools (can't walk)   #  cliff rock (can't walk)   =  the climbing path   .  rock and tough grass   b  the jetty
@@ -74,7 +74,10 @@ FUP.worldData.areas.farisle = {
   objects: [
     { kind: 'boat', sprite: 'fi_boat', tx: 20, ty: 37, to: 'lamprock', at: { tx: 32, ty: 10 }, label: '⛵ Sail back to Lamp Rock' },
     { kind: 'sign', tx: 19, ty: 36, text: 'Rocks, cliffs, and a smell like a hearth nobody\'s lit in years.' },   // approved (plans/MQ8_wording_draft.md)
-    { kind: 'sign', tx: 19, ty: 6, text: 'The cave mouth. Warm air drifts out of the dark, and far inside, something glints. The way in is blocked for now.' },   // STAND-IN until MQ8-B
+    // v1.59 (MQ8-B): the cave's guardian stands at the mouth (a quest fight, 18,5); once it's down, the way in
+    { kind: 'sign', tx: 19, ty: 6, text: 'Wood and iron. The elders were here. They didn\'t want anyone going in.',   // approved (plans/MQ8_wording_draft.md)
+      openFact: 'farisle:guardianDown', openText: 'The cave mouth. Warm air drifts out of the dark, and far inside, something glints.' },   // STAND-IN
+    { kind: 'door', tx: 18, ty: 5, needFact: 'farisle:guardianDown', to: 'ficave', at: { tx: 12, ty: 15 }, label: '🕳️ Go into the cave' },
   ],
   trees: { hs_rock: 2, quarry_wall: 2, quarry_wall_tall: 1 },   // what stands on the # squares (cliff rock)
   decorations: { deco_rubble: 0.03 },

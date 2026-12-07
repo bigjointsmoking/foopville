@@ -138,6 +138,7 @@ FUP.look = {
     deepwoods: { sky: ['k0', 'b1', 'b1', 'b2'], far: 'g1', farTop: 't',  trees: ['tree_dark', 'tree_spruce_dark', 'tree_dead'], ground: ['g2', 'g1', 'g1'], front: 'k0', light: { color: 'b3', alpha: 0.25 } },
     highsnows: { sky: ['b2', 'b3', 'b4', 'k4'], far: 's2', farTop: 'k4', trees: ['tree_pine_snow'], ground: ['k4', 'k4', 's3'], front: 's3', light: null, clouds: true },   // (v1.29) the High Snows
     lamprock:  { sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 'b3', trees: ['hs_rock'], ground: ['y1', 'w4', 'w3'], front: 'w3', light: null, clouds: true },   // (v1.53) Lamp Rock: sea behind, sand. PLACEHOLDER
+    ficave:    { sky: ['k1', 'k1', 's1', 'w2'], far: 'k1', farTop: 's1', trees: ['hs_rock'], ground: ['y1', 'y2', 's2'], front: 'k1', light: null, clouds: false },   // (v1.59) her cave: dark rock, gold underfoot. PLACEHOLDER
     farisle:   { sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 's2', trees: ['hs_rock', 'quarry_wall'], ground: ['s2', 's1', 'w4'], front: 's1', light: null, clouds: true },   // (v1.58) The Far Isle: sea behind, cliff rock. PLACEHOLDER
     castle:    { sky: ['s1', 's2', 's3', 'k4'], far: 's1', farTop: 's2', trees: ['castle_wall'], ground: ['s2', 's1', 'g1'], front: 'k1', light: null, clouds: true },   // (v1.48) Castle Leftover. PLACEHOLDER
     ridge:     { sky: ['b3', 'b4', 'b4', 'k4'], far: 's2', farTop: 's3', trees: ['tree_pine'], ground: ['g3', 's2', 's1'], front: 's1', light: null, clouds: true },   // (v1.46) Windy Ridge. PLACEHOLDER
@@ -248,6 +249,14 @@ FUP.look = {
       pathStyle: 'dirt', floor: 's1', foam: 'b4', bank: 'k0',
       detail: { tuft: 0.6, flower: 0.05, pebble: 0.2, leaf: 0 },
       light: { color: 'b3', alpha: 0.06, blend: 'ADD' },
+    },
+    cave: {   // her cave (v1.59, MQ8-B): dark stone, gold dust, a warm orange glow. PLACEHOLDER
+      grass: ['k1', 's1', 'k1', 's1'], grassTuft: 'y1', flowers: ['y2'],
+      dirt: ['s1', 'w2', 's2'], dirtEdge: 'k1', pebble: 'y2',
+      water: ['b1', 'b2', 'b3'], shore: 's2', sparkle: 'y2',
+      pathStyle: 'dirt', floor: 'k1', foam: 'b4', bank: 'k0',
+      detail: { tuft: 0, flower: 0, pebble: 0.3, leaf: 0 },
+      light: { color: 'y2', alpha: 0.1, blend: 'ADD' },
     },
     quarry: {   // the Old Quarry (v1.27, Glass Q5): bare grey stone, grit, a few dry tufts, cold grey light. PLACEHOLDER
       grass: ['s2', 's1', 's2', 's1'], grassTuft: 's3', flowers: ['s3'],

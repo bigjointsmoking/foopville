@@ -954,6 +954,41 @@ FUP.enemies = {
       rebuildMove: { name: 'Pulls Its Wood Back On', type: 'rebuild', tell: '🪵', tellText: 'About to rebuild itself (hit it with fire first!)' } },
   },
 
+  // ---------- v1.59 (plans/MQ8.md MQ8-B): The Far Isle's cave (Main Quest 8). Stand-in name for the guardian; numbers PLACEHOLDER ----------
+  // The cave's guardian: elder-built, at the cave mouth, left to warn people off. Every `every` of its moves it casts Ward on
+  // ITSELF (takes x`takenMult` for `turns` of its moves); Draw pulls it off, then hit hard. One-time fight (gone for that life).
+  caveGuardian: {
+    name: 'The Cave\'s Guardian', emoji: '🛡️', size: 200, sprite: 'caveguardian', mapSprite: 'caveguardian_map',
+    maxHp: 820, atk: 26, def: 14, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 50,
+    xp: 1400, coins: 320, boss: false, weak: 'fire', resists: ['frost'],
+    say: { start: 'caveGuardianStart', win: 'caveGuardianWin', counter: 'bigCounter' },
+    moves: [
+      { name: 'Iron Fist', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Beam Sweep', type: 'attack', power: 1.6, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'selfWard', every: 3, takenMult: 0.2, turns: 3,
+      move: { name: 'Wards Itself', type: 'wardSelf', tell: '✨', tellText: 'Casting Ward on itself (Draw it off!)' } },
+  },
+  // Her (the dragon; nobody knows her name yet, so the fight calls her "The Dragon"). Jesus's picks (2026-12-06):
+  // 3 phases: 1 big swipes and tail swings (playing rough, not trying to kill); 2 below stages[0] she gets excited and the
+  // fire comes (Fire Breath every `fireEvery`); 3 below stages[1] a full fit (Fire Burst every `burstEvery`, Defend!).
+  // Her last fit: at `floor` of her HP your hits stop mattering; her next move is one huge burst (Defend!); survive it and
+  // she collapses into her own fire: the fight ends (you don't land the last blow). Her look: Jesus's sheet. Numbers PLACEHOLDER.
+  herDragon: {
+    name: 'The Dragon', emoji: '🐉', size: 260, sprite: 'herfight', mapSprite: 'herfight_map',
+    maxHp: 1500, atk: 27, def: 15, spd: 10, resolve: 0.6, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 52,
+    xp: 2000, coins: 0, boss: false, weak: null, resists: ['fire'],
+    winTitle: 'SHE FALLS', say: { start: 'herStart', win: 'herWin', counter: 'bigCounter' },
+    moves: [
+      { name: 'Big Swipe', type: 'attack', power: 1.1, tell: '⚔️', tellText: 'Swiping', weight: 5 },
+      { name: 'Tail Swing', type: 'attack', power: 1.6, tell: '💥', tellText: 'Tail swing (heavy)', weight: 2 },
+    ],
+    signature: { id: 'fit', stages: [0.66, 0.33], floor: 0.1, fireEvery: 3, burstEvery: 2,
+      fireMove: { name: 'Fire Breath', type: 'attack', power: 2.0, counterMult: 1.5, tell: '🔥', tellText: 'FIRE (Defend!)' },
+      burstMove: { name: 'Fire Burst', type: 'attack', power: 2.5, counterMult: 1.5, tell: '🔥', tellText: 'FIRE BURST (Defend!)' },
+      lastMove: { name: 'Her Last Fit', type: 'lastFit', power: 3.4, tell: '🔥', tellText: 'HER LAST FIT (Defend!)' } },
+  },
+
   // ---------- The Causeway Serpent (v1.39, archive/plans-done/OT.md OT-B; Jesus 2026-11-26/27) ----------
   // A plain swamp monster (no paperwork jokes) in the deep channel where the old causeway crosses at the Marsh's east edge.
   // Beat it once and the road east opens for that life. About the Senior Partner's strength (Melee ~18).

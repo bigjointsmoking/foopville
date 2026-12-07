@@ -93,9 +93,12 @@ class WorldScene extends Phaser.Scene {
       if (this.enemySprites[b.index]) this.enemySprites[b.index].destroy();
       if (enemy.questFoe) {   // a quest enemy: the quest moves on (v0.79)
         this.dropFoeTag(enemy.questFoe);   // (v1.15) its ❗ and name go too
+        const before = FUP.quests.step(enemy.questFoe);
         const r = FUP.quests.foeBeaten(enemy.questFoe);
         if (this.showNewSigns) this.showNewSigns();   // (v1.42) e.g. the Shrine Keeper, kneeling now
-        this.time.delayedCall(400, () => FUP.questUi.result(this, enemy.questFoe, r, () => this.refreshQuestMarks(true)));
+        const show = () => FUP.questUi.result(this, enemy.questFoe, r, () => this.refreshQuestMarks(true));
+        if (r && r.ok && before && before.cutscene && FUP.cutscene) { this.saveHere(); this.time.delayedCall(400, () => FUP.cutscene.play(this, before.cutscene, show)); }   // (v1.60) her ending, right after her fight
+        else this.time.delayedCall(400, show);
         return;
       }
       this.say(b.result === 'win' ? (FUP.narrator['forestAfterWin_' + enemy.type] ? 'forestAfterWin_' + enemy.type : 'forestAfterWin') : 'forestAfterCharm');
@@ -295,6 +298,7 @@ class WorldScene extends Phaser.Scene {
   // Also called when quests change while you're here (v0.81: the Keeper's squirrel appears after you talk to him).
   placeQuestFoes() {
     const A = this.A;
+    if (this.hidePics) this.hidePics();   // (v1.59) her resting picture goes once you've walked up to her
     if (!A || !this.enemySprites) return;
     const foes = FUP.quests.foesIn(this.f.area);
     for (const f of foes) {

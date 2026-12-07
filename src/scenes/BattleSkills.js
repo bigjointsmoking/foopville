@@ -207,6 +207,14 @@ Object.assign(BattleScene.prototype, {
       amount = Math.max(0, e.hp - Math.ceil(e.maxHp * below));
       if (!this.saidLesson) { this.saidLesson = true; this.bigMoment('ONLY MAGIC NOW', FUP.ui.colors.info); this.time.delayedCall(300, () => { if (!this.over) this.say(ls.id === 'exam' ? 'towerOnlyMagic' : 'teacherOnlyMagic', { enemy: e.name }); }); }
     }
+    if (ls && ls.id === 'fit' && e.hp - amount < Math.ceil(e.maxHp * ls.floor)) {   // (v1.59) her last fit: hits stop mattering at the floor
+      amount = Math.max(0, e.hp - Math.ceil(e.maxHp * ls.floor));
+      if (!e.lastFit) {
+        e.lastFit = true; e.fitStage = ls.stages.length; e.nextMove = ls.lastMove;
+        this.bigMoment('HER LAST FIT', FUP.ui.colors.bad);
+        this.time.delayedCall(300, () => { if (!this.over) this.say('herLastFit', { enemy: e.name }); });
+      }
+    }
     const before = e.hp;
     e.hp = Math.max(this.lesson ? 1 : 0, e.hp - amount);   // the lesson's dummy never falls over
     e.dmgBy = e.dmgBy || { melee: 0, ranged: 0 };            // v1.01: who hurt it (its XP is split by this)
@@ -402,6 +410,15 @@ Object.assign(BattleScene.prototype, {
     if (sig.id === 'rebuild' && (e.movesDone + 1) % sig.every === 0) return sig.rebuildMove;
     if (sig.id === 'glare' && !e.glowing && (e.movesDone + 1) % sig.every === 0) return sig.move;   // (v1.53) the Lamp Crab soaks up the light   // (v1.47) the Ridge Keeper pulls its wood back on
     if (sig.id === 'mark' && !this.marked && e.movesDone % sig.every === 0) return sig.markMove;   // (v1.22) Old Carrow
+    if (sig.id === 'selfWard' && !this.isWarded(e) && (e.movesDone + 1) % sig.every === 0) return sig.move;   // (v1.59) the cave's guardian wards itself
+    if (sig.id === 'fit') {   // (v1.59) her: phase 1 swipes and tail, phase 2 the fire comes, phase 3 a full fit; at the floor, her last fit
+      if (e.lastFit) return sig.lastMove;
+      const stage = sig.stages.filter(t => e.hp / e.maxHp < t).length;
+      if (stage > (e.fitStage || 0)) { e.fitStage = stage; this.bigMoment(stage === 1 ? 'THE FIRE COMES' : 'A FULL FIT', FUP.ui.colors.bad); this.say('herPhase' + stage, { enemy: e.name }); }
+      const st = e.fitStage || 0;
+      if (st === 1 && (e.movesDone + 1) % sig.fireEvery === 0) return sig.fireMove;
+      if (st >= 2 && (e.movesDone + 1) % sig.burstEvery === 0) return sig.burstMove;
+    }
     if (sig.id === 'heat') {   // (v1.58) the Scorch Lizard: warmer after each move; at the top, the Hot Bite, then cool again
       // (counted once per move it made, so planning again without a move changes nothing)
       if (e.heatBit && e.movesDone > e.heatBitAt) { e.heatBit = false; e.heat = 0; e.heatAt = e.movesDone; }   // it bit: cool again
@@ -457,6 +474,22 @@ Object.assign(BattleScene.prototype, {
   actSignature(e, m) {
     const p = this.player;
     switch (m.type) {
+      case 'wardSelf':   // (v1.59) the cave's guardian wards itself: it takes much less until Draw pulls it off
+        e.warded = { mult: e.signature.takenMult, until: (e.movesDone || 0) + 1 + e.signature.turns };
+        this.popup(e.view, '✨ WARDED', 'info');
+        this.say('guardianSelfWard', { enemy: e.name });
+        FUP.audio.sfx('guard');
+        return true;
+      case 'lastFit': {   // (v1.59) her last fit: one huge burst; survive it and she collapses into her own fire (the fight ends)
+        this.strike(e, m.power, true);
+        if (!this.over && !e.gone) this.time.delayedCall(700, () => {
+          if (this.over || e.gone) return;
+          e.hp = 0; e.collapse = true;
+          this.cameras.main.flash(500, 255, 150, 60);
+          this.removeEnemy(e, 'killed');
+        });
+        return true;
+      }
       case 'stamp': {   // the Filing Frog stamps an ally (itself if it's alone): its next hit taken is blocked
         const pool = this.liveReal().filter(o => o !== e && !o.stamped);
         const t = pool.length ? pool[Math.floor(Math.random() * pool.length)] : e;
