@@ -23,7 +23,7 @@ FUP.cutscene = {
     const sky = fix(scene.add.rectangle(0, 0, W, H, num(S.sky || 'b2')).setOrigin(0));
     const stage = scene.add.container(0, 0).setScrollFactor(0).setDepth(Z + 2); parts.push(stage);
     const B = S.backdrop;
-    fix(scene.add.rectangle(0, B.bottom - 2, W, H - B.bottom + 2, num(S.ground || 'w2')).setOrigin(0), 1);
+    fix(scene.add.rectangle(0, B.bottom - 10, W, H - B.bottom + 10, num(S.ground || 'w2')).setOrigin(0), 1);   // (v1.61) starts a little under the backdrop: no sky seam along its bottom edge
     if (scene.textures.exists(B.key)) {
       const bd = scene.add.image(0, B.bottom, B.key).setOrigin(0, 1);
       bd.setScale(B.height / bd.height);

@@ -200,6 +200,50 @@ FUP.cutsceneData = {
         { t: 42.6, flash: { color: 'k4', ms: 900 } },
       ],
     },
+    // (v1.61, plans/AD.md AD-1) "Everyone on the Hill": Founder's Hill, the 8 villagers round Foop's statue; you raise Vessa's
+    // Staff, it glows, and she speaks to them. Captions and her words approved (plans/AD1_wording_draft.md). Pictures cs_hill /
+    // cs_statue / the villagers' own portraits (npc_*) / cs_staff / cs_staff_glow; positions and timings PLACEHOLDER.
+    // Stage x: the statue at 900; the crowd 380-760. The staff is held up from the bottom of the screen (you).
+    hill: {
+      backdrop: { key: 'cs_hill', height: 430, bottom: 480 },
+      sky: 'b4', ground: 'g3', pan: [-60, -300], length: 40,
+      steps: [
+        { t: 0.2, add: { id: 'statue', key: 'cs_statue', emoji: '🗿', x: 900, y: 440, h: 300, depth: true } },
+        { t: 0.4, caption: 'Everyone came. Even the ones who said they wouldn\'t.' },
+        { t: 0.5, add: { id: 'v1', key: 'npc_seeds', emoji: '🧑‍🌾', x: 400, y: 500, h: 110, alpha: 0 } },
+        { t: 0.6, fade: { id: 'v1', alpha: 1, dur: 1 } },
+        { t: 0.9, add: { id: 'v2', key: 'npc_smith', emoji: '⚒️', x: 500, y: 470, h: 112, alpha: 0 } },
+        { t: 1.0, fade: { id: 'v2', alpha: 1, dur: 1 } },
+        { t: 1.3, add: { id: 'v3', key: 'npc_carpenter', emoji: '🪚', x: 600, y: 496, h: 110, alpha: 0 } },
+        { t: 1.4, fade: { id: 'v3', alpha: 1, dur: 1 } },
+        { t: 1.7, add: { id: 'v4', key: 'npc_chef', emoji: '🧑‍🍳', x: 700, y: 472, h: 112, alpha: 0 } },
+        { t: 1.8, fade: { id: 'v4', alpha: 1, dur: 1 } },
+        { t: 2.1, add: { id: 'v5', key: 'npc_shop', emoji: '🛒', x: 450, y: 530, h: 116, alpha: 0 } },
+        { t: 2.2, fade: { id: 'v5', alpha: 1, dur: 1 } },
+        { t: 2.5, add: { id: 'v6', key: 'npc_farmhand', emoji: '🌾', x: 560, y: 534, h: 116, alpha: 0 } },
+        { t: 2.6, fade: { id: 'v6', alpha: 1, dur: 1 } },
+        { t: 2.9, add: { id: 'v7', key: 'npc_quest', emoji: '📜', x: 670, y: 530, h: 116, alpha: 0 } },
+        { t: 3.0, fade: { id: 'v7', alpha: 1, dur: 1 } },
+        { t: 3.3, add: { id: 'v8', key: 'npc_banker', emoji: '💰', x: 770, y: 528, h: 116, alpha: 0 } },
+        { t: 3.4, fade: { id: 'v8', alpha: 1, dur: 1 } },
+        { t: 4.6, caption: 'Foop looks down at them all from his plinth, very sure of himself.' },
+        { t: 8.4, add: { id: 'staff', key: 'cs_staff', emoji: '🪄', x: 150, y: 820, h: 300, screen: true } },
+        { t: 8.5, move: { id: 'staff', x: 150, y: 560, dur: 1.4 } },
+        { t: 8.8, caption: 'You raise the staff. It glows.' },
+        { t: 10.2, flash: { color: 'y2', ms: 600 } },
+        { t: 10.3, swap: { id: 'staff', key: 'cs_staff_glow', h: 310 } },
+        { t: 10.4, sfx: 'spell' },
+        { t: 10.5, ring: { x: 640, y: 520, w: 560, h: 90, color: 'y2', dur: 3 } },
+        { t: 12.8, caption: '"I was here. Where the stone man stands."' },
+        { t: 17.0, caption: '"I broke your village. I did not mean to. I was so angry."' },
+        { t: 21.4, caption: '"The man with the gold said I was a monster. Not a someone. Then he went away."' },
+        { t: 26.0, caption: '"He did not fight me. Nobody fought me but the old ones."' },
+        { t: 30.4, caption: '"I am sorry."' },
+        { t: 32.6, move: { id: 'staff', x: 150, y: 820, dur: 1.6 } },
+        { t: 34.0, caption: 'Nobody says anything for a long time. Then Pip says, quietly, \'Huh.\'' },
+        { t: 38.4, flash: { color: 'k4', ms: 900 } },
+      ],
+    },
     // (v1.24) Staff Q5 "The Last Stand": fitting the head cap at the melted square. The eldest raises the whole staff;
     // the spell cuts out in a white flash of fire. Does NOT show that it worked or needed her fire. Captions PLACEHOLDER.
     laststand: {

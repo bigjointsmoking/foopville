@@ -635,6 +635,48 @@ Object.assign(FUP.questData.quests, {
         say: 'You tell him all of it. He listens to the end, then pays you, and goes to sit by the window a long while.' },   // approved
     ] },
 
+  // v1.61 (plans/AD.md AD-1, story/MAIN_QUEST_LINE.md 2d): after the dragon, quest 1 of 3, "Everyone on the Hill" (Jesus, 2026-12-06).
+  // The Old-timer: the village has to hear it from her. You ask 8 villagers, then everyone meets at Foop's statue on Founder's Hill;
+  // with Vessa's Staff in your ranged slot you raise it and she speaks to them (cutscene `hill`). Afterwards each of the 8 has a
+  // reaction line (`reactions`: joins their greetings, src/scenes/VillagePanels.js). Approved wording: plans/AD1_wording_draft.md.
+  // Journal (`log`) lines, goals, the button label and the line after the cutscene are STAND-INS.
+  after1: { kind: 'story', from: 'oldtimer', difficulty: 'easy', length: 'medium', name: 'Everyone on the Hill',
+    req: { facts: { 'quest:mainQuest8': 1 } },
+    text: 'The Old-timer wants the whole village on one hill. Good luck. They can\'t agree on lunch.',   // approved (the narrator, quest posted)
+    reward: { coins: 1500, xp: { rizz: 1500 } },   // Jesus 2026-12-06 (coins) + 2026-12-06 yes to 1,500 Rizz XP
+    reactions: {
+      seeds: 'I\'ve seen it now. Heard it, anyway. I hate that I believe it.',
+      smith: 'Made for someone who could use it, I said. Didn\'t know it\'d be her.',
+      carpenter: 'That statue has to come down. I\'ll be needing stone.',
+      chef: 'She said sorry. Foop never said sorry for anything. Not even my jerky.',
+      shop: 'I had a Foop mug for sale. Had. It\'s in the bin. It\'s still for sale.',
+      farmhand: 'The scarecrows took it badly. So did I.',
+      quest: 'I\'m taking down every notice with his name on it. That\'s most of them.',
+      banker: 'Forty-one coins and a dragon\'s apology. Richest the village has ever been.',
+    },
+    steps: [
+      { talk: 'oldtimer', log: 'The Old-timer wants the whole village to hear it from her, at Foop\'s statue. They won\'t come for him. Ask them all.',
+        say: '"You heard her. I believe you. That\'s one old man. The village has walked past that statue every day of their lives. They need to hear it from her. They won\'t come for me. They might come for you. Ask them. All of them."' },
+      { talkAll: {
+          seeds: '"I didn\'t believe in the sea. I was wrong about the sea. Fine. I\'ll come and be wrong about this too."',
+          smith: '"The staff? The one I held while it bit? ...I\'ll close the forge. Don\'t tell anyone I closed the forge."',
+          carpenter: '"I put that statue back up. Bigger. Measure twice, cut once, find out you built a lie. I\'ll be there."',
+          chef: '"A dragon who wants to talk to the village. I\'ve had worse customers. I\'ll bring nothing. Nothing is on the house."',
+          shop: '"A gathering! People! In one place! I\'ll bring a tray of things for sale. Kidding. Mostly."',
+          farmhand: '"The scarecrows can mind themselves for an afternoon. They\'ll hate it."',
+          quest: '"A matter of LIFE and DEATH! ...It actually is, this time. Oh. I\'ll come."',
+          banker: '"Does it cost anything? It doesn\'t? Then the village fund can come too. All forty-one coins of it."',
+        },
+        goal: 'Ask the village to come to Foop\'s statue', log: 'Everyone said yes, each in their own way. They\'re gathering at Foop\'s statue on Founder\'s Hill.' },
+      { search: { region: 'village', tx: 17, ty: 29, name: 'the statue', label: '🪄 Raise the staff', icon: '🪄' }, needStaff: true,
+        notYet: 'Everyone\'s here, looking at you. You\'ve got nothing to raise. (Put Vessa\'s Staff in your ranged slot.)',   // approved
+        cutscene: 'hill', goal: 'Meet everyone at Foop\'s statue on Founder\'s Hill (with Vessa\'s Staff in your ranged slot)',
+        log: 'On Founder\'s Hill, in front of everyone, you raised the staff. She told them herself. She said sorry.',
+        say: 'The village goes home in ones and twos. Nobody looks up at the statue on the way past.' },   // STAND-IN
+      { talk: 'oldtimer', goal: 'Go back to the Old-timer', log: 'The Old-timer was on the hill too, at the back. He paid you.',
+        say: 'He was on the hill too, at the back. He doesn\'t say anything. He pays you, and nods at the statue.' },   // approved
+    ] },
+
   // ---------------- Pip the Seed Seller ----------------
   // Pip believes nothing he hasn't seen. Not dragons, not the sea.
   neverSeenSea: { kind: 'quest', from: 'seeds', difficulty: 'easy', length: 'medium', name: 'Never Seen the Sea',
