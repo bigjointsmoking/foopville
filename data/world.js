@@ -88,6 +88,10 @@ FUP.worldData = {
     lamprock:  { name: 'Lamp Rock', kind: 'danger', scene: 'World', box: { col: 0, row: 5 }, band: [42, 48], dropTier: 3,
                  respawn: { enemies: 540 },   // PLACEHOLDER
                  features: ['enemies', 'npcs', 'fog', 'campfire', 'objects'], links: {} },
+    // v1.58 (plans/MQ8.md MQ8-A): The Far Isle, her island across the sea. No walking links: the lighthouse family's boat from Lamp Rock. Map in data/region_farisle.js
+    farisle:   { name: 'The Far Isle', kind: 'danger', scene: 'World', box: { col: 0, row: 6 }, band: [48, 55], dropTier: 3,
+                 respawn: { enemies: 540 },   // PLACEHOLDER
+                 features: ['enemies', 'fog', 'campfire', 'objects'], links: {} },
     // The tutorial island (v0.62): where a new life wakes up. No links: the ferry (data/tutorial.js) goes to the village, one way.
     isle:      { name: 'Orientation Isle', kind: 'cozy', scene: 'World', box: { col: 1, row: 4 }, features: ['npcs', 'objects', 'fishing', 'campfire', 'tutorial'],
                  links: {} },

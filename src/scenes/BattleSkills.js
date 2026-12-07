@@ -274,6 +274,20 @@ Object.assign(BattleScene.prototype, {
     if (!sig || sig.id !== 'pack') return 1;
     return 1 + sig.per * this.liveReal().filter(o => o !== e && o.key === e.key).length;
   },
+  // (v1.58) A Scorch Lizard's heat: each level makes its hits `per` harder
+  heatMult(e) {
+    const sig = e.signature;
+    return sig && sig.id === 'heat' ? 1 + sig.per * (e.heat || 0) : 1;
+  },
+  // (v1.58) Frost or Draw cools a Scorch Lizard right down (and calls off a Hot Bite it was about to do). True if it was warm.
+  coolDown(e) {
+    if (!e || !e.signature || e.signature.id !== 'heat' || (!e.heat && !e.heatBit) || e.gone) return false;
+    e.heat = 0;
+    if (e.heatBit) { e.heatBit = false; FUP.combat.planEnemyMove(e); }
+    this.popup(e.view, '❄️ COOLED', 'good', -40);
+    this.say('lizardCooled', { enemy: e.name });
+    return true;
+  },
   // (v1.22) Old Carrow's mark: each of his hits while you're marked is perStep harder than the last
   markMult(e) {
     const sig = e.signature;
@@ -282,6 +296,7 @@ Object.assign(BattleScene.prototype, {
   },
   // (v1.47) Something with fire hit this enemy (a fire Skill, fire ammo, a fire dish): the Ridge Keeper can't rebuild next time
   noteFire(e, element) {
+    if ((element || '').toLowerCase() === 'frost') this.coolDown(e);   // (v1.58) a frost hit cools a Scorch Lizard
     if (!e || (element || '').toLowerCase() !== 'fire' || !e.signature || !['rebuild', 'exam'].includes(e.signature.id)) return;   // (v1.55) + the tower's guardian
     if (!e.scorched && !this.over) { this.time.delayedCall(450, () => { if (!this.over && !e.gone) this.say('ridgeKeeperScorched', { enemy: e.name }); }); }
     e.scorched = true;
@@ -387,6 +402,13 @@ Object.assign(BattleScene.prototype, {
     if (sig.id === 'rebuild' && (e.movesDone + 1) % sig.every === 0) return sig.rebuildMove;
     if (sig.id === 'glare' && !e.glowing && (e.movesDone + 1) % sig.every === 0) return sig.move;   // (v1.53) the Lamp Crab soaks up the light   // (v1.47) the Ridge Keeper pulls its wood back on
     if (sig.id === 'mark' && !this.marked && e.movesDone % sig.every === 0) return sig.markMove;   // (v1.22) Old Carrow
+    if (sig.id === 'heat') {   // (v1.58) the Scorch Lizard: warmer after each move; at the top, the Hot Bite, then cool again
+      // (counted once per move it made, so planning again without a move changes nothing)
+      if (e.heatBit && e.movesDone > e.heatBitAt) { e.heatBit = false; e.heat = 0; e.heatAt = e.movesDone; }   // it bit: cool again
+      else if (!e.heatBit && e.movesDone > 0 && e.heatAt !== e.movesDone) { e.heatAt = e.movesDone; e.heat = Math.min(sig.max, (e.heat || 0) + 1); }
+      if (!e.heatBit && (e.heat || 0) >= sig.max) { e.heatBit = true; e.heatBitAt = e.movesDone; this.say('lizardHot', { enemy: e.name }); }
+      if (e.heatBit) return sig.move;
+    }
     if (sig.id === 'runner' && e.grabbed) return sig.move;                          // the Debt Runner legs it (v0.93)
     if (sig.id === 'windup' && (e.movesDone + 1) % sig.every === 0) return sig.move;   // the Moss Bear's big swipe (v0.93)
     if (sig.id === 'bodyguard') {
@@ -675,7 +697,7 @@ Object.assign(BattleScene.prototype, {
         if (!this.over && take > 0) {
           FUP.run.coins -= take; e.grabbed = (e.grabbed || 0) + take;
           this.popup(this.playerSprite, `-${take} 🪙`, 'bad', -40);
-          this.say('runnerGrab', { enemy: e.name, item: take });
+          this.say(m.line || 'runnerGrab', { enemy: e.name, item: take });   // (v1.58) the Gold Magpie has its own
           FUP.audio.sfx('coins');
         }
         return true;
@@ -683,7 +705,7 @@ Object.assign(BattleScene.prototype, {
       case 'runAway': {   // he made it: gone, with your coins
         const lost = e.grabbed || 0;
         e.grabbed = 0;
-        this.say('runnerGone', { enemy: e.name, item: lost });
+        this.say(m.line || 'runnerGone', { enemy: e.name, item: lost });
         this.time.delayedCall(10, () => { if (!this.over && !e.gone) this.removeEnemy(e, 'flee'); });
         return true;
       }
@@ -885,7 +907,7 @@ Object.assign(BattleScene.prototype, {
     if (e.chewing) f.push('📄 eating pages');
     if (e.dodge) f.push('🦋 dodgy');
     if (e.landed) f.push('🪶 on the ground');
-    if (e.hidden) f.push('❄️ hidden'); if (e.tucked) f.push((e.signature && e.signature.flag) || '🐢 in its shell'); if (e.glowing) f.push('💡 glowing'); if (this.isWarded(e)) f.push('✨ warded'); if (e.charging) f.push(`🔨 winding up ${e.charging}/${e.signature.windUps}`); if (e.passed) f.push(`🙇 weakened ×${e.passed}`); if (e.shielding) f.push('🛡️ shielding the others'); if (e.stunnedOpen) f.push('💫 stunned');   // (v1.31) Old Whitepaw   // (v1.29) the Highland Eagle
+    if (e.hidden) f.push('❄️ hidden'); if (e.tucked) f.push((e.signature && e.signature.flag) || '🐢 in its shell'); if (e.glowing) f.push('💡 glowing'); if (e.heat) f.push(`🔥 heat ${e.heat}/${e.signature.max}`); if (this.isWarded(e)) f.push('✨ warded'); if (e.charging) f.push(`🔨 winding up ${e.charging}/${e.signature.windUps}`); if (e.passed) f.push(`🙇 weakened ×${e.passed}`); if (e.shielding) f.push('🛡️ shielding the others'); if (e.stunnedOpen) f.push('💫 stunned');   // (v1.31) Old Whitepaw   // (v1.29) the Highland Eagle
     if (this.latched && this.latched.by === e) f.push('🦡 latched on');
     if (e.signature && e.signature.id === 'plates') f.push(this.platesOpen(e) ? '💔 plates cracked' : '🪨 stone plates');   // (v1.27) Jarvin
     const SH = e.bossRules && e.bossRules.shelves;

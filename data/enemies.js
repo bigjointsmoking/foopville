@@ -582,6 +582,44 @@ FUP.enemies = {
     signature: { id: 'latch', every: 3, perTurn: 0.05,
       move: { name: 'Grab', type: 'latch', power: 1.1, tell: '🐙', tellText: 'Reaching for you (hit it to get loose)' } },
   },
+  // ---------- v1.58 (plans/MQ8.md MQ8-A): The Far Isle (Lv 48-55). Names + tricks Jesus's (2026-12-06); numbers PLACEHOLDER ----------
+  // Scorch Lizard: heats up. Each of its moves adds a level of heat (hits `per` harder each); at `max` heat its next move is
+  // the Hot Bite, then it's cool again. A frost hit or Draw cools it right down.
+  scorchLizard: {
+    name: 'Scorch Lizard', emoji: '🦎', size: 110, sprite: 'scorchlizard', mapSprite: 'scorchlizard_map',
+    maxHp: 90, atk: 12, def: 6, spd: 11, resolve: 0.3,
+    xp: 150, coins: 26, boss: false, weak: 'frost', resists: ['fire'],
+    moves: [
+      { name: 'Bite', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Tail Lash', type: 'attack', power: 1.3, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'heat', per: 0.15, max: 3,
+      move: { name: 'Hot Bite', type: 'attack', power: 2.2, tell: '🔥', tellText: 'HOT BITE (Defend! Frost or Draw cools it)' } },
+  },
+  // Gold Magpie: back row. Snatches some of your coins; on its next move it flies off with them, unless you beat it first.
+  goldMagpie: {
+    name: 'Gold Magpie', emoji: '🐦', size: 90, row: 'back', sprite: 'goldmagpie', mapSprite: 'goldmagpie_map',
+    maxHp: 60, atk: 11, def: 3, spd: 17, resolve: 0.2,
+    xp: 140, coins: 30, boss: false, weak: 'frost', resists: [],
+    moves: [
+      { name: 'Peck', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 4 },
+      { name: 'Wing Buffet', type: 'attack', power: 1.3, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+      { name: 'Shiny!', type: 'grab', power: 0.5, steal: 0.05, line: 'magpieGrab', tell: '🪙', tellText: 'Eyeing your coins', weight: 3 },
+    ],
+    signature: { id: 'runner',
+      move: { name: 'Off With It', type: 'runAway', line: 'magpieGone', tell: '🪶', tellText: 'Flying off with your coins (stop it!)' } },
+  },
+  // Cave Bat: weak alone, always 2-3 at a time; each other bat still flying makes this one's hits `per` harder.
+  caveBat: {
+    name: 'Cave Bat', emoji: '🦇', size: 76, row: 'back', sprite: 'cavebat', mapSprite: 'cavebat_map',
+    maxHp: 34, atk: 9, def: 2, spd: 18, resolve: 0.1,
+    xp: 70, coins: 12, boss: false, weak: 'fire', resists: [],
+    moves: [
+      { name: 'Nip', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Screech Dive', type: 'attack', power: 1.4, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'pack', per: 0.15 },
+  },
   // Deep Woods (Lv 9-13). Every 3rd move is a huge swipe; Defend it (Perfect Block) for a counter x counterMult.
   // v1.12: quest-only (The Inspector). A lone Deep Woods wolf changed by leftover dragon magic, drawn to the ash.
   // Tuned for Melee ~15 (PLACEHOLDER numbers). 'lungeAlly' goes for the Iron House Assayer; Defend that turn and you take it.

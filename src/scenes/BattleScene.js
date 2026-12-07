@@ -671,7 +671,7 @@ class BattleScene extends Phaser.Scene {
       if (s.push && !e.fake && !e.gone) { e.gauge -= s.push; this.popup(e.view, '💨 PUSHED', 'info', -40); }
       if (s.strip && !e.gone) {   // (v1.52) Draw: pulls its buffs, its burn and the Lamp Crab's glow off it
         const warded = this.isWarded(e);   // (v1.54) a Tower Warder's Ward comes off too
-        const before = (e.buffs || []).length + (e.burn ? 1 : 0) + (e.glowing ? 1 : 0) + (warded ? 1 : 0);
+        const before = (e.buffs || []).length + (e.burn ? 1 : 0) + (e.glowing ? 1 : 0) + (warded ? 1 : 0) + (this.coolDown(e) ? 1 : 0);   // (v1.58) + a Scorch Lizard's heat
         if (warded) { e.warded = null; this.bigMoment('WARD DRAWN!', FUP.ui.colors.good); this.say('warderDrawn', { enemy: e.name }); }
         e.buffs = (e.buffs || []).filter(b => !(b.mult > 1 && ['atk', 'def', 'spd'].includes(b.stat)));
         e.burn = null;
@@ -1207,7 +1207,7 @@ class BattleScene extends Phaser.Scene {
       // handled: ledger, stance, audit, formation, bodyguard, eating your snack, Last Warning
     } else if (m.type === 'attack' || m.type === 'steal') {
       const mk = this.markMult(e);   // (v1.22) Old Carrow: marked, his hits climb
-      const landed = this.strike(e, m.power * (1 + (e.billable || 0)) * this.packMult(e) * mk, m.power * mk >= 1.5, !!m.slam, m.counterMult || 1);
+      const landed = this.strike(e, m.power * (1 + (e.billable || 0)) * this.packMult(e) * this.heatMult(e) * mk, m.power * mk >= 1.5, !!m.slam, m.counterMult || 1);
       if (this.marked && e.signature && e.signature.id === 'mark') this.marked++;   // Perfect Block / Riposte can stop it (billable: the Senior Partner)
       if (landed && m.poison && !this.over) this.addPoison(m.poison);
       if (m.type === 'steal' && landed && !this.over) {

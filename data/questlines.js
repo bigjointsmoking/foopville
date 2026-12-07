@@ -599,6 +599,28 @@ Object.assign(FUP.questData.quests, {
         say: 'You tell him about the tower, the terms and the note under them, and give him Rowan\'s letter. He reads Rowan\'s letter twice and doesn\'t say anything for a while. Then he pays you, which is how he says thank you.' },
     ] },
 
+  // v1.58- (plans/MQ8.md, story/MAIN_QUEST_LINE.md 2c Quest 8): Main Quest 8 "The Last of It" (name Jesus's, 2026-12-06), the dragon.
+  // The Blacksmith sets the 7 pieces into the elders' staff (the joining); the lighthouse family sails you on from Lamp Rock
+  // (data/region_lamprock.js, the second boat) to The Far Isle (data/region_farisle.js); the climb to her cave.
+  // MQ8-A (v1.58) builds up to the climb; the cave's guardian, her fight and the ending come in MQ8-B/C (the event step waits).
+  // Approved wording: plans/MQ8_wording_draft.md. Every other line is a STAND-IN.
+  mainQuest8: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Last of It',
+    req: { skills: { melee: 50 }, facts: { 'quest:mainQuest7': 1 } },
+    text: 'Seven pieces, one staff. Whatever the elders were making, the Old-timer thinks it ends with her.',
+    reward: { coins: 5000, xp: { melee: 3500 } },   // PLACEHOLDER-ish: Jesus picked "about 5,000 coins + 3,500 Melee XP"
+    steps: [
+      { talk: 'oldtimer', log: 'The Old-timer wants you to take the seven pieces to the Blacksmith and finish what the elders started.',
+        say: '"Seven pieces. My family kept the key, Rowan kept the last one, and you carried the rest home. Take them to the Blacksmith. Whatever the elders were making, it ends with her. Finish it. I\'d go myself, but I\'d die on the boat."' },
+      { talk: 'smith', goal: 'Take the seven pieces to the Blacksmith', log: 'The Blacksmith set the seven pieces into the elders\' staff. The spell is whole.',
+        say: '"Seven pages, one staff. Hold it steady. If it bites, it bites us both." The pages go in one by one. The hum gets louder, then quieter, which is somehow worse. "There. Whatever they were building, it\'s finished. Don\'t ask me what it does. I just hold the hammer."',
+        give: { fact: 'staff:joined' } },
+      { talk: 'lr_keeper', goal: 'Take Gill\'s boat to Lamp Rock and ask the lighthouse family about the way across', log: 'The lighthouse family will sail you across the sea from their boat on Lamp Rock\'s east shore.',
+        say: '"The way across is still there. Great-great-someone wrote it down. Bring a coat. Bring two." The family\'s boat is tied up on the east shore, by the cottage.',
+        give: { fact: 'farisle:way' } },
+      { event: 'farIsleCave', goal: 'Sail to The Far Isle from Lamp Rock\'s east shore and climb to the cave at the top',
+        log: 'The Far Isle: rocks, cliffs, and a cave at the top.' },
+    ] },
+
   // ---------------- Pip the Seed Seller ----------------
   // Pip believes nothing he hasn't seen. Not dragons, not the sea.
   neverSeenSea: { kind: 'quest', from: 'seeds', difficulty: 'easy', length: 'medium', name: 'Never Seen the Sea',

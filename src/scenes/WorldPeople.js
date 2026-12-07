@@ -53,7 +53,7 @@ Object.assign(WorldScene.prototype, {
       if (o.kind === 'sign') this.drawSign(o);
       if (o.kind === 'stair') this.drawStair(o);
       if (o.kind === 'boat') {   // (v1.53) Gill's boat: to Lamp Rock and back
-        ui.sprite(this, c0.x, c0.y, 'lr_boat', '🛶', 28).setDepth(c0.y - 20);
+        ui.sprite(this, c0.x, c0.y, o.sprite || 'lr_boat', '🛶', o.sprite ? 36 : 28).setDepth(c0.y - 20);   // (v1.58) the lighthouse family's boat has its own picture
         this.spots.push({ kind: 'boat', o, x: c0.x, y: c0.y, label: o.label || 'Row' });
       }   // (v1.50) the stair under the melted square: down into the elders' practice hall
       if (o.kind === 'office') {   // a boss's office (v0.93: the Senior Partner): book a fight for a fee
@@ -339,7 +339,10 @@ Object.assign(WorldScene.prototype, {
     if (s.kind === 'lair') { this.openLair(s.o); return; }
     if (s.kind === 'worldRepair') { this.openWorldRepair(s.id); return; }
     if (s.kind === 'boat') {   // (v1.53) Gill rows you over (src/systems/world.js sail)
-      if (s.o.req && !FUP.req.met(s.o.req)) { this.sayLine(s.o.notYet || 'Not yet.'); FUP.audio.sfx('error'); return; }
+      if (s.o.req && !FUP.req.met(s.o.req)) {   // (v1.58) notYetIf: a different line once you've got further (first fact you have wins)
+        const f = Object.keys(s.o.notYetIf || {}).find(k => FUP.facts.has(k));
+        this.sayLine(f ? s.o.notYetIf[f] : s.o.notYet || 'Not yet.'); FUP.audio.sfx('error'); return;
+      }
       this.saveHere(); this.leaving = true; FUP.audio.sfx('step');
       const r = FUP.world.sail(s.o.to, s.o.at);
       this.cameras.main.fadeOut(500, 0, 0, 0);

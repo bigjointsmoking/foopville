@@ -62,6 +62,11 @@ FUP.worldData.areas.lamprock = {
   npcs: [{ id: 'lr_keeper', tx: 21, ty: 10 }, { id: 'lr_keeper_son', tx: 21, ty: 13 }],   // the lighthouse family (stand-ins)
   objects: [
     { kind: 'boat', tx: 18, ty: 23, to: 'docks', at: { tx: 20, ty: 19 }, label: '⛵ Row back to the Docks' },
+    // v1.58 (plans/MQ8.md MQ8-A): the family's boat on the east shore, to The Far Isle once they've agreed (Main Quest 8)
+    { kind: 'boat', sprite: 'fi_boat', tx: 33, ty: 10, to: 'farisle', at: { tx: 19, ty: 36 }, req: { facts: { 'farisle:way': 1 } }, label: '⛵ Sail to The Far Isle',
+      notYet: 'The family\'s boat. Bigger than Gill\'s, one patched sail. Nobody takes it out without a reason.',   // STAND-IN
+      notYetIf: { 'staff:joined': 'The Keeper looks at the boat, then at you. "Ask me properly first. Up at the cottage."',   // STAND-IN
+                  'quest:mainQuest7': 'The Keeper shakes their head at the boat. "Not without the rest of the pages. That\'s what we were told, and we\'ve been told it a long time."' } },   // approved line
   ],
   trees: { hs_rock: 1, quarry_wall_cut: 1 },   // what stands on the # squares (rocks)
   decorations: { deco_rubble: 0.02 },

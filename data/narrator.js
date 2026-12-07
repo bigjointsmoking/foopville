@@ -392,6 +392,11 @@ FUP.narrator = {
   spikes: ['Ow. {enemy} is mostly spikes. Defend first, then hit it.', 'You punched a hedgehog. Your knuckles have notes.'],
   runnerGrab: ['{enemy} pockets {item} of your coins. Stop him before he runs!'],
   runnerGone: ['{enemy} legs it with {item} of your coins. Somewhere, a goblin buys a hat.'],
+  // v1.58 (plans/MQ8.md MQ8-A): The Far Isle. magpieGrab ends with the approved line (plans/MQ8_wording_draft.md); the rest STAND-IN
+  magpieGrab: ['The {enemy} snatches {item} of your coins. Even the birds here have a hoard. Embarrassingly, theirs is bigger than yours.'],
+  magpieGone: ['The {enemy} flies off with {item} of your coins. Somewhere up the cliff, a hoard gets a little bigger.'],
+  lizardHot: ['The {enemy} is glowing. The rocks under it shimmer. That bite is going to be hot. (Defend, or cool it: frost or Draw.)'],
+  lizardCooled: ['The {enemy} cools with a hiss, like a kettle taken off the fire. It looks offended.'],
   runnerCaught: ['You get your {item} coins back. He had them in his sock.'],
   bearCounter: ['You blocked a bear. Then you hit it back. Hard. Write home.'],
   newtSustain: ['"Sustained!" {enemy} rules in its friends\' favour. Take out the newt.'],
