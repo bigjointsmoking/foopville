@@ -200,9 +200,12 @@ class BattleScene extends Phaser.Scene {
   drawBackground() {
     if (this.inRaid) { this.drawBasement(); return; }
     const L = FUP.look, BG = L.battleBg, W = this.scale.width;
-    const area = FUP.run.forest ? FUP.forest.area(FUP.run.forest.area || 'edge') : null;
-    const id = this.isBossFight ? 'boss' : (area && BG[area.id] ? area.id : 'edge'), b = BG[id];
+    // (v1.65, Jesus) the place you're in, also for bosses (darker, below); a place without one of its own: the Forest Edge
+    const place = FUP.run.forest ? (FUP.run.forest.area || 'edge') : ((FUP.world && FUP.world.state && FUP.world.state.region) || 'edge');
+    const id = BG[place] && BG[place].sky ? place : 'edge', b = BG[id];
     this.add.image(0, 0, this.paintBackdrop(id, b, W)).setOrigin(0).setScale(2).setDepth(-20);
+    const art = b.art && this.textures.exists(b.art) ? this.add.image(W / 2, 420, b.art).setOrigin(0.5, 1).setDepth(-17) : null;   // the painted scene
+    if (art) art.setScale(Math.max(W / art.width, 1));
 
     // Clouds drifting across the sky (blocky, see-through)
     if (b.clouds) for (let i = 0; i < BG.cloudCount; i++) {
@@ -212,7 +215,7 @@ class BattleScene extends Phaser.Scene {
       this.tweens.add({ targets: cl, x: cl.x + W * 0.5, duration: BG.cloudDriftMs * (1 + i * 0.4), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     // Two rows of trees: a smaller row further back, a bigger row at the horizon
-    const keys = b.trees.filter(k => this.textures.exists(k));
+    const keys = art ? [] : b.trees.filter(k => this.textures.exists(k));   // (the painted scene has its own)
     const row = (y, scale, xs) => xs.forEach((x, i) => {
       if (!keys.length) return;
       const t = this.add.image(x, y, keys[i % keys.length]).setScale(FUP.ui.artScale(scale)).setOrigin(0.5, 1).setDepth(-18 + scale).setAlpha(BG.treeAlpha);
@@ -221,6 +224,10 @@ class BattleScene extends Phaser.Scene {
     row(262, 1.5, [30, 110, 200, 330, 450, 560, 680, 760, 870]);
     row(304, 2.6, [55, 160, 420, 520, 800, 885]);
     if (b.light) this.add.rectangle(0, 0, W, 420, L.num(b.light.color), b.light.alpha).setOrigin(0).setDepth(-10);
+    if (this.isBossFight || this.isMiniBoss) {   // (v1.65) a boss: the same place, darker and more dramatic
+      this.add.rectangle(0, 0, W, 420, L.num(BG.bossShade.color), BG.bossShade.alpha).setOrigin(0).setDepth(-10);
+      this.add.rectangle(0, 0, W, 420, L.num(BG.bossTint.color), BG.bossTint.alpha).setOrigin(0).setDepth(-10).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    }
     this.add.ellipse(240, 350, 120, 20, L.num('k0'), 0.3);
   }
 

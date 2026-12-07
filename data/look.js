@@ -133,15 +133,27 @@ FUP.look = {
   // sky = bands top → horizon. far = distant hills. trees = tree pictures in the middle row.
   // ground = bands from the horizon down. front = dark grass tufts along the bottom edge.
   battleBg: {
-    edge:      { sky: ['b3', 'b4', 'b4', 'k4'], far: 'g3', farTop: 'g4', trees: ['tree_birch', 'tree_round', 'tree_pine'], ground: ['g4', 'g3', 'g3'], front: 'g2', light: null, clouds: true },
-    tollroad:  { sky: ['w4', 'w5', 'w5', 'k4'], far: 'w3', farTop: 'x',  trees: ['tree_autumn', 'tree_autumn_red', 'tree_dead'], ground: ['g3', 'g2', 'w3'], front: 'g1', light: null, clouds: true },
-    deepwoods: { sky: ['k0', 'b1', 'b1', 'b2'], far: 'g1', farTop: 't',  trees: ['tree_dark', 'tree_spruce_dark', 'tree_dead'], ground: ['g2', 'g1', 'g1'], front: 'k0', light: { color: 'b3', alpha: 0.25 } },
-    highsnows: { sky: ['b2', 'b3', 'b4', 'k4'], far: 's2', farTop: 'k4', trees: ['tree_pine_snow'], ground: ['k4', 'k4', 's3'], front: 's3', light: null, clouds: true },   // (v1.29) the High Snows
-    lamprock:  { sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 'b3', trees: ['hs_rock'], ground: ['y1', 'w4', 'w3'], front: 'w3', light: null, clouds: true },   // (v1.53) Lamp Rock: sea behind, sand. PLACEHOLDER
-    ficave:    { sky: ['k1', 'k1', 's1', 'w2'], far: 'k1', farTop: 's1', trees: ['hs_rock'], ground: ['y1', 'y2', 's2'], front: 'k1', light: null, clouds: false },   // (v1.59) her cave: dark rock, gold underfoot. PLACEHOLDER
-    farisle:   { sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 's2', trees: ['hs_rock', 'quarry_wall'], ground: ['s2', 's1', 'w4'], front: 's1', light: null, clouds: true },   // (v1.58) The Far Isle: sea behind, cliff rock. PLACEHOLDER
-    castle:    { sky: ['s1', 's2', 's3', 'k4'], far: 's1', farTop: 's2', trees: ['castle_wall'], ground: ['s2', 's1', 'g1'], front: 'k1', light: null, clouds: true },   // (v1.48) Castle Leftover. PLACEHOLDER
-    ridge:     { sky: ['b3', 'b4', 'b4', 'k4'], far: 's2', farTop: 's3', trees: ['tree_pine'], ground: ['g3', 's2', 's1'], front: 's1', light: null, clouds: true },   // (v1.46) Windy Ridge. PLACEHOLDER
+    edge:      { art: 'bbg_edge', sky: ['b3', 'b4', 'b4', 'k4'], far: 'g3', farTop: 'g4', trees: ['tree_birch', 'tree_round', 'tree_pine'], ground: ['g4', 'g3', 'g3'], front: 'g2', light: null, clouds: true },
+    tollroad:  { art: 'bbg_tollroad', sky: ['w4', 'w5', 'w5', 'k4'], far: 'w3', farTop: 'x',  trees: ['tree_autumn', 'tree_autumn_red', 'tree_dead'], ground: ['g3', 'g2', 'w3'], front: 'g1', light: null, clouds: true },
+    deepwoods: { art: 'bbg_deepwoods', sky: ['k0', 'b1', 'b1', 'b2'], far: 'g1', farTop: 't',  trees: ['tree_dark', 'tree_spruce_dark', 'tree_dead'], ground: ['g2', 'g1', 'g1'], front: 'k0', light: { color: 'b3', alpha: 0.25 } },
+    highsnows: { art: 'bbg_highsnows', sky: ['b2', 'b3', 'b4', 'k4'], far: 's2', farTop: 'k4', trees: ['tree_pine_snow'], ground: ['k4', 'k4', 's3'], front: 's3', light: null, clouds: true },   // (v1.29) the High Snows
+    lamprock:  { art: 'bbg_lamprock', sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 'b3', trees: ['hs_rock'], ground: ['y1', 'w4', 'w3'], front: 'w3', light: null, clouds: true },   // (v1.53) Lamp Rock: sea behind, sand. PLACEHOLDER
+    ficave:    { art: 'bbg_ficave', sky: ['k1', 'k1', 's1', 'w2'], far: 'k1', farTop: 's1', trees: ['hs_rock'], ground: ['y1', 'y2', 's2'], front: 'k1', light: null, clouds: false },   // (v1.59) her cave: dark rock, gold underfoot. PLACEHOLDER
+    farisle:   { art: 'bbg_farisle', sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 's2', trees: ['hs_rock', 'quarry_wall'], ground: ['s2', 's1', 'w4'], front: 's1', light: null, clouds: true },   // (v1.58) The Far Isle: sea behind, cliff rock. PLACEHOLDER
+    castle:    { art: 'bbg_castle', sky: ['s1', 's2', 's3', 'k4'], far: 's1', farTop: 's2', trees: ['castle_wall'], ground: ['s2', 's1', 'g1'], front: 'k1', light: null, clouds: true },   // (v1.48) Castle Leftover. PLACEHOLDER
+    ridge:     { art: 'bbg_ridge', sky: ['b3', 'b4', 'b4', 'k4'], far: 's2', farTop: 's3', trees: ['tree_pine'], ground: ['g3', 's2', 's1'], front: 's1', light: null, clouds: true },   // (v1.46) Windy Ridge. PLACEHOLDER
+    // v1.65 (Jesus 2026-12-06): every place has its own painted fight background (art = a Blender picture, art/fupville_art.py bbg_*).
+    // The sky, far hills and ground bands still come from the colours here; the painted scene sits on top. PLACEHOLDER.
+    west:      { art: 'bbg_west', sky: ['k1', 'w2', 'w3', 'w4'], far: 'k2', farTop: 's1', trees: [], ground: ['k2', 'k1', 'k1'], front: 'k0', light: null, clouds: false },
+    hill:      { art: 'bbg_hill', sky: ['b3', 'b4', 'b4', 'k4'], far: 'g3', farTop: 'g4', trees: [], ground: ['g4', 'g3', 'g3'], front: 'g2', light: null, clouds: true },
+    quarry:    { art: 'bbg_quarry', sky: ['b3', 'b4', 'k4', 'w5'], far: 's2', farTop: 's3', trees: [], ground: ['w5', 'w4', 'w4'], front: 'w3', light: null, clouds: true },
+    docks:     { art: 'bbg_docks', sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 'b3', trees: [], ground: ['w3', 'w3', 'w2'], front: 'w2', light: null, clouds: true },
+    isle:      { art: 'bbg_isle', sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 'b3', trees: [], ground: ['w5', 'w4', 'w4'], front: 'w3', light: null, clouds: true },
+    marsh:     { art: 'bbg_marsh', sky: ['s1', 's2', 's2', 's3'], far: 'g1', farTop: 'g2', trees: [], ground: ['g2', 'g1', 'k2'], front: 'k1', light: { color: 'g3', alpha: 0.12 }, clouds: true },
+    village:   { art: 'bbg_town', sky: ['b3', 'b4', 'b4', 'k4'], far: 'g3', farTop: 'g4', trees: [], ground: ['w4', 'w3', 'w3'], front: 'w2', light: null, clouds: true },
+    north:     { art: 'bbg_town', sky: ['b2', 'b3', 'b4', 'k4'], far: 's2', farTop: 'k4', trees: [], ground: ['k4', 's3', 's3'], front: 's2', light: { color: 'b4', alpha: 0.12 }, clouds: true },
+    east:      { art: 'bbg_town', sky: ['w4', 'w5', 'w5', 'k4'], far: 'g2', farTop: 'g3', trees: [], ground: ['w4', 'w3', 'w3'], front: 'w2', light: null, clouds: true },
+    bossShade: { color: 'k0', alpha: 0.38 }, bossTint: { color: 'p1', alpha: 0.16 },   // (v1.65, Jesus) a boss fight: its own place, darker
     boss:      { sky: ['k0', 'p1', 'p1', 'p2'], far: 'k1', farTop: 'p1', trees: ['tree_dead', 'tree_dark'], ground: ['k2', 'k1', 'k1'], front: 'k0', light: null },
     treeAlpha: 1, cloudCount: 3, cloudColor: 'k4', cloudAlpha: 0.35, cloudDriftMs: 40000,
   },
