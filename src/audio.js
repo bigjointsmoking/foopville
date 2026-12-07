@@ -55,6 +55,35 @@ FUP.audio = {
     if (this.ambName && !this.amb) this._startAmb(this.ambName);   // (v1.63) the place's background sound
   },
 
+  // (v1.63) An enemy's voice: kind 'a' (attacks), 'h' (is hit), 'd' (goes down). data/audio.js voices / enemyVoices.
+  voice(enemyKey, kind) {
+    const D = FUP.audioData, g = D.voices && D.voices[D.enemyVoices[enemyKey]];
+    if (!g || !this.ctx || this.muted || !g[kind]) return;
+    const rate = (g[kind + 'Rate'] || g.rate || 1) * ((D.voiceDeeper || {})[enemyKey] || 1);
+    this._play(this._pick(g[kind]), g.vol, 0.08, this.ctx.currentTime + 0.005, rate);
+  },
+  // (v1.63) Sounds near things (the forge, the market, your animals): call every frame with where you stand (pixels).
+  // Each source waits a random few seconds between sounds; louder the closer you are (data/audio.js spots / animals).
+  _spotWait: {},
+  spotTick(dt, px, py, T) {
+    if (!this.ctx || this.muted) return;
+    const D = FUP.audioData, src = (D.spots || []).map((s, i) => ({ id: 's' + i, x: (s.tx + 0.5) * T, y: (s.ty + 0.5) * T, r: s.r * T, sound: s.sound, every: s.every }));
+    for (const p of (FUP.place && FUP.place.state.placed) || []) {
+      const it = FUP.place.item(p.item), z = FUP.place.zone(p.zone), a = it && it.animal && D.animals[it.animal];
+      if (!a || !z || z.where.region !== 'village' || !FUP.buildUi) continue;
+      const b = FUP.buildUi.box(p, T);
+      src.push({ id: 'p' + p.uid, x: b.x + b.w / 2, y: b.y + b.h / 2, r: a.r * T, sound: a.sound, every: a.every });
+    }
+    for (const s of src) {
+      const w = this._spotWait;
+      if (w[s.id] === undefined) w[s.id] = s.every[0] * Math.random();
+      if ((w[s.id] -= dt) > 0) continue;
+      w[s.id] = s.every[0] + Math.random() * (s.every[1] - s.every[0]);
+      const d = Math.hypot(px - s.x, py - s.y);
+      if (d < s.r) this.sfx(s.sound, 1 - d / s.r);
+    }
+  },
+
   // (v1.63) A footstep that sounds like the ground of that place (data/audio.js grounds: step_grass, step_snow, ...)
   step(place) {
     const g = (FUP.audioData.grounds || {})[place];
@@ -108,6 +137,8 @@ FUP.audio = {
   },
   // One little sound: a bird's chirp, a drip, a frog, a crackle of fire
   _ambBit(kind, bus) {
+    const rec = FUP.audioData.ambience.bits[kind];
+    if (rec && rec.sound) { this.sfx(rec.sound, rec.vol); return; }   // (v1.63) a recording, quietly
     const t = this.ctx.currentTime + 0.02, r = (a, b) => a + Math.random() * (b - a);
     if (kind === 'birds') {
       const base = r(2200, 3600), n = 2 + Math.floor(Math.random() * 3);
@@ -166,18 +197,18 @@ FUP.audio = {
   },
 
   // ---------- Sound effects ----------
-  sfx(name) {
+  sfx(name, mul = 1) {   // mul (v1.63): quieter (a sound far away)
     if (!this.ctx || this.muted) return;
     const t = this.ctx.currentTime + 0.005;
     const rec = (FUP.audioData.samples || {})[name];
-    if (rec && this._play(this._pick(rec.keys), rec.vol, rec.pitch, t, rec.rate)) {
-      if (rec.layer) this._play(this._pick(rec.layer), rec.layerVol || 0.3, rec.pitch, t, rec.layerRate || rec.rate);
+    if (rec && this._play(this._pick(rec.keys), rec.vol * mul, rec.pitch, t, rec.rate)) {
+      if (rec.layer) this._play(this._pick(rec.layer), (rec.layerVol || 0.3) * mul, rec.pitch, t, rec.layerRate || rec.rate);
       return;
     }
     const d = FUP.audioData.sfx[name];
     if (!d) return;
-    if (d.notes) d.notes.forEach((n, i) => this._tone(d, t + i * d.step, d.from * Math.pow(2, n / 12), null, this.sfxBus));
-    else this._tone(d, t, d.from, d.to, this.sfxBus);
+    if (d.notes) d.notes.forEach((n, i) => this._tone(d, t + i * d.step, d.from * Math.pow(2, n / 12), d.to ? d.to * Math.pow(2, n / 12) : null, this.sfxBus, d.vol * mul));
+    else this._tone(d, t, d.from, d.to, this.sfxBus, d.vol * mul);
   },
 
   // One beep / hiss. `to` = slide to this pitch (null = stay put).

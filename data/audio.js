@@ -53,6 +53,14 @@ FUP.audioData = {
     step_sand:  { keys: ['step_0', 'step_1', 'step_2', 'step_3', 'step_4'], vol: 0.09, pitch: 0.1, rate: 0.85, layer: ['cloth', 'cloth_2'], layerVol: 0.08, layerRate: 0.9 },
     step_mud:   { keys: ['step_0', 'step_1', 'step_2', 'step_3', 'step_4'], vol: 0.1, pitch: 0.1, rate: 0.7, layer: ['slime_3'], layerVol: 0.06, layerRate: 1.4 },
     step_wood:  { keys: ['wood_0', 'wood_1', 'wood_2'], vol: 0.09, pitch: 0.08, rate: 1.5 },
+    // v1.63 (OpenGameArt CC0, placeholders): a whoosh when a hit misses; the village, farm and forest
+    miss:       { keys: ['miss_1', 'miss_2', 'miss_3'], vol: 0.5, pitch: 0.1 },
+    anvil:      { keys: ['anvil'], vol: 0.55, pitch: 0.06 },
+    crowd:      { keys: ['crowd'], vol: 0.35 },
+    dog:        { keys: ['dog'], vol: 0.45, pitch: 0.08 },
+    moo:        { keys: ['moo'], vol: 0.55, pitch: 0.06 },
+    rustle:     { keys: ['rustle_1', 'rustle_2', 'rustle_3'], vol: 0.45, pitch: 0.1 },
+    farCall:    { keys: ['call_howl', 'call_crow'], vol: 0.35, pitch: 0.1, rate: 0.9 },
     roar:       { keys: ['roar_2'], vol: 0.95, rate: 0.72, layer: ['monster_1'], layerVol: 0.4, layerRate: 0.6 },   // (v1.63) her roar as her fight starts
     pickup:    { keys: ['bag', 'bag_2'], vol: 0.6, pitch: 0.05, layer: ['gem_1'], layerVol: 0.25 },
     encounter: { keys: ['stinger'], vol: 0.6 },
@@ -126,14 +134,65 @@ FUP.audioData = {
     },
     bits: {   // chance per quarter second
       birds:   { chance: 0.07 }, drips: { chance: 0.09 }, frogs: { chance: 0.08 }, crackle: { chance: 0.35 },
+      // v1.63: recordings, played quietly now and then (sound = a sound effect above, vol = how loud)
+      rustle:  { chance: 0.025, sound: 'rustle', vol: 0.35 }, calls: { chance: 0.008, sound: 'farCall', vol: 0.3 }, dog: { chance: 0.006, sound: 'dog', vol: 0.4 },
     },
     places: {
-      village: ['birds'], edge: ['birds'], tollroad: ['birds'], deepwoods: ['birds', 'wind'], west: ['wind'], hill: ['wind', 'birds'],
+      village: ['birds', 'dog'], edge: ['birds', 'rustle', 'calls'], tollroad: ['birds', 'rustle', 'calls'], deepwoods: ['birds', 'wind', 'rustle', 'calls'], west: ['wind', 'calls'], hill: ['wind', 'birds', 'rustle'],
       quarry: ['wind'], ridge: ['gusts'], castle: ['wind', 'drips'], highsnows: ['gusts'], north: ['wind'], east: ['birds'],
       marsh: ['frogs'], docks: ['waves'], isle: ['waves', 'birds'], lamprock: ['waves', 'wind'], farisle: ['waves', 'crackle'],
       ficave: ['rumble', 'drips', 'crackle'], raid: ['drips'], campfire: ['crackle'],
     },
   },
+  // v1.63 (placeholders): ENEMY VOICES. Each enemy kind belongs to a group; a group has sounds for its attack (a),
+  // being hit (h) and going down (d). rate < 1 = deeper (big ones). Recordings: OpenGameArt CC0 (CREDITS.md).
+  voices: {
+    critter:   { a: ['vc_critter_a1', 'vc_critter_a2'], h: ['vc_critter_h1'], d: ['vc_critter_d1'], vol: 0.45, rate: 1.1 },
+    bird:      { a: ['vc_bird_a1'], h: ['vc_bird_a1'], d: ['vc_bird_a1'], vol: 0.4, rate: 1.1, hRate: 1.4, dRate: 0.8 },
+    bug:       { a: ['vc_bug_a1', 'vc_bug_a2'], h: ['vc_bug_h1'], d: ['vc_bug_d1'], vol: 0.4 },
+    goblin:    { a: ['vc_goblin_a1', 'vc_goblin_a2', 'vc_goblin_a3'], h: ['vc_goblin_h1', 'vc_goblin_h2'], d: ['vc_goblin_d1'], vol: 0.5 },
+    human:     { a: ['vc_human_a1', 'vc_human_a2'], h: ['vc_human_h1', 'vc_human_h2'], d: ['vc_human_d1'], vol: 0.5 },
+    beast:     { a: ['vc_beast_a1', 'vc_beast_a2', 'vc_beast_a3'], h: ['vc_beast_h1', 'vc_beast_h2'], d: ['vc_beast_d1'], vol: 0.5 },
+    slime:     { a: ['vc_slime_a1', 'vc_slime_a2'], h: ['vc_slime_h1', 'vc_slime_h2'], d: ['vc_slime_d1'], vol: 0.5 },
+    reptile:   { a: ['vc_reptile_a1', 'vc_reptile_a2'], h: ['vc_reptile_h1'], d: ['vc_reptile_d1'], vol: 0.45 },
+    crab:      { a: ['vc_crab_a1', 'vc_crab_a2'], h: ['vc_crab_h1'], d: ['vc_crab_d1'], vol: 0.45, rate: 0.85 },
+    bat:       { a: ['vc_bat_a1', 'vc_bat_a2'], h: ['vc_bat_h1'], d: ['vc_bat_h1'], vol: 0.4, dRate: 0.8 },
+    construct: { a: ['vc_construct_a1'], h: ['guard_0', 'guard_1', 'guard_2'], d: ['vc_construct_a1'], vol: 0.5, rate: 0.85, dRate: 0.6 },
+    troll:     { a: ['vc_troll_a1', 'vc_troll_a2'], h: ['vc_troll_h1'], d: ['vc_troll_d1'], vol: 0.55, rate: 0.9 },
+    monster:   { a: ['vc_monster_a1', 'vc_monster_a2'], h: ['vc_monster_h1', 'vc_monster_h2'], d: ['vc_monster_d1', 'vc_monster_d2'], vol: 0.5 },
+    dragon:    { a: ['vc_dragon_a1', 'vc_dragon_a2'], h: ['vc_dragon_h1'], d: ['vc_dragon_d1'], vol: 0.7, rate: 0.75 },
+    plant:     { a: ['vc_plant_a1'], h: ['vc_plant_h1'], d: ['vc_plant_a1'], vol: 0.5 },
+  },
+  enemyVoices: {
+    squirrel: 'critter', nutsy: 'critter', hedgehog: 'critter', ruinRat: 'critter', cellarRat: 'critter',
+    pigeon: 'bird', godfather: 'bird', highlandEagle: 'bird', cliffShrike: 'bird', towerCrow: 'bird', cliffGull: 'bird', goldMagpie: 'bird',
+    mosquitoIntern: 'bug',
+    goblin: 'goblin', debtRunner: 'goblin', scrapGoblin: 'goblin',
+    carrow: 'human', dunn: 'human', brask: 'human', houseBruiser: 'human', leftoverKing: 'human', leftoverCousin: 'human', teacher: 'human',
+    whitepaw: 'beast', ridgeGoat: 'beast', frostWolverine: 'beast', ashWolf: 'beast', mossBear: 'beast', cinderback: 'beast', mossback: 'beast',
+    strayShroom: 'slime', sporeBouncer: 'slime', guardian: 'slime', moldAccountant: 'slime', leechLawyer: 'slime', redTapeEel: 'slime', poolLurker: 'slime',
+    cragLizard: 'reptile', scorchLizard: 'reptile', paralegalNewt: 'reptile', filingFrog: 'reptile', causewaySerpent: 'reptile',
+    rubbleCrab: 'crab', rockCrab: 'crab', lampCrab: 'crab',
+    caveBat: 'bat',
+    jarvin: 'construct', hollowArmour: 'construct', ridgeKeeper: 'construct', shrineKeeper: 'construct', storeSentry: 'construct', storeSpear: 'construct',
+    storeWarden: 'construct', towerWarder: 'construct', towerHeavy: 'construct', towerGuardian: 'construct', caveGuardian: 'construct',
+    gurrow: 'troll', gurrowQuest: 'troll', brannock: 'troll',
+    seniorPartner: 'monster', bogNotary: 'monster',
+    herDragon: 'dragon',
+    tumbleburr: 'plant',
+  },
+  voiceDeeper: { guardian: 0.7, godfather: 0.75, mossBear: 0.85, whitepaw: 0.85, lampCrab: 0.7, causewaySerpent: 0.7, jarvin: 0.75, towerGuardian: 0.75, caveGuardian: 0.75, ridgeKeeper: 0.8 },   // bosses: deeper still
+  bigMovePower: 1.5,   // a planned move this strong (or more) sounds a warning as its tell goes up
+  // v1.63 (placeholders): SOUNDS NEAR THINGS in the village: louder the closer you are. every = seconds between, at random.
+  //   spots: fixed places (village squares)  ·  animals: your coops / barns / hives wherever they're placed (data/place.js animal)
+  spots: [
+    { tx: 3, ty: 5, r: 9, sound: 'anvil', every: [2.5, 5] },       // the Blacksmith's forge
+    { tx: 24, ty: 6, r: 8, sound: 'crowd', every: [6, 11] },       // around the shop and the market
+    { tx: 4, ty: 10, r: 6, sound: 'crowd', every: [9, 15] },       // by Marrowbone's kitchen
+    { tx: 2, ty: 28, r: 6, sound: 'buzz', every: [3, 7] },         // Hollis's beehives
+    { tx: 8, ty: 28, r: 6, sound: 'buzz', every: [3, 7] },
+  ],
+  animals: { coop: { sound: 'cluck', r: 7, every: [3, 8] }, barn: { sound: 'moo', r: 8, every: [7, 14] }, hive: { sound: 'buzz', r: 6, every: [3, 7] } },
   // v1.63: the ground in each place, for footsteps (step_<ground> above). Not listed = the plain step.
   grounds: { edge: 'grass', tollroad: 'grass', deepwoods: 'grass', west: 'grass', hill: 'grass', east: 'grass', quarry: 'stone', ridge: 'stone',
     castle: 'stone', ficave: 'stone', raid: 'stone', highsnows: 'snow', north: 'snow', docks: 'wood', house: 'wood', isle: 'sand', lamprock: 'sand',
@@ -143,6 +202,10 @@ FUP.audioData = {
     quarry: 'quarry', ridge: 'ridge', castle: 'castle', lamprock: 'lamprock', farisle: 'farisle', ficave: 'ficave', highsnows: 'highsnows', east: 'east' },
 
   sfx: {
+    // v1.63 (placeholders, synthesized): chickens, bees, and the warning when an enemy winds up a big move
+    cluck:     { wave: 'square',   from: 880,  to: 560,  dur: 0.06, vol: 0.09, notes: [0, 1, -2], step: 0.11 },
+    buzz:      { wave: 'sawtooth', from: 196,  to: 204,  dur: 0.7,  vol: 0.05 },
+    windup:    { wave: 'sawtooth', from: 160,  to: 640,  dur: 0.42, vol: 0.13 },
     // Menus
     click:     { wave: 'square',   from: 660,  to: 520,  dur: 0.05, vol: 0.18 },
     select:    { wave: 'square',   from: 523,  dur: 0.07, vol: 0.25, notes: [0, 4, 7, 12], step: 0.06 },

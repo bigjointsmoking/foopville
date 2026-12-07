@@ -147,7 +147,7 @@ Object.assign(BattleScene.prototype, {
     if (miss > 0 && Math.random() < miss) {
       this.popup(e.view, 'MISS', 'info');
       this.say(this.inked > 0 ? 'inkMiss' : 'mothDodge', { enemy: e.name });
-      FUP.audio.sfx('error');
+      FUP.audio.sfx('miss');   // (v1.63) a whoosh (was the error beep)
       return { blocked: true };
     }
     if (e.ledger) {

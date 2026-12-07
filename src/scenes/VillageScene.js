@@ -360,6 +360,7 @@ class VillageScene extends Phaser.Scene {
   update(time, delta) {
     const dt = Math.min(delta, 100) / 1000;
     FUP.ambience.update(this, dt);   // critters, wind and light keep going while a window is open
+    if (this.player && !this.leaving) FUP.audio.spotTick(dt, this.player.x, this.player.y, FUP.villageData.tileSize);   // (v1.63) the forge, the market, your animals
     if (!this.leaving) this.eventTick(dt);   // V3: rain, squirrels, the event ending
     if (this.leaving || this.panel || this.busy) return;
     this.movePlayer(dt);

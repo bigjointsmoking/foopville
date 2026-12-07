@@ -446,6 +446,7 @@ class BattleScene extends Phaser.Scene {
       e.hpBar.set(src.hp / src.maxHp);
       e.atbBar.set(Math.min(1, src.gauge / 100));
       e.tellText.setText(src.nextMove ? `${src.nextMove.tell} ${src.nextMove.tellText}` : '');
+      if (src.nextMove !== e._heardMove) { e._heardMove = src.nextMove; if (!e.fake && src.nextMove && (src.nextMove.power || 0) >= FUP.audioData.bigMovePower) FUP.audio.sfx('windup'); }   // (v1.63) a warning as a big move's tell goes up
       const buffs = src.buffs.map(b => b.label).join(', ');
       const flags = this.enemyFlags(src);
       const label = e.name + (buffs ? ` (${buffs})` : '') + (flags ? ' ' + flags : '');
@@ -1041,6 +1042,7 @@ class BattleScene extends Phaser.Scene {
     const kind = o.kind || 'attack';
     const guard = this.checkGuards(e, { ...o, kind });     // the Goblin's ledger, the Bouncer's Arms Crossed
     if (guard.blocked) return false;
+    if (!e._voiceAt || this.time.now - e._voiceAt > 350) { e._voiceAt = this.time.now; this.time.delayedCall(delay, () => { if (!e.gone) FUP.audio.voice(e.key, 'h'); }); }   // (v1.63) it yelps when hit
     if (this.player.pushedBack && kind !== 'counter') { power *= FUP.enemies.storeWarden.signature.pushMult; this.player.pushedBack = false; }   // (v1.44) pushed back by the store's guardian
     const exec = e.hp / e.maxHp < FUP.unlocks.perkBest('executeBelow', 0) ? FUP.unlocks.perkBest('executeMult', 1) : 1;   // Executioner perk
     // v1.01: shots use Ranged ATK (+ shot crit, Piercing); melee on the back row is weaker while the front row stands
@@ -1092,7 +1094,7 @@ class BattleScene extends Phaser.Scene {
     if (e.gone) return;
     e.gone = true;
     this.onEnemyGone(e, how);   // formations break, bodyguards fall, stolen food comes back
-    if (how === 'killed') this.killed.push(e);
+    if (how === 'killed') { this.killed.push(e); if (!e.fake) FUP.audio.voice(e.key, 'd'); }   // (v1.63) its last sound
     if (how === 'charmed') this.charmed.push(e);
     // XP right away, with a pop-up over the enemy (the results screen adds it all up)
     const at = { x: e.view.x, y: e.view.y - 90 };
@@ -1183,6 +1185,7 @@ class BattleScene extends Phaser.Scene {
     e.gauge = 0;
     if (!this.enemyTurnStart(e)) return;   // burning; last move's guard / audit ends (BattleSkills.js)
     FUP.anim.once(e.pic, 'attack');
+    FUP.audio.voice(e.key, 'a');   // (v1.63) its own voice as it attacks
     // Confused (Rubber Chicken's SQUEAK): this move hits itself instead
     if (e.confused && e.boss && FUP.balance.bossConfuse.skip) {   // v1.01: a confused boss loses its move instead of hitting itself
       e.confused = false;
