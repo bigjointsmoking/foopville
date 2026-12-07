@@ -206,7 +206,7 @@ Object.assign(FUP.questData.quests, {
   // ================= v0.81: the last four (pitched one at a time with Jesus, 2026-11-18) =================
 
   // ---------------- The Old-timer ----------------
-  // v1.38 (archive/plans-done/OT.md OT-A, plans/OT1_keepsakes_draft.md approved): the Old-timer's Q1. Pigeons took the shiny bits
+  // v1.38 (archive/plans-done/OT.md OT-A, archive/plans-done/OT1_keepsakes_draft.md approved): the Old-timer's Q1. Pigeons took the shiny bits
   // out of his keepsake box; find 4 round the village, each goes back with its family story. He keeps them (the key is yours in Q5).
   oldtimer1: { kind: 'story', from: 'oldtimer', difficulty: 'easy', length: 'short', name: "Gran's Keepsake Box",
     text: 'The Old-timer nodded off on his bench with his family keepsake box open. The pigeons did the rest.',
@@ -286,7 +286,7 @@ Object.assign(FUP.questData.quests, {
         sayIf: { guessed: 'Your soup. Not hers. She\'d have liked that. Put your name on it. ...That taste, though. She used to sit me down with a bowl and tell me about the dragon. "She wasn\'t roaring," she\'d say. "She was sobbing." Like she\'d seen it.' } },
     ] },
 
-  // v1.40 (archive/plans-done/OT.md OT-C, plans/OT3-5_lines_draft.md approved): the Old-timer's Q3. Night raids on the village stores:
+  // v1.40 (archive/plans-done/OT.md OT-C, archive/plans-done/OT3-5_lines_draft.md approved): the Old-timer's Q3. Night raids on the village stores:
   // three damage spots, then The Bowl's old tracking route (Forest Edge, Toll Road) to the scorched dead tree in the Deep Woods.
   // Old Cinderback fights at its den and dies. Spots PLACEHOLDERS.
   oldtimer3: { kind: 'story', from: 'oldtimer', difficulty: 'medium', length: 'long', name: 'The Thing From the Fire',
@@ -316,7 +316,7 @@ Object.assign(FUP.questData.quests, {
         say: '"So Gran was right. All those years they laughed." A long pause. "I thought I\'d feel better." You were right to do it. It doesn\'t feel like it.' },
     ] },
 
-  // v1.41 (archive/plans-done/OT.md OT-D, plans/OT3-5_lines_draft.md approved): the Old-timer's Q4. Rowan's letters (read when he hands
+  // v1.41 (archive/plans-done/OT.md OT-D, archive/plans-done/OT3-5_lines_draft.md approved): the Old-timer's Q4. Rowan's letters (read when he hands
   // them over, Jesus) stop mid-sentence at an old stone shelter on the Marsh road east; Old Mossback sits in its doorway.
   // The scratched name, then Rowan's family in Ledgerwick (Foop hint 2; they're the eldest's grandchildren). Spots PLACEHOLDERS.
   oldtimer4: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'Letters From the East',
@@ -342,7 +342,7 @@ Object.assign(FUP.questData.quests, {
         say: '"The eldest\'s. Gran never said. Maybe she didn\'t know how to." He looks at the statue for a long time. "Without a mark on him." He\'s sat by that statue every day of his life. He\'s looking at it differently now.' },
     ] },
 
-  // v1.42 (archive/plans-done/OT.md OT-E, plans/OT3-5_lines_draft.md approved): the Old-timer's Q5. Take Gran's key to the shrine where she
+  // v1.42 (archive/plans-done/OT.md OT-E, archive/plans-done/OT3-5_lines_draft.md approved): the Old-timer's Q5. Take Gran's key to the shrine where she
   // held it first; the Shrine Keeper rises to test you, then kneels toward the Deep Woods. On the bench: Foop hint 3 and the key,
   // on your key ring. (Main Quest 1 "The Quiet Room" is posted here once it's built.) Spots PLACEHOLDERS.
   oldtimer5: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'Where We Kept Things',
@@ -389,7 +389,7 @@ Object.assign(FUP.questData.quests, {
   // v1.45 (plans/MQ2.md, story/MAIN_QUEST_LINE.md 2c Quest 2): Main Quest 2 "Never Sell It", posted by the Old-timer.
   // The Sealed Page carries the Iron House's mark; their registry has a second entry for the same blotted-out buyer; their old
   // box was carried off by a rival house's men (left unnamed). Iron-Jaw Brask + 2 House Bruisers in the High Snows. Gran's key
-  // opens the box: the elders' note, spell piece 2, primer page 2 (wording approved: plans/MQ2_wording_draft.md).
+  // opens the box: the elders' note, spell piece 2, primer page 2 (wording approved: archive/plans-done/MQ2_wording_draft.md).
   // Every other line is a STAND-IN (GAME_DESIGN 21 'v1.45').
   //   spare: lost the box (the grave)? The Old-timer has it back, like the other quests' items
   mainQuest2: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'Never Sell It',
@@ -433,7 +433,7 @@ Object.assign(FUP.questData.quests, {
   // v1.47 (plans/MQ3.md MQ3-B, story/MAIN_QUEST_LINE.md 2c Quest 3): Main Quest 3, posted by the Old-timer.
   // Laid side by side at his bench, the two Sealed Pages hum and pull west, uphill. Across the Rope Bridge (the repair at the
   // Old Quarry, data/repairs.js) to Windy Ridge: 3 spots where they grow warmer, the Ridge Keeper in front of the lookout hut,
-  // then the hut: 3 papers, piece 3, primer page 3 (wording approved: plans/MQ3_wording_draft.md, with the narrator's line).
+  // then the hut: 3 papers, piece 3, primer page 3 (wording approved: archive/plans-done/MQ3_wording_draft.md, with the narrator's line).
   // The quest name and every other line are STAND-INS (GAME_DESIGN 21 'v1.47').
   mainQuest3: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Lookout',   // [J 2026-12-01] (was the stand-in 'The Lookout Hut')
     req: { skills: { melee: 36 }, facts: { 'quest:mainQuest2': 1 } },
@@ -473,7 +473,7 @@ Object.assign(FUP.questData.quests, {
   // v1.49 (plans/MQ4.md MQ4-B, story/MAIN_QUEST_LINE.md 2c Quest 4): Main Quest 4 "The Portrait" (name Jesus's, 2026-12-01), posted by the Old-timer.
   // The hut's watch log has a margin note; Castle Leftover's fallen family keep an ancestor's portrait that won't come off the wall.
   // The Leftover King duels you for it (calls the family). Gran's key fits a tiny keyhole in the frame. Approved wording:
-  // plans/MQ4_wording_draft.md (the margin note, the two letters, primer page 4, the narrator line). Every other line is a STAND-IN.
+  // archive/plans-done/MQ4_wording_draft.md (the margin note, the two letters, primer page 4, the narrator line). Every other line is a STAND-IN.
   mainQuest4: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Portrait',
     req: { skills: { melee: 39 }, facts: { 'quest:mainQuest3': 1 } },
     text: 'Three pieces. The Old-timer has read your account of the lookout hut four times and thinks the elders\' log has more to say.',
@@ -506,7 +506,7 @@ Object.assign(FUP.questData.quests, {
   // The four primer pages point under the melted square (Western Ruins); a stair opens into the elders' practice hall
   // (data/raid.js store.hallOrder). Page five unlocks Magic (Ember works bare-handed in the hall); the Teacher falls only to magic;
   // piece 5 behind it; Pip's spark; the Blacksmith gives the staff (data/gear.js elder_staff). Approved wording:
-  // plans/MQ5_wording_draft.md (the clue, the papers, page five, two narrator lines). Every other line is a STAND-IN.
+  // archive/plans-done/MQ5_wording_draft.md (the clue, the papers, page five, two narrator lines). Every other line is a STAND-IN.
   mainQuest5: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The First Lesson',
     req: { skills: { melee: 42 }, facts: { 'quest:mainQuest4': 1 } },
     text: 'Four pieces, four pages of the elders\' lesson. The Old-timer says a lesson isn\'t much use unread.',
@@ -537,7 +537,7 @@ Object.assign(FUP.questData.quests, {
   // v1.52-v1.53 (plans/MQ6.md, story/MAIN_QUEST_LINE.md 2c Quest 6): Main Quest 6 "The Far Light" (name Jesus's, 2026-12-02).
   // Pip's tool teaches Draw; Draw cleans Pip's field (afterwards he plants it again: data/village.js props after quest:mainQuest6);
   // the last of her fire shows a moment (cutscene farlight); Gill rows you to Lamp Rock; the lighthouse family; the Lamp Crab;
-  // the lamp room: the log, the elders' note, piece 6. Approved wording: plans/MQ6_wording_draft.md. Every other line is a STAND-IN.
+  // the lamp room: the log, the elders' note, piece 6. Approved wording: archive/plans-done/MQ6_wording_draft.md. Every other line is a STAND-IN.
   mainQuest6: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Far Light',
     req: { skills: { melee: 45 }, facts: { 'quest:mainQuest5': 1 } },
     text: 'You can cast now. The Old-timer has been looking at Pip\'s black field for a long time, and so has Pip.',
@@ -578,7 +578,7 @@ Object.assign(FUP.questData.quests, {
   // Rowan's family in Ledgerwick have the rest of his last letter: he settled by the old stone tower to watch over it.
   // Gran's key opens the iron hatch under the tower's junk (data/region_east.js); the elders' rooms below (data/raid.js
   // store.towerOrder): Tower Warders, the gate corridor, the Tower Heavy, the tower's guardian (a final exam), the quiet room
-  // (the treaty's terms, piece 7), a chute home. Approved wording: plans/MQ7_wording_draft.md. Every other line is a STAND-IN.
+  // (the treaty's terms, piece 7), a chute home. Approved wording: archive/plans-done/MQ7_wording_draft.md. Every other line is a STAND-IN.
   mainQuest7: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'What Rowan Kept',
     req: { skills: { melee: 48 }, facts: { 'quest:mainQuest6': 1 } },
     text: 'Six pieces. Rowan\'s family in Ledgerwick have written to the Old-timer: they still have the rest of Rowan\'s last letter.',
@@ -603,7 +603,7 @@ Object.assign(FUP.questData.quests, {
   // The Blacksmith sets the 7 pieces into the elders' staff (the joining); the lighthouse family sails you on from Lamp Rock
   // (data/region_lamprock.js, the second boat) to The Far Isle (data/region_farisle.js); the climb to her cave.
   // MQ8-A (v1.58) builds up to the climb; the cave's guardian, her fight and the ending come in MQ8-B/C (the event step waits).
-  // Approved wording: plans/MQ8_wording_draft.md. Every other line is a STAND-IN.
+  // Approved wording: archive/plans-done/MQ8_wording_draft.md. Every other line is a STAND-IN.
   mainQuest8: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Last of It',
     req: { skills: { melee: 50 }, facts: { 'quest:mainQuest7': 1 } },
     text: 'Seven pieces, one staff. Whatever the elders were making, the Old-timer thinks it ends with her.',
@@ -638,7 +638,7 @@ Object.assign(FUP.questData.quests, {
   // v1.61 (plans/AD.md AD-1, story/MAIN_QUEST_LINE.md 2d): after the dragon, quest 1 of 3, "Everyone on the Hill" (Jesus, 2026-12-06).
   // The Old-timer: the village has to hear it from her. You ask 8 villagers, then everyone meets at Foop's statue on Founder's Hill;
   // with Vessa's Staff in your ranged slot you raise it and she speaks to them (cutscene `hill`). Afterwards each of the 8 has a
-  // reaction line (`reactions`: joins their greetings, src/scenes/VillagePanels.js). Approved wording: plans/AD1_wording_draft.md.
+  // reaction line (`reactions`: joins their greetings, src/scenes/VillagePanels.js). Approved wording: archive/plans-done/AD1_wording_draft.md.
   // Journal (`log`) lines, goals, the button label and the line after the cutscene are STAND-INS.
   after1: { kind: 'story', from: 'oldtimer', difficulty: 'easy', length: 'medium', name: 'Everyone on the Hill',
     req: { facts: { 'quest:mainQuest8': 1 } },
@@ -1042,7 +1042,7 @@ Object.assign(FUP.questData.quests, {
         say: '"Not normal wood. Not normal damage. And the two go together. It wasn\'t just broken. Or burned. Something happened to it. Don\'t ask me what. I\'m a blacksmith. I hit things. This is the first thing that\'s ever hit back."' },
     ] },
 
-  // v1.21: the staff thread, quest 3 (plans/ST3.md, BEGINNER_QUEST_THREADS.md section 3). A maker's mark on the staff's bands;
+  // v1.21: the staff thread, quest 3 (plans/ST3.md, archive/story-drafts/BEGINNER_QUEST_THREADS.md section 3). A maker's mark on the staff's bands;
   // the Iron House Steward opens the old registry for the Blacksmith's letter; you pick the matching order from the clues.
   // He learns: an important order, made to survive fire, one piece (the head cap) missing. No magic, no dragon, no names. Lines are PLACEHOLDERS.
   //   spare: lost the letter or the print (the grave)? The Blacksmith makes another, until you've used it
@@ -1090,7 +1090,7 @@ Object.assign(FUP.questData.quests, {
         say: '"Fire-proof metal. The expensive one. Nobody pays for that unless they expect a fire." He looks at the bare top of the staff for a long time. "Someone important. Someone who knew. And the top\'s gone." He puts his hammer down. He doesn\'t pick it back up.' },
     ] },
 
-  // v1.23: the staff thread, quest 4 (plans/ST4.md, BEGINNER_QUEST_THREADS.md section 3). The hum leads uphill: the Western Ruins,
+  // v1.23: the staff thread, quest 4 (plans/ST4.md, archive/story-drafts/BEGINNER_QUEST_THREADS.md section 3). The hum leads uphill: the Western Ruins,
   // then the Old Hill Road (data/region_hill.js; its 3 figures are in the way, fights optional) to the high clearing.
   // Examine 3 old trunks (cut with care, the trees left alive), tend 3 failing trees (Gardening 10, checked at the trees:
   // trim the dead wood, then dress the scars), a sliver that matches the staff, and the staff warms facing back down the road.

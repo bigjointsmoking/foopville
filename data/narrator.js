@@ -392,8 +392,8 @@ FUP.narrator = {
   spikes: ['Ow. {enemy} is mostly spikes. Defend first, then hit it.', 'You punched a hedgehog. Your knuckles have notes.'],
   runnerGrab: ['{enemy} pockets {item} of your coins. Stop him before he runs!'],
   runnerGone: ['{enemy} legs it with {item} of your coins. Somewhere, a goblin buys a hat.'],
-  // v1.58 (plans/MQ8.md MQ8-A): The Far Isle. magpieGrab ends with the approved line (plans/MQ8_wording_draft.md); the rest STAND-IN
-  // v1.59 (plans/MQ8.md MQ8-B): the cave and her fight. Approved (plans/MQ8_wording_draft.md): caveGuardianStart (the carving), caveGuardianWin,
+  // v1.58 (plans/MQ8.md MQ8-A): The Far Isle. magpieGrab ends with the approved line (archive/plans-done/MQ8_wording_draft.md); the rest STAND-IN
+  // v1.59 (plans/MQ8.md MQ8-B): the cave and her fight. Approved (archive/plans-done/MQ8_wording_draft.md): caveGuardianStart (the carving), caveGuardianWin,
   // herPhase1, herPhase2, herWin. The rest STAND-IN.
   caveGuardianStart: ['Carved on it: "Turn back. She means no harm. Neither should you."'],
   caveGuardianWin: ['It falls apart the way the others did. Politely.'],
@@ -403,7 +403,7 @@ FUP.narrator = {
   herPhase2: ['Whatever this is, it isn\'t a fight to her. It\'s a fit. You\'re just standing in it.'],
   herLastFit: ['Your hits don\'t matter now. She\'s gathering something huge. Defend.'],
   herWin: ['She breathes more fire than she can hold, and goes down into it. You didn\'t do that. Not quite.'],
-  // v1.60 (plans/MQ8.md MQ8-C): her now-and-then lines through Vessa's Staff (her words approved, plans/MQ8_wording_draft.md; the "Through the staff" framing is a STAND-IN)
+  // v1.60 (plans/MQ8.md MQ8-C): her now-and-then lines through Vessa's Staff (her words approved, archive/plans-done/MQ8_wording_draft.md; the "Through the staff" framing is a STAND-IN)
   vessa_village: ['Through the staff, quietly: "Bread smell. They told me about bread."'],
   vessa_statue: ['Through the staff, quietly: "That is not what he looked like. He looked scared."'],
   vessa_field: ['Through the staff, quietly: "Green again. My fire was there. I am sorry."'],
@@ -582,7 +582,7 @@ FUP.narrator = {
   lampCrabGlow: ['The {enemy} soaks up the lamp\'s glare and shines. Your hits slide right off. (✨ Cast Draw.)'],   // v1.53 PLACEHOLDER
   learnDraw: ['It pulls. Not at your hand: at something under your hand. You\'ve felt that before. Now you know what to do with it.'],   // v1.52, approved
   lampCrabDrawn: ['The glow comes off the {enemy} like a sheet off a bed. Underneath, just a very big, very annoyed crab.'],   // v1.53 PLACEHOLDER
-  // v1.54-v1.55 (plans/MQ7.md, Main Quest 7): under Ledgerwick's tower. Approved: towerPapers, towerPieceTake (plans/MQ7_wording_draft.md).
+  // v1.54-v1.55 (plans/MQ7.md, Main Quest 7): under Ledgerwick's tower. Approved: towerPapers, towerPieceTake (archive/plans-done/MQ7_wording_draft.md).
   // Every other line here is a STAND-IN (GAME_DESIGN 21 'v1.55').
   towerEnter: ['Down the hatch, down a ladder, into the dark. Wood and iron stand in a ring, rods raised, little lights at the tips. They were waiting for someone. You\'ll do.'],
   towerGatesEnter: ['A long corridor. Iron gates hang over it in slots, and every so often one of them drops. Watch for the shaking. Stay off that row.'],

@@ -49,6 +49,6 @@ FUP.spellData = {
     'Four. The page is warm now. Probably fine.',
     'Five. The words have started arguing with each other.',
     'Six. One gap left. The page is holding its breath.',
-    'Seven pieces. One spell. Still sealed, still humming, still not telling you what it\'s for. Typical.',   // v1.55: Main Quest 7's approved line (plans/MQ7_wording_draft.md)
+    'Seven pieces. One spell. Still sealed, still humming, still not telling you what it\'s for. Typical.',   // v1.55: Main Quest 7's approved line (archive/plans-done/MQ7_wording_draft.md)
   ],
 };

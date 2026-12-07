@@ -100,7 +100,7 @@ FUP.cutsceneData = {
     // gathers in the cupped hand as one spark; one patch turns plain brown. The field is NOT fixed. Pip watches.
     // Pictures cs_plot / cs_rod / cs_spark / cs_patch (+ Pip's own picture). Captions PLACEHOLDER. Stage x: the plot spans about 300-1200.
     // (v1.52, Main Quest 6 "The Far Light") the moment that comes out of Pip's field with the last of her fire. Captions approved
-    // (plans/MQ6_wording_draft.md). Pictures cs_shore (backdrop), cs_elder (an elder), cs_boat (a small boat with a lantern), cs_far_light.
+    // (archive/plans-done/MQ6_wording_draft.md). Pictures cs_shore (backdrop), cs_elder (an elder), cs_boat (a small boat with a lantern), cs_far_light.
     farlight: {
       backdrop: { key: 'cs_shore', height: 430, bottom: 480 },
       sky: 'k0', ground: 'k1', pan: [-80, -340], length: 20, tint: 'b2',
@@ -170,7 +170,7 @@ FUP.cutsceneData = {
     },
     // (v1.60, plans/MQ8.md MQ8-C) The ending of Main Quest 8: right after her fight, in her cave. She lies in her own fire;
     // you throw the staff in after her; it glows, whole; she speaks through it. Captions and her words: approved
-    // (plans/MQ8_wording_draft.md). Pictures cs_cave / cs_her_fallen / cs_fire / cs_staff / cs_staff_glow, timings PLACEHOLDER.
+    // (archive/plans-done/MQ8_wording_draft.md). Pictures cs_cave / cs_her_fallen / cs_fire / cs_staff / cs_staff_glow, timings PLACEHOLDER.
     ending: {
       backdrop: { key: 'cs_cave', height: 430, bottom: 480 },
       sky: 'k0', ground: 'k1', pan: [-120, -300], length: 44, tint: 'w5', music: 'ending',   // (v1.63) its own song (placeholder)
@@ -201,7 +201,7 @@ FUP.cutsceneData = {
       ],
     },
     // (v1.61, plans/AD.md AD-1) "Everyone on the Hill": Founder's Hill, the 8 villagers round Foop's statue; you raise Vessa's
-    // Staff, it glows, and she speaks to them. Captions and her words approved (plans/AD1_wording_draft.md). Pictures cs_hill /
+    // Staff, it glows, and she speaks to them. Captions and her words approved (archive/plans-done/AD1_wording_draft.md). Pictures cs_hill /
     // cs_statue / the villagers' own portraits (npc_*) / cs_staff / cs_staff_glow; positions and timings PLACEHOLDER.
     // Stage x: the statue at 900; the crowd 380-760. The staff is held up from the bottom of the screen (you).
     hill: {

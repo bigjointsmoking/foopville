@@ -73,9 +73,9 @@ FUP.worldData.areas.farisle = {
   buildings: [{ sprite: 'fi_cave', tx: 18.5, ty: 4.6, size: 280 }],   // her cave at the top
   objects: [
     { kind: 'boat', sprite: 'fi_boat', tx: 20, ty: 37, to: 'lamprock', at: { tx: 32, ty: 10 }, label: '⛵ Sail back to Lamp Rock' },
-    { kind: 'sign', tx: 19, ty: 36, text: 'Rocks, cliffs, and a smell like a hearth nobody\'s lit in years.' },   // approved (plans/MQ8_wording_draft.md)
+    { kind: 'sign', tx: 19, ty: 36, text: 'Rocks, cliffs, and a smell like a hearth nobody\'s lit in years.' },   // approved (archive/plans-done/MQ8_wording_draft.md)
     // v1.59 (MQ8-B): the cave's guardian stands at the mouth (a quest fight, 18,5); once it's down, the way in
-    { kind: 'sign', tx: 19, ty: 6, text: 'Wood and iron. The elders were here. They didn\'t want anyone going in.',   // approved (plans/MQ8_wording_draft.md)
+    { kind: 'sign', tx: 19, ty: 6, text: 'Wood and iron. The elders were here. They didn\'t want anyone going in.',   // approved (archive/plans-done/MQ8_wording_draft.md)
       openFact: 'farisle:guardianDown', openText: 'The cave mouth. Warm air drifts out of the dark, and far inside, something glints.' },   // STAND-IN
     { kind: 'door', tx: 18, ty: 5, needFact: 'farisle:guardianDown', to: 'ficave', at: { tx: 12, ty: 15 }, label: '🕳️ Go into the cave' },
   ],

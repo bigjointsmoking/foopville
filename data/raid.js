@@ -331,7 +331,7 @@ FUP.raidData = {
         ],
       },
       // v1.44 (MQ1-B): the quiet room. No fights. Walk up to each paper and the narrator reads it (wording approved:
-      // plans/MQ1_documents_draft.md). The box under the reading stand holds the Sealed Page (spell piece 1) and the
+      // archive/plans-done/MQ1_documents_draft.md). The box under the reading stand holds the Sealed Page (spell piece 1) and the
       // first primer page (both kept like spell pieces). Its far side: a chute home. Spots PLACEHOLDERS.
       storeQuiet: {
         name: 'The Quiet Room', kind: 'quiet', enterLine: 'quietEnter',
@@ -365,7 +365,7 @@ FUP.raidData = {
       // THE PRACTICE HALL (v1.50, plans/MQ5.md MQ5-A; Main Quest 5): the elders' practice hall under the melted square in the
       // Western Ruins. Its own way in (the stair, data/region_west.js) and its own order (hallOrder); same elders' look and guards.
       // Two practice rooms (Quest 1's guards still on duty), the lesson room (paper 3 + primer page 5: Magic unlocks, MQ5-B),
-      // the Teacher (only magic finishes it), the alcove with piece 5, then a chute home. Papers: plans/MQ5_wording_draft.md
+      // the Teacher (only magic finishes it), the alcove with piece 5, then a chute home. Papers: archive/plans-done/MQ5_wording_draft.md
       // (approved). Maps, numbers and other lines PLACEHOLDERS.
       // ============================================================
       hallTargets: {
@@ -489,7 +489,7 @@ FUP.raidData = {
       // Its own way in (the iron hatch in the tower, data/region_east.js) and its own order (towerOrder); the elders' look.
       // The ward room (Tower Warders ward each other: Draw it off), the gate corridor (dropping iron gates), the heavy room
       // (warders + a Tower Heavy that winds up: Push delays it), the tower's guardian (a final exam), the quiet room
-      // (the treaty's papers + piece 7), then a chute home. Papers: plans/MQ7_wording_draft.md (approved).
+      // (the treaty's papers + piece 7), then a chute home. Papers: archive/plans-done/MQ7_wording_draft.md (approved).
       // Map letters: v = a Tower Warder group, y = a Tower Heavy group. Maps, numbers and other lines PLACEHOLDERS.
       // ============================================================
       towerWard: {
