@@ -31,6 +31,8 @@ class BattleScene extends Phaser.Scene {
     FUP.guard.reset(this.player);   // (v1.67) the timed guard: src/systems/guard.js
     this.guardedSinceAttack = false;   // the Hedgehog's spikes skip you if you guarded since your last attack
     this.helpCalled = false;   // (v1.68) CALLS FOR HELP: once per fight
+    this.practice = !!(FUP.run.battle && FUP.run.battle.practice);   // (v1.70) a Drill Yard practice fight: can't die, no loot, a share of the XP
+    this.movedIn = [];   // (v1.70) animals fed their favourite dish that move onto your plot (Freeloaders)
     this.player.hp = FUP.run.currentHp(); // you bring your wounds with you
     // The Limit bar carries between fights too (Jesus, 2026-11-10). Battle Hunger's 10 is the minimum.
     this.player.limit = Math.min(FUP.balance.limitMax, Math.max(this.player.limit, FUP.run.limit || 0));
@@ -110,6 +112,7 @@ class BattleScene extends Phaser.Scene {
     this.say(this.isBossFight ? (bossSay.start || 'bossStart') : this.isMiniBoss ? 'godfatherStart' : rb.tutorial ? 'dummyStart' : first === 'pigeon' ? 'pigeonStart' : rb.ambush ? 'raidAmbushStart' : first === 'sporeBouncer' ? 'bouncerStart'
       : FUP.families.of(first) ? 'fam_' + FUP.families.of(first).id + '_start' : 'start', { enemy: FUP.enemies[first].name });   // (v1.68) its family's opening line
     if (!rb.lesson && !rb.tutorial) this.time.delayedCall(2400, () => { const k = !this.over && FUP.magic && FUP.magic.vessaLine('fight'); if (k) this.say(k); });   // (v1.60) her line, your first fight after the ending (with Vessa's Staff)
+    if (this.practice && FUP.run.battle.tips) this.time.delayedCall(1600, () => { if (!this.over) this.say('bruiseTip', { enemy: (this.enemies[0] || {}).name }); });   // (v1.70) Painted Targets: Sergeant Bruise shouts a tip
     // Spored in a raid hazard room: you start this fight with that many Poison stacks
     const R = this.inRaid && FUP.run.forest.raid;
     if (R && R.spored) {
@@ -992,6 +995,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
         this.say('charmWin', { enemy: e.name });
         FUP.audio.sfx('charm');
         this.removeEnemy(e, 'charmed');
+        if (!this.practice && FUP.freeloaders && FUP.freeloaders.befriended(e.key)) this.movedIn.push(e.name);   // (v1.70) it moves onto your plot
       } else {   // wrong dish: angry
         FUP.combat.addBuff(e, 'atk', 1 + FUP.balance.enrageAtkBonus, F.angryTurns, 'Enraged');
         this.popup(e.view, 'ENRAGED', 'bad');
@@ -1203,18 +1207,19 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     if (how === 'charmed') this.charmed.push(e);
     // XP right away, with a pop-up over the enemy (the results screen adds it all up)
     const at = { x: e.view.x, y: e.view.y - 90 };
-    if (how === 'killed' && !e.fake) { FUP.facts.add(`kill:${e.key}`); if (e.boss || e.miniBoss) FUP.facts.add(`boss:${e.key}`); }
+    if (how === 'killed' && !e.fake && !this.practice) { FUP.facts.add(`kill:${e.key}`); if (e.boss || e.miniBoss) FUP.facts.add(`boss:${e.key}`); }
+    const pm = this.practice ? FUP.run.battle.practiceXp : 1;   // (v1.70) practice: 10% (Straw Dummies 15%)
     if (how === 'killed' && e.xp) {
       // v1.01: XP split by who hurt it (shots + ranged skills = Ranged, everything else = Melee)
       const d = e.dmgBy || {}, tot = (d.melee || 0) + (d.ranged || 0) + (d.magic || 0);
-      const rx = tot ? Math.round(e.xp * (d.ranged || 0) / tot) : 0, gx = tot ? Math.round(e.xp * (d.magic || 0) / tot) : 0, mx = e.xp - rx - gx;   // (v1.51) + Magic's share
+      const ex = Math.round(e.xp * pm), rx = tot ? Math.round(ex * (d.ranged || 0) / tot) : 0, gx = tot ? Math.round(ex * (d.magic || 0) / tot) : 0, mx = ex - rx - gx;   // (v1.51) + Magic's share
       if (mx) { this.meleeXp += mx; FUP.skills.addXp('melee', mx, at); }
       if (rx) { this.rangedXp += rx; FUP.skills.addXp('ranged', rx, { x: at.x, y: at.y - 26 }); }
       if (gx) { const g = FUP.magic.xp(gx); this.magicXp += g; FUP.skills.addXp('magic', g, { x: at.x, y: at.y - 40 }); }   // (v1.51) fast early (data/magic.js xpBoost)
     }
-    if (how === 'charmed' && e.xp) { const x = Math.round(e.xp * FUP.balance.charmXpShare * FUP.unlocks.perkBest('charmXpMult', 1)); this.rizzXp += x; FUP.skills.addXp('rizz', x, at); }
-    // Quests count kills and charms (not the fake Guardians from the Fever Dream)
-    if (!e.fake && (how === 'killed' || how === 'charmed')) this.questNews.push(...FUP.quests.event(how === 'killed' ? 'kill' : 'charm', { enemy: e.key }));
+    if (how === 'charmed' && e.xp) { const x = Math.round(e.xp * pm * FUP.balance.charmXpShare * FUP.unlocks.perkBest('charmXpMult', 1)); if (x) { this.rizzXp += x; FUP.skills.addXp('rizz', x, at); } }
+    // Quests count kills and charms (not the fake Guardians from the Fever Dream, not practice copies)
+    if (!e.fake && !this.practice && (how === 'killed' || how === 'charmed')) this.questNews.push(...FUP.quests.event(how === 'killed' ? 'kill' : 'charm', { enemy: e.key }));
     e.view.disableInteractive();
     e.tellText.setVisible(false);
     if (how === 'charmed' || how === 'flee') this.tweens.add({ targets: e.view, x: 1000, alpha: 0, duration: 900, ease: 'Sine.easeIn', onComplete: () => e.view.destroy() });
@@ -1571,13 +1576,13 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     if (!alreadySaid) {
       const who = (this.boss() || this.target() || {}).name;
       const bs = (this.boss() || {}).say || {};
-      this.say(result === 'lose' ? (this.isBossFight ? (bs.lose || 'bossLose') : 'lose') : 'win', { enemy: who });
+      this.say(result === 'lose' ? (this.practice ? 'bruiseLose' : this.isBossFight ? (bs.lose || 'bossLose') : 'lose') : 'win', { enemy: who });   // (v1.70) practice: no death line
     }
     if (result === 'fled') {
       this.tweens.add({ targets: [this.playerSprite, this.weaponSprite], x: '-=400', duration: 600, ease: 'Sine.easeIn' });
     } else if (result === 'lose') {
       this.tweens.add({ targets: [this.playerSprite, this.weaponSprite], angle: -90, alpha: 0.4, duration: 600 });
-      FUP.quests.lostEscort();   // v1.12: anyone walking with you goes back home
+      if (!this.practice) FUP.quests.lostEscort();   // v1.12: anyone walking with you goes back home
     }
     // Music stops; a little tune says how it went
     FUP.audio.stopMusic();
@@ -1587,6 +1592,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
 
   showResults(result) {
     const ui = FUP.ui, c = ui.colors, W = this.scale.width, H = this.scale.height, run = FUP.run;
+    if (this.practice) { this.showPractice(result); return; }   // (v1.70) the Drill Yard
     const survived = result !== 'lose';
     const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
     const p = this.player;
@@ -1646,6 +1652,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
           lines.push('Rare drops: ' + FUP.gear.chaseInfo(e.key).map(c => `${c.name} ${c.rateText}${c.found ? ' ✓' : ''}`).join(' · '));
         }
       }
+      for (const name of this.movedIn) lines.push(`🏡 The ${name.replace(/^The /, '')} followed you home. It lives on your plot now.`);   // (v1.70) Freeloaders
       lines.push(`HP left: ${p.hp}/${p.maxHp}`);
     } else if (result === 'fled' && run.battle && run.battle.lessonDone) {
       lines.push(FUP.tutorialData.lesson.resultLine);   // Orientation Isle: the combat lesson ended (BattleLesson.js)
@@ -1712,6 +1719,23 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
       const door = ui.button(this, W / 2 + 5, 420, 240, 46, FUP.raidData.store.doorButton, () => this.intoStore(), {});
       door.rect.setDepth(502); door.txt.setDepth(503);
     }
+  }
+
+  // (v1.70) The end of a Drill Yard practice fight: your HP and Limit are put back, nothing else changes. Back to the yard.
+  showPractice(result) {
+    const ui = FUP.ui, c = ui.colors, W = this.scale.width, run = FUP.run, b = run.battle || {};
+    run.hp = b.hp === undefined ? run.hp : b.hp;
+    run.limit = b.limit === undefined ? run.limit : b.limit;
+    const xp = [this.meleeXp && `+${this.meleeXp} Melee XP`, this.rangedXp && `+${this.rangedXp} Ranged XP`, this.magicXp && `+${this.magicXp} Magic XP`, this.rizzXp && `+${this.rizzXp} Rizz XP`].filter(Boolean);
+    const lines = [Phaser.Utils.Array.GetRandom(FUP.narrator[result === 'lose' ? 'bruiseLose' : result === 'fled' ? 'bruiseFled' : 'bruiseWin']),
+      xp.length ? xp.join(', ') : 'No XP.', 'Practice copy: no loot. Your HP is back where it was.'];
+    ui.shade(this, 0.7).setDepth(500);
+    ui.panel(this, W / 2 - 250, 110, 500, 370, 'panel').setDepth(501);
+    ui.text(this, W / 2, 158, result === 'lose' ? 'DOWN, NOT OUT' : 'DRILL DONE', 46, result === 'lose' ? c.bad : c.good, { fontStyle: '700', stroke: c.stroke, strokeThickness: 6 }).setOrigin(0.5).setDepth(502);
+    ui.text(this, W / 2, 300, lines.join('\n'), 17, c.ink, { align: 'center', lineSpacing: 7, wordWrap: { width: 460 } }).setOrigin(0.5).setDepth(502);
+    const next = ui.button(this, W / 2 - 120, 420, 240, 46, '💂 Back to the Drill Yard', () => this.scene.start('House', { room: b.room, from: 'practice' }), { hot: true });
+    next.rect.setDepth(502); next.txt.setDepth(503);
+    FUP.save.write();
   }
 
   // (v1.43) Through the iron door behind the Guardian's desk: the elders' store (data/raid.js store). The trip goes on.

@@ -268,6 +268,28 @@ FUP.save.slot = FUP.save.lastSlot();   // (v1.20) start on whoever played last
     reset: () => FUP.sawmill.reset(),
   });
 
+  // (v1.70) rooms, Comfort + Rested, villager homes, Freeloaders
+  S.register('rooms', {
+    get: () => FUP.rooms.state,
+    set(d) { FUP.rooms.state = { built: copy(d.built || []), pots: copy(d.pots || {}), cellar: copy(d.cellar || []), tank: copy(d.tank || []), parlor: { got: copy((d.parlor || {}).got || {}) } }; },
+    reset: () => FUP.rooms.reset(),
+  });
+  S.register('comfort', {
+    get: () => FUP.comfort.state,
+    set(d) { FUP.comfort.state = { left: d.left || 0, t: d.t || 0 }; },
+    reset: () => FUP.comfort.reset(),
+  });
+  S.register('homes', {
+    get: () => FUP.homes.state,
+    set(d) { FUP.homes.state = { got: copy(d.got || {}) }; },
+    reset: () => FUP.homes.reset(),
+  });
+  S.register('freeloaders', {
+    get: () => FUP.freeloaders.state,
+    set(d) { FUP.freeloaders.state = { home: copy(d.home || {}), gift: copy(d.gift || {}), day: d.day || 0 }; },
+    reset: () => FUP.freeloaders.reset(),
+  });
+
   S.register('repairs', {
     get: () => FUP.repairs.state,
     set(d) { FUP.repairs.state = { wishDay: d.wishDay || 0, working: d.working || null, market: d.market ? JSON.parse(JSON.stringify(d.market)) : null }; },

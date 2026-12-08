@@ -29,6 +29,13 @@ FUP.villagePanels = {
       FUP.audio.sfx('charm');
       FUP.save.write();
     } else if (n && U.heardLine(id) && Math.random() < FUP.unlockData.rizzGreetChance) this.speech = `😎 ${U.heardLine(id)}`;
+    // (v1.70) You fixed their home: new greetings, and once a day a small gift (data/homes.js)
+    const HF = FUP.homes;
+    if (n && !secret && HF && HF.def(id) && HF.fixed(id)) {
+      if (Math.random() < 0.5) this.speech = Phaser.Utils.Array.GetRandom(HF.greetLines(id));
+      const gift = HF.claimGift(id);
+      if (gift) { this.speech += `\n\n(🎁 ${gift})`; FUP.audio.sfx('pickup'); FUP.save.write(); }
+    }
     FUP.audio.sfx('select');
     this.renderPanel();
   },
@@ -408,10 +415,12 @@ FUP.villagePanels = {
   // ---------- Carpenter: houses (each with a farm plot), stove, pantry ----------
   renderCarpenter(X, RW) {
     const ui = FUP.ui, c = ui.colors, H = FUP.house, D = FUP.houseData, run = FUP.run;
-    this.pBtn(X, 32, 110, 32, 'House', () => { this.panelTab = 'house'; this.panelPage = 0; }, { hot: this.panelTab === 'house', size: 15 });
-    this.pBtn(X + 118, 32, 110, 32, 'Build', () => { this.panelTab = 'build'; this.panelPage = 0; }, { hot: this.panelTab === 'build', size: 15 });
-    this.pText(X + 244, 44, this.priceNote(), 12, c.dim, { wordWrap: { width: RW - 350 } });
+    this.pBtn(X, 32, 96, 32, 'House', () => { this.panelTab = 'house'; this.panelPage = 0; }, { hot: this.panelTab === 'house', size: 15 });
+    this.pBtn(X + 102, 32, 96, 32, 'Build', () => { this.panelTab = 'build'; this.panelPage = 0; }, { hot: this.panelTab === 'build', size: 15 });
+    this.pBtn(X + 204, 32, 110, 32, '🚪 Rooms', () => { this.panelTab = 'rooms'; this.panelPage = 0; this.tearConfirm = null; }, { hot: this.panelTab === 'rooms', size: 15 });   // (v1.70)
+    this.pText(X + 324, 38, this.priceNote(), 11, c.dim, { wordWrap: { width: RW - 430 } });
     if (this.panelTab === 'build') { this.renderCarpenterBuild(X, RW); return; }
+    if (this.panelTab === 'rooms') { this.renderCarpenterRooms(X, RW); return; }
     this.pText(X, 72, 'YOUR HOUSE', 16, c.accent, { fontStyle: '700' });
     const titles = { houses: '🏠 House', stoves: '🔥 Stove', pantries: '🗄️ Pantry' };
     const rows = H.LINES.map(line => {
@@ -475,6 +484,33 @@ FUP.villagePanels = {
     } : { emoji: '🔨', pic: 'ing_none', name: `Hammer: ${T.current('hammer').name}`, sub: 'The best hammer there is. Planksworth is in mourning.', subColor: c.good });
     this.pRows(rows, X, 96, RW, 8, 46);
     this.pText(X, 486, 'Ground things go on your plot (the meadow east of the village) or inside the farm fence: stand there and tap 🔨 Build. Furniture: Decorate, at home.', 12, c.dim, { wordWrap: { width: RW } });
+  },
+
+  // (v1.70) Rooms behind your home's back-wall doors (data/rooms.js, src/systems/rooms.js)
+  renderCarpenterRooms(X, RW) {
+    const c = FUP.ui.colors, R = FUP.rooms, D = FUP.roomData;
+    const used = R.list().length;
+    this.pText(X, 72, `ROOMS ${used}/${R.slots()}`, 15, c.accent, { fontStyle: '700' });
+    this.pText(X + 110, 75, 'Room slots: Cottage 2 · Stone House 4 · Manor 6', 11, c.dim);
+    const rows = D.order.map(id => {
+      const d = R.def(id), why = R.why(id), built = R.has(id);
+      if (built) {
+        const sure = this.tearConfirm === id, up = R.upDef(id);
+        return { emoji: d.emoji, pic: 'ing_none', name: `${d.name}  (built${up ? `, ${up.name}` : ''})`, sub: d.blurb, subColor: c.good,
+          btn: sure ? 'Sure? No refund' : 'Tear down', hot: sure,
+          fn: () => {
+            if (!sure) { this.tearConfirm = id; return; }
+            this.tearConfirm = null;
+            if (R.tearDown(id)) { FUP.audio.sfx('chop'); this.say('roomTornDown'); } else { FUP.audio.sfx('error'); this.say('roomTearFull'); }
+          } };
+      }
+      const price = FUP.req.coinPrice(R.price(id), { npc: 'carpenter' });
+      return { emoji: d.emoji, pic: 'ing_none', name: `${d.name}  (Building ${d.level})`, sub: why.length ? `Needs: ${why.join(', ')}` : d.blurb, subColor: why.length ? c.bad : undefined,
+        btn: FUP.req.costText({ ...R.price(id), coins: price }), disabled: why.length > 0, hot: !why.length,
+        fn: () => { const r = R.build(id); if (r === 'ok') { FUP.audio.sfx('fanfare'); this.talk('bought'); this.say('roomBuilt'); } else if (r === 'broke') this.talk('broke'); } };
+    });
+    this.pRows(rows, X, 96, RW, 7, 46);
+    this.pText(X, 486, 'A new room gets a door on your home\'s back wall. Every room: +2 Comfort. Inside each, a sign for its Honest or Flashy upgrade.', 12, c.dim, { wordWrap: { width: RW } });
   },
 
   // The Shopkeeper's Hats tab (G2, data/cosmetics.js): hats for coins, no stats

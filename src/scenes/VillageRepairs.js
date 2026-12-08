@@ -130,8 +130,9 @@ Object.assign(VillageScene.prototype, {
   openRepairBoard() {
     const ui = FUP.ui, c = ui.colors, R = FUP.repairs, list = R.list(), rowH = list.length > 8 ? 50 : 56;   // (v1.46) 9 repairs: rows a bit shorter to fit
     this.say('repairBoard');
-    this.repairWindow('repairBoard', 640, 104 + list.length * rowH, ({ x, y, w, fix }) => {
+    this.repairWindow('repairBoard', 640, 104 + list.length * rowH, ({ x, y, w, fix, button, close }) => {
       fix(ui.text(this, x + 16, y + 12, 'RESTORATION BOARD', 18, c.accent, { fontStyle: '700' }));
+      if (FUP.homes) button(x + w - 196, y + 8, 180, 26, '🏠 Villager homes', () => { close(); this.openHomesBoard(); }, { size: 12, hot: true });   // (v1.70)
       const all = list.every(r => R.done(r.id));
       fix(ui.text(this, x + 16, y + 36, all ? FUP.narrator.boardAllDone[0] : 'Pay at the ruin itself. Walk up to it and press the button.', 12, all ? c.good : c.dim));
       list.forEach((r, i) => {
@@ -142,6 +143,28 @@ Object.assign(VillageScene.prototype, {
         fix(ui.text(this, x + 60, ry + 26, 'Unlocks: ' + r.unlocks, 11, c.info, { wordWrap: { width: 380 } }));
         const chip = done ? 'Done ✓' : !why.length ? (r.where ? `Ready. ${r.where}.` : 'Ready. Go to the site.') : why.slice(0, 2).join('\n');
         fix(ui.text(this, x + w - 24, ry + 25, chip, 11, done ? c.good : !why.length ? c.accent : c.dim, { align: 'right', fontStyle: done || !why.length ? '700' : 'normal' }).setOrigin(1, 0.5));
+      });
+    });
+  },
+
+  // ---------- (v1.70) Villager homes: each villager's one problem, fixed from the board (data/homes.js) ----------
+  openHomesBoard() {
+    const ui = FUP.ui, c = ui.colors, H = FUP.homes, list = H.list(), rowH = 46;
+    this.repairWindow('homesBoard', 700, 96 + list.length * rowH, ({ x, y, w, fix, button, close }) => {
+      fix(ui.text(this, x + 16, y + 12, 'VILLAGER HOMES', 18, c.accent, { fontStyle: '700' }));
+      fix(ui.text(this, x + 16, y + 36, 'Fixed: new greetings, a small gift once a day, and they visit your Parlor.', 12, c.dim));
+      button(x + w - 196, y + 8, 180, 26, '⬅ Village repairs', () => { close(); this.openRepairBoard(); }, { size: 12 });
+      list.forEach((npc, i) => {
+        const d = H.def(npc), ry = y + 58 + i * rowH, done = H.fixed(npc), why = H.why(npc);
+        fix(ui.panel(this, x + 12, ry, w - 24, rowH - 6, 'inset'));
+        fix(ui.text(this, x + 22, ry + 6, d.emoji, 20, c.ink));
+        fix(ui.text(this, x + 54, ry + 3, `${d.name}  ·  ${FUP.req.costText(H.price(npc))}`, 12, done ? c.dim : c.ink, { fontStyle: '700' }));   // (the button says the Building level when you're short)
+        fix(ui.text(this, x + 54, ry + 21, done ? `Fixed ✓  Gift: ${d.giftText}` : d.problem, 11, done ? c.good : c.info, { wordWrap: { width: w - 200 } }));
+        if (!done) button(x + w - 128, ry + 6, 108, 28, why.length ? why[0] : '🔨 Fix it', () => {
+          const r = H.fix(npc, this.xpAt ? this.xpAt(this.player.x, this.player.y) : null);
+          if (r === 'ok') { close(); FUP.audio.sfx('catch'); FUP.fx.shake(this, 'big'); this.villageBanner(`${H.npcName(npc).toUpperCase()}: HOME FIXED`); this.say('homeFixed'); this.refreshHud(); FUP.save.write(); }
+          else { FUP.audio.sfx('error'); this.say('repairBroke'); }
+        }, { size: 11, hot: !why.length }).setEnabled(!why.length);
       });
     });
   },

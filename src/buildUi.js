@@ -91,7 +91,7 @@ FUP.buildUi = {
       const help = removing ? 'Remove: tap placed things to take them back. Tap Remove again to stop.'
         : moving ? `${P.item(moving.item).name}: tap a new spot to move it, or take it back.`
         : sel ? `${P.item(sel).name}: tap ${P.freeKind(P.item(sel).kind) ? 'a free square' + (z.slots.length ? ' (not a slot)' : '') : 'a green slot'} to put it down.`
-        : `Tap something you own, then tap ${zoneId === 'home' ? 'the floor' : 'the plot'}. Tap a placed thing to move it or take it back.`;
+        : `Tap something you own, then tap ${zoneId === 'home' || /^room\d$/.test(zoneId) ? 'the floor' : 'the plot'}. Tap a placed thing to move it or take it back.`;
       fix(ui.text(scene, 30, stripY + 10, `🔨 ${z.name.toUpperCase()}`, 14, c.accent, { fontStyle: '700' }), 2);
       fix(ui.text(scene, 30, stripY + 30, note || help, 12, note ? c.bad : c.dim, { wordWrap: { width: W - 330 } }), 2);
       if (moving) {
@@ -99,7 +99,7 @@ FUP.buildUi = {
         btn(170, stripY + 54, 100, 32, 'Cancel', () => { picked = null; note = ''; });
       } else {
         // Only what fits this zone (no furniture on the farm), 4 at a time
-        const owned = Object.keys(P.state.owned).filter(id => (P.item(id).zones || []).includes(zoneId));
+        const owned = Object.keys(P.state.owned).filter(id => P.fitsZone(P.item(id), zoneId));   // (v1.70) rooms take home furniture
         const pages = Math.max(1, Math.ceil(owned.length / 4)); page = Math.min(page, pages - 1);
         owned.slice(page * 4, page * 4 + 4).forEach((id, i) => {
           const it = P.item(id);

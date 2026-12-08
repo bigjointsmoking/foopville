@@ -25,7 +25,7 @@ class VillageScene extends Phaser.Scene {
     this.walkTo = null; this.path = null;
     this.leaving = false;
     this.busy = false;        // doing a farm job (stand still)
-    this.farmViews = null; this.spots = null; this.farmText = null; this._placeViews = null; this._stallMarks = null; this._sawMarks = null; this._sawRun = 0; this.buildBtn = null; this.repairBits = null; this.boardSprite = null; this.repairSprites = {}; this._staff = null;   // drawn fresh below (old ones were destroyed)
+    this.farmViews = null; this.spots = null; this.farmText = null; this._placeViews = null; this._stallMarks = null; this._sawMarks = null; this._sawRun = 0; this._freeloaders = null; this.buildBtn = null; this.repairBits = null; this.boardSprite = null; this.repairSprites = {}; this._staff = null;   // drawn fresh below (old ones were destroyed)
     this.stepTimer = 0;
     FUP.looks.apply(this, FUP.run.hero.look);
     FUP.world.arriveHome();   // however you got here (walked, died, the chute, the boss)
@@ -293,6 +293,7 @@ class VillageScene extends Phaser.Scene {
     this.buildBtn = ui.button(this, 128, 66, 96, 32, '🔨 Build', () => this.openBuild(), { size: 15 });
     this.buildBtn.rect.setScrollFactor(0).setDepth(10001).setVisible(false); this.buildBtn.txt.setScrollFactor(0).setDepth(10002).setVisible(false);
     FUP.buildUi.drawPlaced(this, 'village');
+    this.drawFreeloaders();   // (v1.70) befriended animals living on your plot
     FUP.progressUi.guideButton(this, 16, 66, 104, 32, { fixed: true, canOpen: () => !this.panel && !this.leaving, onOpen: g => this.openSkills(g) });
 
     fix(FUP.ui.panel(this, 16, H - 58, W - 32, 46, 'hud'));
@@ -332,7 +333,7 @@ class VillageScene extends Phaser.Scene {
     if (this.goalCard) this.goalCard.refresh();
     if (this.tracker) this.tracker.refresh();
     this.refreshQuestMarks();
-    this.dayText.setText(FUP.clock.label());
+    this.dayText.setText(FUP.clock.label() + (FUP.roomUi && FUP.roomUi.restedText() ? '  ·  ' + FUP.roomUi.restedText() : ''));   // (v1.70) Rested
     FUP.stallUi.marks(this, 'village');   // 🪙 / 💤 over your stall
     FUP.sawmillUi.marks(this, 'village');   // (v1.69) 🪵 / 💤 over your sawmill
     // ✨ over the order board when you can hand one in (F-F)
@@ -486,6 +487,10 @@ class VillageScene extends Phaser.Scene {
       const dx = Math.max(b.x - this.player.x, 0, this.player.x - (b.x + b.w)), dy = Math.max(b.y - this.player.y, 0, this.player.y - (b.y + b.h));
       if (Math.hypot(dx, dy) < 34) return { kind: 'stall', uid: p.uid, label: '🏪 Stall', x: b.x + b.w / 2, y: b.y + 10 };
     }
+    // (v1.70) A Freeloader on your plot
+    for (const f of this._freeloaders || []) {
+      if (f.view.active && Math.hypot(f.view.x - this.player.x, f.view.y - this.player.y) < 40) return { kind: 'freeloader', key: f.key, label: `${FUP.freeloaders.def(f.key).emoji} ${FUP.freeloaders.def(f.key).name}`, x: f.view.x, y: f.view.y - 20 };
+    }
     // (v1.69) Your sawmill, if you're standing right next to it
     for (const p of FUP.sawmill.placed()) {
       const T = FUP.villageData.tileSize, b = FUP.buildUi.box(p, T);
@@ -564,6 +569,7 @@ class VillageScene extends Phaser.Scene {
     if (s.kind === 'saw') { this.sawPlank(s); return; }
     if (s.kind === 'stall') { this.openStall(s.uid); return; }
     if (s.kind === 'sawmill') { this.openSawmill(s.uid); return; }
+    if (s.kind === 'freeloader') { this.openFreeloader(s.key); return; }
     if (s.kind === 'shed') { this.openPack(true); return; }
     if (s.kind === 'sprinkler') { this.fillSprinkler(s); return; }
     if (s.kind === 'tree') { this.treeUse(s); return; }
@@ -647,6 +653,48 @@ class VillageScene extends Phaser.Scene {
       const held = this.input.activePointer.isDown || this.keys.E && this.keys.E.isDown;
       if (held && FUP.place.canSaw() === 'ok') this.time.delayedCall(40, () => { if (!this.panel && !this.leaving && !this.busy) this.sawPlank(s, true); });
     });
+  }
+
+  // (v1.70) Freeloaders: befriended animals wandering your plot (data/homes.js, src/systems/homes.js). 🎁 = a gift waiting.
+  drawFreeloaders() {
+    (this._freeloaders || []).forEach(f => { this.tweens.killTweensOf(f.view); f.view.destroy(); if (f.timer) f.timer.remove(); if (f.mark) { this.tweens.killTweensOf(f.mark); f.mark.destroy(); } });
+    this._freeloaders = [];
+    const F = FUP.freeloaders;
+    F.update();
+    const z = FUP.placeData.zones.plot, T = FUP.villageData.tileSize;
+    F.list().forEach((k, i) => {
+      const e = FUP.enemies[k] || {}, x = (z.where.tx + 1 + ((i * 5 + 2) % (z.w - 2))) * T, y = (z.where.ty + 4 + ((i * 3) % 2) * 6) * T + T / 2;
+      const v = FUP.ui.sprite(this, x, y, e.mapSprite, F.def(k).emoji, 26).setOrigin(0.5, 0.85).setDepth(y + 10);
+      if (v.type === 'Image') v.setScale((k === 'mossBear' ? 52 : 34) / Math.max(v.width, v.height));
+      const f = { key: k, view: v, mark: null, timer: null };
+      if (F.hasGift(k)) { f.mark = this.add.text(x, y - 34, '🎁', { fontSize: '16px' }).setOrigin(0.5, 1).setDepth(5200); this.tweens.add({ targets: f.mark, y: f.mark.y - 4, duration: 700, yoyo: true, repeat: -1 }); }
+      // Wander a little, now and then
+      f.timer = this.time.addEvent({ delay: 3000 + i * 700, loop: true, callback: () => {
+        if (!v.active || this.panel) return;
+        const nx = Phaser.Math.Clamp(v.x + Phaser.Math.Between(-2, 2) * T / 2, (z.where.tx + 0.5) * T, (z.where.tx + z.w - 0.5) * T);
+        const ny = Phaser.Math.Clamp(v.y + Phaser.Math.Between(-1, 1) * T / 2, (z.where.ty + 0.5) * T, (z.where.ty + z.h - 0.5) * T);
+        if (v.setFlipX) v.setFlipX(nx < v.x);
+        this.tweens.add({ targets: v, x: nx, y: ny, duration: 900, ease: 'Sine.easeInOut', onUpdate: () => { v.setDepth(v.y + 10); if (f.mark && f.mark.active) f.mark.x = v.x; } });
+      } });
+      this._freeloaders.push(f);
+    });
+  }
+  openFreeloader(key) {
+    const F = FUP.freeloaders, d = F.def(key);
+    let sure = false;
+    const line = Phaser.Utils.Array.GetRandom(d.lines);
+    FUP.roomUi.window(this, `${d.emoji} ${d.name.toUpperCase()}`, a => {
+      a.text(40, 70, d.about, 14, a.c.info, { fontStyle: '700', wordWrap: { width: a.W - 80 } });
+      a.text(40, 104, line, 14, a.c.ink, { fontStyle: 'italic', wordWrap: { width: a.W - 80 } });
+      a.text(40, 150, F.hasGift(key) ? `It left you something: ${d.giftText}.` : `No gift today. Some days it leaves ${d.giftText}.`, 13, F.hasGift(key) ? a.c.good : a.c.dim);
+      a.btn(40, 180, 200, 34, '🎁 Take it', () => { const t = F.takeGift(key); if (t) { FUP.audio.sfx('pickup'); a.note(`You got ${t}.`, /^nothing/.test(t)); } }, { disabled: !F.hasGift(key), hot: F.hasGift(key) });
+      a.btn(40, 240, 200, 34, sure ? 'Sure? It leaves' : 'Shoo', () => {
+        if (!sure) { sure = true; return; }
+        F.shoo(key); FUP.audio.sfx('flee'); this.say('freeloaderShoo'); a.close();
+      }, { size: 13 });
+      a.text(250, 248, 'Feed one its favourite dish again to bring it back.', 11, a.c.dim);
+    }, { onClose: () => this.drawFreeloaders() });
+    this.panelId = 'freeloader';
   }
 
   // The sawmill's window (v1.69, src/sawmillUi.js). Counts as a panel.

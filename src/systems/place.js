@@ -17,7 +17,9 @@ FUP.place = {
   // How many you have in all: in your pocket + placed
   total(id) { return this.ownedCount(id) + this.state.placed.filter(p => p.item === id).length; },
   // The map that a region's squares live on (more regions arrive with the world map)
-  mapOf(region) { return region === 'village' ? FUP.villageMap : region === 'home' ? (FUP.homeMap || null) : null; },
+  mapOf(region) { return region === 'village' ? FUP.villageMap : region === 'home' || /^room\d$/.test(region) ? (FUP.homeMap || null) : null; },   // (v1.70) a room uses the room map you're standing in
+  // (v1.70) furniture for your home also goes in its rooms
+  fitsZone(it, zoneId) { const z = it.zones || []; return z.includes(zoneId) || (/^room\d$/.test(zoneId) && z.includes('home')); },
   // Ground things and furniture go on any free square; buildings snap to slots (v0.68: furniture is free-placed in your room)
   freeKind(kind) { return kind === 'ground' || kind === 'furniture'; },
 
@@ -117,7 +119,7 @@ FUP.place = {
   // `ignoreUid`: a placed thing that doesn't count as in the way (the one being moved)
   canPut(itemId, zoneId, tx, ty, ignoreUid = null) {
     const it = this.item(itemId), z = this.zone(zoneId);
-    if (!it || !z || !(it.zones || []).includes(zoneId)) return false;
+    if (!it || !z || !this.fitsZone(it, zoneId)) return false;
     if (tx < 0 || ty < 0 || tx + it.w > z.w || ty + it.h > z.h) return false;
     if (this.freeKind(it.kind)) {
       for (let y = ty; y < ty + it.h; y++) for (let x = tx; x < tx + it.w; x++) if (this.slotAt(zoneId, x, y)) return false;

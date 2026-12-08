@@ -158,6 +158,8 @@ FUP.skillData = {
       for (const it of Object.values(FUP.placeData.items).filter(x => !x.noShop && x.source !== 'market')) out.push({ level: (it.req && it.req.skills && it.req.skills.building) || 1, text: `${it.emoji} Build: ${it.name}` });
       for (const t of FUP.stallData.tiers) if (t.req) out.push({ level: t.req.skills.building, text: `🏪 Stall upgrade: ${t.name} (${t.blurb})` });
       if (FUP.sawmillData) for (const t of FUP.sawmillData.tiers) if (t.req) out.push({ level: t.req.skills.building, text: `🪚 Sawmill upgrade: ${t.blurb}` });   // (v1.69)
+      if (FUP.roomData) for (const id of FUP.roomData.order) { const r = FUP.roomData.rooms[id]; out.push({ level: r.level, text: `🚪 Room: ${r.name} (${r.blurb})` }); }   // (v1.70)
+      if (FUP.homeFixData) for (const id of FUP.homeFixData.order) { const h = FUP.homeFixData.homes[id]; out.push({ level: h.level, text: `🏠 Fix ${h.name} (Restoration Board)` }); }   // (v1.70)
       return [...out, ...perkGuide('building')()];
     } };
   S.mining   = { order: 9,  built: false, name: 'Mining',   emoji: '⛏️', color: N('s2'), everyLevel: () => notYet, guide: perkGuide('mining') };

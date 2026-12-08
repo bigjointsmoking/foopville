@@ -10,6 +10,7 @@ FUP.cutscene = {
   play(scene, id, onDone = () => {}) {
     const D = FUP.cutsceneData, S = D.scenes[id];
     if (!S) { onDone(); return; }
+    if (FUP.facts) FUP.facts.set('cs:' + id, 1);   // (v1.70) seen: the Cinema Room can show it again
     const W = scene.scale.width, H = scene.scale.height, Z = 40000, num = FUP.look.num, ui = FUP.ui;
     const parts = [], fix = (o, d = 0) => { o.setScrollFactor(0).setDepth(Z + d); parts.push(o); return o; };
     const actors = {};

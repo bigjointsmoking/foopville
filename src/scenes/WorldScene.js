@@ -648,7 +648,7 @@ class WorldScene extends Phaser.Scene {
     this.timerText.setText(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
     if (this.graveText) this.graveText.setText(FUP.grave.hudText()).setVisible(FUP.grave.active());
     if (FUP.grave.crumbled) { FUP.grave.crumbled = false; this.say('graveCrumbled'); }
-    if (this.dayText) this.dayText.setText(FUP.clock.label());
+    if (this.dayText) this.dayText.setText(FUP.clock.label() + (FUP.roomUi && FUP.roomUi.restedText() ? '  ·  ' + FUP.roomUi.restedText() : ''));   // (v1.70) Rested
     if (FUP.clock.rolled) { FUP.clock.rolled = 0; this.say('newDay'); }   // a new day started while you walked
   }
 

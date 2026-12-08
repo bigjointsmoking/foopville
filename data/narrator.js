@@ -843,3 +843,36 @@ FUP.narrator.cartBroke = ['"No coins, no cart." The horse agrees.', 'You can\'t 
 FUP.narrator.boardAllDone = ['Nothing left to fix. Suspicious.'];
 // v1.08 one head item at a time: a Wardrobe hat can't go on while head armour has nowhere to go
 FUP.narrator.hatNoRoom = ['Your helmet needs somewhere to go before the hat goes on. Your backpack is full.', 'One head, one thing on it. Make room in your backpack for the helmet first.'];
+
+// (v1.70) Rooms, Comfort + Rested, villager homes, Freeloaders, the Drill Yard. PLACEHOLDER wording for Jesus to approve.
+FUP.narrator.roomBuilt = ['A new room. A new door. A new place to stand around in.', 'Planksworth knocks a hole in your back wall and calls it a door. It is a door.'];
+FUP.narrator.roomTornDown = ['Room gone. The door is boarded up. The walls remember.', 'Torn down. No refund. Planksworth looks delighted.'];
+FUP.narrator.roomTearFull = ['There\'s stuff in there your backpack can\'t hold. Make room first.'];
+FUP.narrator.roomEmpty = ['A boarded-up door. Planksworth would love to sell you what goes behind it (🚪 Rooms).', 'An empty room slot. It is full of potential and dust.'];
+FUP.narrator.roomArrive = {
+  rest: ['The Rest Room. A fire, a chair, and nothing expected of you.'],
+  kitchen: ['The Proper Kitchen. Your food will still be your food. But less burnt.'],
+  trophy: ['The Trophy Hall. Every shelf a reminder that you hit things until they stopped.'],
+  drill: ['The Drill Yard. Sergeant Bruise is already disappointed.'],
+  greenhouse: ['The Greenhouse. Warm, green, and nothing needs watering. Suspicious.'],
+  cellar: ['The Root Cellar. Cool, dark, and smelling faintly of decisions.'],
+  maproom: ['The Map Room. Everywhere you\'ve been, laid flat. It looks smaller like this.'],
+  parlor: ['The Parlor. A room for guests. You have those now. Apparently.'],
+  aquarium: ['The Aquarium. Fish you didn\'t eat, judging you for the ones you did.'],
+  cinema: ['The Cinema Room. Your own life, on a sheet. The reviews are mixed.'],
+};
+FUP.narrator.roomFire = ['You sit by the fire. For once, nothing hurts.', 'Warm toes, cold thoughts, a crackle. You feel almost competent.'];
+FUP.narrator.roomKitchen = ['Copper pots, a proper range, a knife that\'s actually sharp. Your cooking has no excuses left.'];
+FUP.narrator.kitchenExtra = ['The Proper Kitchen gives you a second helping. Nobody knows how. Don\'t ask it.'];
+FUP.narrator.kitchenSmoke = ['Smoke rolls off the copper pans. The kitchen smells like your mistakes, but shinier.'];
+FUP.narrator.upgradeHonest = ['Honest work. Solid. Sensible. Nobody will ever compliment it.'];
+FUP.narrator.upgradeFlashy = ['Flashy. Shiny. Mostly for show. Like you.'];
+FUP.narrator.practiceBack = ['Back in the yard. Sergeant Bruise writes something on a clipboard. It\'s not good.'];
+FUP.narrator.bruiseHello = ['Sergeant Bruise: "Pick something you\'ve already beaten. If you lose to it again, I\'ll know."', 'Sergeant Bruise: "Practice. Nobody dies. Mostly your pride."', 'Sergeant Bruise: "Guard up, chin down, stop doing whatever that is."'];
+FUP.narrator.bruiseWin = ['Sergeant Bruise: "Adequate. Again."', 'Sergeant Bruise: "You won. Against a copy. Don\'t put it on a mug."'];
+FUP.narrator.bruiseLose = ['Sergeant Bruise: "Down. Get up. That\'s the whole lesson."', 'Sergeant Bruise: "In the real world, that was a funeral. Here it\'s a note."'];
+FUP.narrator.bruiseFled = ['Sergeant Bruise: "You ran from a practice dummy\'s cousin. Noted."'];
+FUP.narrator.bruiseTip = ['Sergeant Bruise, from the fence: "Watch the {enemy}. When it winds up, guard at the END of it!"', 'Sergeant Bruise: "The {enemy} telegraphs its big one. Read it. Guard late, not early!"'];
+FUP.narrator.cinemaComment = ['The narrator\'s review: a bold film. The lead was unconvincing.', 'The narrator\'s review: too long, not enough snacks, the hero kept making faces.', 'The narrator\'s review: two stars. One for the fire.'];
+FUP.narrator.homeFixed = ['Fixed. They pretend not to be pleased. They are very pleased.', 'Another house that keeps the weather outside. A miracle, by local standards.'];
+FUP.narrator.freeloaderShoo = ['It leaves, slowly, making sure you feel bad about it.', 'Shooed. It looks back once. You will think about that look.'];

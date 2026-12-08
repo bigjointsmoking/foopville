@@ -16,7 +16,7 @@
 class CookScene extends Phaser.Scene {
   constructor() { super('Cook'); }
 
-  init(data) { this.mode = data.mode || 'home'; }
+  init(data) { this.mode = data.mode || 'home'; FUP.cooking.atHome = this.mode === 'home'; }   // (v1.70) the Proper Kitchen only helps at home
 
   create() {
     const ui = FUP.ui, c = ui.colors, W = this.scale.width, H = this.scale.height;
@@ -289,6 +289,10 @@ class CookScene extends Phaser.Scene {
     // Ingredients are used up; the dish goes into your satchel for the next fight.
     FUP.run.takeFromBag(this.picked);
     if (!FUP.run.addDish(r)) { this.say('campSatchelFull'); FUP.audio.sfx('error'); }   // no room: it's lost (the COOK button checks first)
+    else if (this.mode === 'home' && FUP.rooms) {   // (v1.70) the Proper Kitchen: sometimes one extra dish; Copper Pans: burnt food smokes the room
+      if (!r.burnt && Math.random() < FUP.rooms.extraDish() && FUP.run.addDish(r)) this.time.delayedCall(600, () => this.say('kitchenExtra'));
+      else if (r.burnt && FUP.rooms.smoke()) this.time.delayedCall(600, () => this.say('kitchenSmoke'));
+    }
     this.picked = [];
     this.result = r;
     this.dirty = true;
