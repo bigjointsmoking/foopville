@@ -900,6 +900,43 @@ class WorldScene extends Phaser.Scene {
     return false;   // 'talk' and an awake sleeper: the usual wander + chase (talk asks first in startBattle)
   }
 
+  // ---------- The map slingshot (v1.73, plans/RANGED_MAGIC_1.md, data/ranged.js map) ----------
+  // The closest sleeping enemy or fleeing Debt Runner in range, if you wear a slingshot and carry ammo
+  slingTarget() {
+    if (this.leaving || !this.A || !this.A.enemies || !this.enemySprites || !FUP.run.hasSling() || !FUP.run.ammoTotal()) return null;
+    const M = FUP.rangedData.map, T = FUP.forestData.tileSize;
+    let best = null, bestD = M.range * T;
+    this.A.enemies.forEach((e, i) => {
+      const s = this.enemySprites[i];
+      if (!e.alive || !s || !s.active || !s.visible) return;
+      if (!((e.mode === 'sleep' && !e.awake) || (e.mode === 'runner' && e.fleeing))) return;
+      const d = Math.hypot(e.x - this.player.x, e.y - this.player.y);
+      if (d < bestD) { bestD = d; best = { kind: 'sling', label: '🎯 Shoot', index: i, x: e.x, y: e.y, sprite: s }; }
+    });
+    return best;
+  }
+  slingShot(index) {
+    const M = FUP.rangedData.map, T = FUP.forestData.tileSize, e = this.A.enemies[index], run = FUP.run;
+    if (!e || !e.alive || this.leaving) return;
+    const id = M.ammoOrder.find(k => run.ammoCount(k) > 0) || run.ammoKinds()[0];
+    if (!id || !run.useAmmo(id)) return;
+    const fly = this.add.text(this.player.x, this.player.y - 12, FUP.rangedData.ammo[id].emoji, { fontSize: '18px' }).setOrigin(0.5).setDepth(9000);
+    this.tweens.add({ targets: fly, x: e.x, y: e.y - 6, duration: 200, ease: 'Quad.easeIn', onComplete: () => fly.destroy() });
+    FUP.audio.sfx('throw');
+    // Noise: other sleepers close to the one you hit may wake and come for you
+    if (e.mode === 'sleep') this.A.enemies.forEach((o, j) => {
+      if (j === index || !o.alive || o.mode !== 'sleep' || o.awake) return;
+      if (Math.hypot(o.x - e.x, o.y - e.y) < M.wakeRange * T && Math.random() < M.wakeChance) {
+        const s2 = this.enemySprites[j];
+        o.awake = true; o.chasing = true; o.alertAt = this.f.time;
+        if (s2) { this.markEnemy(o, s2, '❗'); this.time.delayedCall(900, () => { if (s2.mark && s2.mark.active) s2.mark.setText(''); }); }
+        FUP.audio.sfx('alert');
+      }
+    });
+    const how = e.mode === 'runner' ? 'caught' : 'sneak';
+    this.time.delayedCall(220, () => this.startBattle(index, { surprise: how, sling: id }));
+  }
+
   // The Paralegal Newt's waiver (v0.94): sign (pay), Rizz it, or refuse (fight, his allies start Sustained)
   openWaiver(index) {
     const ui = FUP.ui, c = ui.colors, W = this.scale.width, H = this.scale.height, Z = 20000;
@@ -947,7 +984,7 @@ class WorldScene extends Phaser.Scene {
     // mult = this area's multiplier: tougher enemies, more XP and coins (blueprint 18.6)
     const reg = FUP.world.region(this.f.area);
     FUP.run.battle = { index, type: e.type, result: null, mult: this.info.mult, coinMult: this.info.coinMult, areaLevel: this.info.level, dropTier: (reg && reg.dropTier) || 1,
-      surprise: opts.surprise || null, sustained: !!opts.refused };   // v0.94: sneak / ambush / caught; refused the newt's waiver
+      surprise: opts.surprise || null, sustained: !!opts.refused, sling: opts.sling || null };   // (v1.73) sling: the ammo of a map shot   // v0.94: sneak / ambush / caught; refused the newt's waiver
     const qs = e.questFoe && FUP.quests.step(e.questFoe);
     if (qs && qs.fight && qs.fight.ally) FUP.run.battle.ally = qs.fight.ally;   // v1.12: someone stands with you in this fight (The Inspector)
     const enemies = e.group ? e.group.slice() : e.count ? new Array(e.count).fill(e.type) : [e.type];

@@ -56,6 +56,10 @@ FUP.log = {
       const r = FUP.world && FUP.world.region(id);
       return { id, name: D.areaNames[id] || (r ? r.name : id), emoji: D.areaEmoji[id] || '🗺️', hint: D.areaHints[id] || '' };
     });
+    if (pageId === 'reactions') return ((FUP.magicData && FUP.magicData.reactions) || []).map(r => {   // (v1.73)
+      const mk = FUP.magicData.marks[r.mark], sp = FUP.magicData.spells.find(x => x.id === r.spell);
+      return { id: r.id, name: r.name, emoji: r.emoji, secret: true, secretName: 'A reaction', hint: 'Experiment.', extra: `${mk.emoji} ${mk.name} + ${sp ? sp.name : r.spell}: ${r.does}` };
+    });
     return [];
   },
   entries(pageId) {
@@ -70,7 +74,7 @@ FUP.log = {
   counts(pageId) { const es = this.entries(pageId); return { got: es.filter(e => e.got).length, total: es.length }; },
   total() {
     let got = 0, total = 0;
-    for (const p of this.D().pages) { const c = this.counts(p.id); got += c.got; total += c.total; }
+    for (const p of this.D().pages) { if (p.noPrize) continue; const c = this.counts(p.id); got += c.got; total += c.total; }   // (v1.73) no-reward pages don't count
     return { got, total };
   },
 
@@ -116,6 +120,7 @@ FUP.log = {
     const R = this.D().rewards, F = FUP.facts, out = [];
     const say = (form, v) => form.replace(/\{(\w+)\}/g, (m, k) => v[k] !== undefined ? v[k] : m);
     for (const p of this.D().pages) {
+      if (p.noPrize) continue;   // (v1.73) the Reactions page gives nothing
       const k = this.counts(p.id), pct = k.total ? k.got / k.total * 100 : 0;
       for (const m of R.page) {
         const key = `logPrize:${p.id}:${m.at}`;
@@ -148,6 +153,8 @@ FUP.log = {
   },
   // What the next reward is, for the window: { page: '25% = 100 🪙' or 'done', all: '25% = 🗞️ Paper Crown' or null }
   nextPrize(pageId) {
+    if ((this.pageInfo(pageId) || {}).noPrize) { const t0 = this.total(), a0 = t0.total ? t0.got / t0.total * 100 : 0, r0 = this.D().rewards.all.find(x => a0 < x.at), H0 = r0 && FUP.cosmeticData && FUP.cosmeticData.hats[r0.hat];
+      return { page: 'no rewards on this page', all: r0 ? `${r0.at}% = ${H0 ? H0.emoji + ' ' + H0.name : r0.hat}` : null }; }   // (v1.73)
     const R = this.D().rewards, k = this.counts(pageId), pct = k.total ? k.got / k.total * 100 : 0;
     const m = R.page.find(x => pct < x.at), done = R.done[pageId], T = FUP.cosmeticData && done && FUP.cosmeticData.titles[done.title];
     const P = done && FUP.placeData && FUP.placeData.items[done.place];

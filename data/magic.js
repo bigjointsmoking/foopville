@@ -16,6 +16,23 @@ FUP.magicData = {
   combatShare: 0.4,          // a new caster with a high combat level isn't hopeless (armour blocks a flat amount)
   // Fast early (Jesus): Magic XP is multiplied while your Magic level is below `below`
   xpBoost: [{ below: 15, mult: 4 }, { below: 30, mult: 2 }],
+  // (v1.73, plans/RANGED_MAGIC_1.md) MARKS + REACTIONS. A fire / acid / poison hit from a thrown dish or ammo leaves a mark
+  // (one at a time, fades after markTurns of its turns). Ember on a marked enemy sets off its reaction instead of a plain Ember.
+  // Names, effects, numbers and lines PLACEHOLDER (Jesus may change them). Found reactions: facts 'reaction:<id>' (Collection log).
+  markTurns: 3,
+  marks: {
+    fire:   { name: 'Scorched', emoji: '🔥' },
+    acid:   { name: 'Sour',     emoji: '🧪' },
+    poison: { name: 'Tainted',  emoji: '☠️' },
+  },
+  reactions: [
+    { id: 'overcooked', mark: 'fire',   spell: 'ember', name: 'Overcooked', emoji: '🔥', mult: 2, burn: { pct: 0.04, turns: 3 },
+      does: 'Ember hits x2 and it starts burning', line: 'You set fire to something already on fire. Bold.' },
+    { id: 'sourSteam',  mark: 'acid',   spell: 'ember', name: 'Sour Steam', emoji: '♨️', splash: 0.6,
+      does: 'A cloud: every other enemy takes x0.6 of the hit', line: 'The air turns sour. Everyone hates it equally.' },
+    { id: 'badSmoke',   mark: 'poison', spell: 'ember', name: 'Bad Smoke',  emoji: '😷', skip: true,
+      does: 'It chokes and skips its next turn', line: 'The {enemy} coughs. You did that. Proudly.' },
+  ],
   bareHanded: { spell: 'ember', mult: 0.7 },   // no staff: Ember only, at half strength (the practice hall only)
   // First spells (from the lessons: shape a flame, hold a shield, move something). level = Magic level to cast.
   spells: [

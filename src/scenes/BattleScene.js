@@ -133,9 +133,15 @@ class BattleScene extends Phaser.Scene {
   // ---------- How the fight started (v0.94, data/forest.js encounters) ----------
   surprise(rb) {
     const real = this.liveReal(), first = real[0];
+    this._slingOpen = !!(rb.sling && first);
+    if (rb.sling && first && (rb.surprise === 'sneak' || rb.surprise === 'caught')) {   // (v1.73) a map shot: it takes one shot's damage first
+      const id = rb.sling;
+      this.time.delayedCall(250, () => { if (!this.over && !first.gone && FUP.rangedData.ammo[id]) this.shootAt(first, id, 1); });
+    }
+    rb.sling = null;
     if (rb.surprise === 'sneak' && first) {   // it was napping: empty turn bars, and you get a free hit
       for (const e of real) e.gauge = Math.min(e.gauge, -40);
-      this.time.delayedCall(500, () => { if (this.over || first.gone) return; this.bigMoment('SNEAK ATTACK!', FUP.ui.colors.good); this.lunge(this.playerSprite, 1); this.hitEnemy(first, 1.0, 0, false, { kind: 'counter' }); });
+      this.time.delayedCall(rb.surprise === 'sneak' && this._slingOpen ? 900 : 500, () => { if (this.over || first.gone) return; this.bigMoment('SNEAK ATTACK!', FUP.ui.colors.good); this.lunge(this.playerSprite, 1); this.hitEnemy(first, 1.0, 0, false, { kind: 'counter' }); });
     }
     if (rb.surprise === 'ambush') {   // it jumped out: they go first, and no running on your first turn
       for (const e of real) e.gauge = 100 - real.indexOf(e) * 5;
@@ -370,7 +376,8 @@ class BattleScene extends Phaser.Scene {
     e.atbBar = ui.bar(this, -barW / 2, top - 9, barW, 6, c.atb);
     e.tellText = ui.text(this, 0, top - 40, '', 15, c.accent, { backgroundColor: FUP.look.hex('k0'), padding: { x: 6, y: 3 } }).setOrigin(0.5);
     e.nameText = ui.text(this, 0, size / 2 + 4, '', 14, c.dim, { fontStyle: '700', stroke: FUP.ui.colors.stroke, strokeThickness: 4 }).setOrigin(0.5, 0);
-    box.add([e.hpBar.bg, e.hpBar.fill, e.atbBar.bg, e.atbBar.fill, e.tellText, e.nameText]);
+    e.markIcon = ui.text(this, -barW / 2 - 4, top - 16, '', 18, c.ink, { stroke: FUP.ui.colors.stroke, strokeThickness: 3 }).setOrigin(1, 0.5);   // (v1.73) its mark, beside the health bar (always shown)
+    box.add([e.hpBar.bg, e.hpBar.fill, e.atbBar.bg, e.atbBar.fill, e.tellText, e.nameText, e.markIcon]);
 
     // Tap to target
     box.setSize(size, size).setInteractive({ useHandCursor: true });
@@ -484,6 +491,7 @@ class BattleScene extends Phaser.Scene {
       const tag = e.fake ? '' : FUP.rizz.tag(e.key);   // (v1.72) its temperament, ??? until you know it
       const label = e.name + (tag ? ` · ${tag}` : '') + (buffs ? ` (${buffs})` : '') + (flags ? ' ' + flags : '');
       e.nameText.setText(e === t ? `▶ ${label} ◀` : label);
+      if (e.markIcon) { const mk = src.mark && FUP.magicData.marks && FUP.magicData.marks[src.mark.element]; e.markIcon.setText(mk ? mk.emoji : ''); }   // (v1.73)
       e.nameText.setColor(e === t ? c.accent : c.dim);
     }
     this.phaseText.setText(boss ? `PHASE ${boss.phase + 1} · ${boss.bossRules.phases[boss.phase].name.toUpperCase()}` : '');
@@ -720,7 +728,9 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
       const e = this.target();
       if (!e) return;
       const bare = FUP.magic.bare() ? M.bareHanded.mult : 1;
-      if (s.power) this.hitEnemy(e, s.power * bare, 180, false, { kind: 'spell', magic: true, element: s.element });
+      const rx = s.power && !e.fake && e.mark && FUP.magic.reaction(e.mark.element, s.id);   // (v1.73) a marked enemy: a reaction
+      if (rx) this.react(e, s, rx, bare);
+      else if (s.power) this.hitEnemy(e, s.power * bare, 180, false, { kind: 'spell', magic: true, element: s.element });
       if (s.push && !e.fake && !e.gone) { e.gauge -= s.push; this.popup(e.view, '💨 PUSHED', 'info', -40); }
       if (s.strip && !e.gone) {   // (v1.52) Draw: pulls its buffs, its burn and the Lamp Crab's glow off it
         const warded = this.isWarded(e);   // (v1.54) a Tower Warder's Ward comes off too
@@ -732,6 +742,31 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
         this.popup(e.view, before ? '🌀 DRAWN' : '🌀 NOTHING TO DRAW', before ? 'good' : 'info', -40);
       }
     }, { cat: 'skill' });
+  }
+
+  // ---------- Marks + reactions (v1.73, plans/RANGED_MAGIC_1.md, data/magic.js) ----------
+  // A fire / acid / poison hit from a dish or ammo: one mark at a time, the newest wins.
+  addMark(e, element) {
+    const M = FUP.magicData;
+    if (!e || e.gone || e.fake || !M.marks || !M.marks[element]) return;
+    e.mark = { element, turns: M.markTurns };
+  }
+  // Ember on a marked enemy: the mark is used up and the reaction happens instead of a plain Ember
+  react(e, s, rx, bare) {
+    const first = !FUP.magic.found(rx.id);
+    e.mark = null;
+    FUP.facts.add('reaction:' + rx.id);   // the Collection log's Reactions page
+    if (first) {   // its line comes after the hit's own lines (weak / resist), so it isn't covered up
+      this.bigMoment(`NEW REACTION: ${rx.name.toUpperCase()}`, FUP.ui.colors.good);
+      FUP.narrator['reaction_' + rx.id] = [rx.line];
+      this.time.delayedCall(450, () => { if (!this.over) this.say('reaction_' + rx.id, { enemy: e.name }); });
+    }
+    else this.popup(e.view, `${rx.emoji} ${rx.name.toUpperCase()}`, 'good', -60);
+    const o = { kind: 'spell', magic: true, element: s.element };
+    const others = this.liveReal().filter(x => x !== e);
+    this.hitEnemy(e, s.power * bare * (rx.mult || 1), 180, false, rx.burn ? { ...o, burn: rx.burn } : o);
+    if (rx.splash) for (const x of others) if (!x.gone) this.hitEnemy(x, s.power * bare * rx.splash, 280, false, o);
+    if (rx.skip && !e.gone) e.chokeSkip = true;
   }
 
   // ---------- Shoot (v1.01, data/ranged.js) ----------
@@ -762,6 +797,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     FUP.audio.sfx('throw');
     const landed = this.hitEnemy(e, p, 180, !!x.ignoreDef, { kind: 'shot', ranged: true, element: A.element });
     if (landed) {
+      if (A.element) this.addMark(e, A.element);   // (v1.73) element ammo leaves a mark
       if (!x.skill) this.addFocus(U.perkBest('shotFocus', R.shotFocus));
       const down = U.perkBest('shotAtkDown', 0);
       if (down && !e.gone && !e.fake) FUP.combat.addBuff(e, 'atk', down, 1, 'Suppressed');   // Suppressing Fire perk
@@ -973,6 +1009,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
       const amount = Math.max(1, Math.round(dish.throwDamage * em.mult * this.takenMult(e) * this.deductMult));
       this.applyDamage(e, amount);
       this.noteFire(e, dish.element);   // (v1.47) a fire dish stops the Ridge Keeper's next rebuild
+      if (dish.element) this.addMark(e, dish.element);   // (v1.73) a fire / acid / poison dish leaves a mark
       this.time.delayedCall(320, () => {
         this.popup(e.view, String(amount), em.tag === 'weak' ? 'crit' : em.tag === 'resist' ? 'info' : 'ink');   // no "WEAK!" label: the narrator hints
         this.blink(e.view);
@@ -1326,7 +1363,9 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     const C = FUP.combat, m = e.nextMove, p = this.player;
     e.gauge = 0;
     if (!this.enemyTurnStart(e)) return;   // burning; last move's guard / audit ends (BattleSkills.js)
+    if (e.mark && --e.mark.turns < 0) e.mark = null;   // (v1.73) a mark fades after markTurns of its turns
     if (e.begSkip) { e.begSkip = false; this.popup(e.view, '🙏', 'info', -40); C.tickBuffs(e); return; }   // (v1.68) BEGS: skips this attack (same move next time)
+    if (e.chokeSkip) { e.chokeSkip = false; this.popup(e.view, '😷', 'info', -40); C.tickBuffs(e); return; }   // (v1.73) Bad Smoke: it chokes, skips this attack
     if (e.flusterSkip) { e.flusterSkip = false; this.popup(e.view, '😳', 'info', -40); C.tickBuffs(e); return; }   // (v1.72) FLUSTERED by a failed Charm: skips this attack
     FUP.anim.once(e.pic, 'attack');
     if (!wound) FUP.audio.voice(e.key, 'a');   // (v1.63) its own voice as it attacks

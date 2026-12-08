@@ -79,7 +79,7 @@ FUP.logUi = {
       const nx = L.nextPrize(cur);
       let line = `Next reward: ${nx.page || 'page complete ✔'}${nx.all ? '  ·  Whole log ' + nx.all : ''}\nTap anything to see what it is and where to find it.`;
       if (sel) {
-        const name = sel.got || !sel.secret ? sel.name : 'A secret recipe';
+        const name = sel.got || !sel.secret ? sel.name : (sel.secretName || 'A secret recipe');   // (v1.73) 'A reaction'
         const counted = sel.got && ['creatures', 'fish', 'dishes'].includes(cur) && sel.count > 1 ? ` · ${{ creatures: 'defeated', fish: 'caught', dishes: 'cooked' }[cur]} ${sel.count}` : '';
         line = sel.got ? `${sel.emoji || ''} ${name}  ✔ found${counted}${sel.extra ? ' · ' + sel.extra : ''}` : `${name}: not found yet. ${sel.hint}`;
       }

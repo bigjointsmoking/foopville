@@ -23,6 +23,13 @@ FUP.rangedData = {
     ember_seed: { name: 'Ember Seed', emoji: '🔥', power: 1.0, element: 'fire' },                 // from Ember Pepper harvests
     lemon_pip:  { name: 'Lemon Pip',  emoji: '🍋', power: 1.0, element: 'acid' },                 // from Grumpy Lemon harvests
   },
+  // (v1.73, plans/RANGED_MAGIC_1.md) THE MAP SLINGSHOT: a 🎯 button near a sleeping enemy or the fleeing Debt Runner.
+  // Numbers PLACEHOLDER until Jesus tunes them.
+  map: {
+    range: 5,                                              // squares
+    ammoOrder: ['pebble', 'acorn', 'ember_seed', 'lemon_pip'],   // the cheap ones go first
+    wakeRange: 3, wakeChance: 0.5,                         // noise: other sleepers this close may wake (1 in 2)
+  },
   drops: { squirrel: { ammo: 'acorn', count: 2, chance: 0.4 } },                        // beat one: sometimes ammo
   harvest: { ember_pepper: { ammo: 'ember_seed', count: 2 }, grumpy_lemon: { ammo: 'lemon_pip', count: 2 } },   // with each harvest
   // Ranged skills (Skills menu, need a slingshot and ammo; unlocked by Ranged level). ranged: true = Ranged ATK + ammo, no row penalty.

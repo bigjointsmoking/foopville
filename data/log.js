@@ -17,6 +17,7 @@ FUP.logData = {
     { id: 'creatures',   name: 'Creatures',   emoji: '🐿️', fact: 'kill' },
     { id: 'drops',       name: 'Rare drops',  emoji: '💎', fact: 'drop' },
     { id: 'areas',       name: 'Areas',       emoji: '🗺️', fact: 'region' },
+    { id: 'reactions',   name: 'Reactions',   emoji: '🧪', fact: 'reaction', noPrize: true },   // (v1.73) Magic reactions; no rewards, not in the whole-log %
   ],
   // Ingredients page: these sources count (fish and junk go on the Fish page; quest items and planks don't count)
   ingredientSources: ['Forest', 'Farm', 'Marsh', 'Shop', 'Miller', 'Drop'],

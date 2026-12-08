@@ -47,4 +47,7 @@ FUP.magic = {
     FUP.house.state.gear.push(FUP.gear.fromShop(FUP.facts.has('staff:vessa') ? 'vessa_staff' : 'elder_staff'));   // (v1.60) after the ending it's Vessa's Staff
     return FUP.narrator.staffBack ? FUP.narrator.staffBack[0] : 'The Blacksmith has the staff back. It\'s in your storage.';
   },
+  // (v1.73) The reaction a spell sets off on this mark ('fire' | 'acid' | 'poison'), or null
+  reaction(mark, spellId) { return (FUP.magicData.reactions || []).find(r => r.mark === mark && r.spell === spellId) || null; },
+  found(id) { return FUP.facts.has('reaction:' + id); },
 };

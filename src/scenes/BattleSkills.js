@@ -938,6 +938,7 @@ Object.assign(BattleScene.prototype, {
     if (e.bodyguard) f.push('🛡️ bodyguard');
     if (e.stolen) f.push(`🎒 has your ${e.stolen.name}`);
     if (e.burn) f.push('🔥');
+    if (e.mark && FUP.magicData.marks) { const mk = FUP.magicData.marks[e.mark.element]; if (mk) f.push(`${mk.emoji} ${mk.name}`); }   // (v1.73) always shown
     if (e.formation) f.push('📣');
     if (e.grabbed) f.push(`🪙 has ${e.grabbed} of yours`);
     if (e.billable) f.push(`💼 +${Math.round(e.billable * 100)}%`);
