@@ -1,6 +1,6 @@
 // ============================================================
 // GEAR — armor, weapon upgrades and trinkets (blueprint 18.3).
-// 6 slots: weapon, head, body, legs, trinket, ranged (v1.01: the slingshot, data/ranged.js).
+// 7 slots: weapon, head, body, legs, trinket, ranged (v1.01: the slingshot, data/ranged.js), staff (v1.74: the staff's own slot, Jesus 2026-12-07).
 //
 // stats you can put on an item:
 //   atk, def, hp       flat bonus
@@ -18,9 +18,9 @@
 window.FUP = window.FUP || {};
 
 FUP.gearData = {
-  slots: ['weapon', 'head', 'body', 'legs', 'trinket', 'ranged'],
-  slotNames: { weapon: 'Weapon', head: 'Head', body: 'Body', legs: 'Legs', trinket: 'Trinket', ranged: 'Ranged' },
-  slotEmoji: { weapon: '⚔️', head: '🪖', body: '👕', legs: '👖', trinket: '💍', ranged: '🎯' },
+  slots: ['weapon', 'head', 'body', 'legs', 'trinket', 'ranged', 'staff'],
+  slotNames: { weapon: 'Weapon', head: 'Head', body: 'Body', legs: 'Legs', trinket: 'Trinket', ranged: 'Ranged', staff: 'Staff' },
+  slotEmoji: { weapon: '⚔️', head: '🪖', body: '👕', legs: '👖', trinket: '💍', ranged: '🎯', staff: '🪄' },
   cutNames: { sturdy: 'Sturdy', light: 'Light', dapper: 'Dapper' },
 
   // ---------- The shop's fixed items ----------
@@ -94,9 +94,9 @@ FUP.gearData = {
     sling_2: { slot: 'ranged', tier: 2, name: 'Proper Slingshot',      emoji: '🎯', stats: { ratk: 4 },  price: 480,  req: { skills: { ranged: 10 } } },
     sling_3: { slot: 'ranged', tier: 3, name: 'Wrist Rocket of Regret', emoji: '🎯', stats: { ratk: 7 },  price: 1320, req: { skills: { ranged: 20 } } },
     // v1.51 (plans/MQ5.md, Main Quest 5): the elders' staff, from the Blacksmith. The ranged slot: staff OR slingshot. Not sold.
-    elder_staff: { slot: 'ranged', tier: 3, quest: true, staff: true, name: 'The Elders\' Staff', emoji: '🪄', stats: { matk: 8 }, price: 0 },   // Magic ATK PLACEHOLDER
+    elder_staff: { slot: 'staff', tier: 3, quest: true, staff: true, name: 'The Elders\' Staff', emoji: '🪄', stats: { matk: 8 }, price: 0 },   // Magic ATK PLACEHOLDER
     // (v1.60, plans/MQ8.md MQ8-C) the staff after the ending: part of her is in it and she speaks through it (data/narrator.js vessa_*). A bit stronger (Jesus).
-    vessa_staff: { slot: 'ranged', tier: 3, quest: true, staff: true, name: 'Vessa\'s Staff', emoji: '🪄', stats: { matk: 11 }, price: 0 },   // Magic ATK PLACEHOLDER
+    vessa_staff: { slot: 'staff', tier: 3, quest: true, staff: true, name: 'Vessa\'s Staff', emoji: '🪄', stats: { matk: 11 }, price: 0 },   // Magic ATK PLACEHOLDER
     sling_4: { slot: 'ranged', tier: 4, name: 'The Long Argument',     emoji: '🏹', stats: { ratk: 11 }, price: 4200, req: { skills: { ranged: 30 } } },
     // Phase D (v1.00): the Archivist and the Bog Notary. Names, stats and effects PLACEHOLDERS.
     dog_eared_bookmark: { slot: 'trinket', tier: 3, chase: true, name: 'Dog-Eared Bookmark', emoji: '🔖', stats: { atk: 2, crit: 0.03 }, effect: 'bookmark', price: 0 },

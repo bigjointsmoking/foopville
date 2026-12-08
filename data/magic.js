@@ -1,7 +1,7 @@
 // ============================================================
 // MAGIC — the 10th skill (v1.51, plans/MQ5.md MQ5-B; Jesus 2026-12-02). It unlocks in Main Quest 5, when the fifth
 // primer page completes the elders' first lesson (fact magic:learned). Before that the skill shows as "not yet".
-//   The staff goes in the ranged slot (data/gear.js elder_staff): each outfit is slingshot OR staff.
+//   The staff has its own gear slot (v1.74; was the ranged slot): wear it and a slingshot together.
 //   Spells cost Focus only and show under ✨ Cast in fights. Spell hits use Magic ATK and give Magic XP
 //   (each enemy's XP is split by who hurt it, like Ranged). Early levels come fast (xpBoost).
 //   Without the staff: only Ember, weak, and only in the elders' practice hall (the Teacher fight).

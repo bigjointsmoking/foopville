@@ -69,7 +69,7 @@ FUP.run = {
   // "🪨 34 · 🌰 6" (backpack line), '' when empty
   ammoText() { return this.ammoKinds().map(id => `${FUP.rangedData.ammo[id].emoji} ${this.ammoCount(id)}`).join(' · '); },
   // Wearing a slingshot?
-  hasSling() { return !!(this.equipped && this.equipped.ranged && !this.equipped.ranged.staff); },   // (v1.51) the staff shares the slot
+  hasSling() { return !!(this.equipped && this.equipped.ranged && !this.equipped.ranged.staff); },   // (v1.74) the staff has its own slot now; the check stays for safety
 
   // Game mode (picked in the character creator, locked for life)
   mode() { return this.hero.mode; },

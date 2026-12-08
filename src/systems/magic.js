@@ -7,7 +7,7 @@ window.FUP = window.FUP || {};
 
 FUP.magic = {
   learned() { return !!(FUP.facts && FUP.facts.has(FUP.magicData.fact)); },
-  hasStaff() { const eq = FUP.run && FUP.run.equipped; return !!(eq && eq.ranged && eq.ranged.staff); },
+  hasStaff() { const eq = FUP.run && FUP.run.equipped; return !!(eq && eq.staff && eq.staff.staff); },   // (v1.74) its own slot
   // In the elders' practice hall (Main Quest 5): Ember works bare-handed there
   bareHere() { const f = FUP.run && FUP.run.forest; return !!(f && f.raid && f.raid.hall); },
   spells() {
@@ -26,7 +26,7 @@ FUP.magic = {
   // (otherwise the line waits, Jesus). Returns the narrator key to say (data/narrator.js vessa_<id>), or null.
   vessaLine(id) {
     const eq = FUP.run && FUP.run.equipped, f = 'vessa:said:' + id;
-    if (!FUP.facts.has('staff:vessa') || !(eq && eq.ranged && eq.ranged.key === 'vessa_staff') || FUP.facts.has(f)) return null;
+    if (!FUP.facts.has('staff:vessa') || !(eq && eq.staff && eq.staff.key === 'vessa_staff') || FUP.facts.has(f)) return null;
     FUP.facts.set(f, 1);
     return 'vessa_' + id;
   },

@@ -176,4 +176,16 @@ FUP.gear = {
     if (stats.satchel) out.push(`+${stats.satchel} backpack slot${stats.satchel === 1 ? '' : 's'}`);
     return out.join(' · ');
   },
+  // (v1.74) The staff moved from the ranged slot to its own. Old saves: every staff gets slot 'staff',
+  // and a staff worn in the ranged slot moves over (whatever was in the staff slot goes to the backpack stash).
+  fixStaffSlot() {
+    const run = FUP.run, all = [];
+    const eq = run.equipped || {};
+    all.push(...Object.values(eq), ...(run.stash || []), ...((FUP.house && FUP.house.state && FUP.house.state.gear) || []), ...((FUP.grave && FUP.grave.state && FUP.grave.state.gear) || []));
+    for (const it of all) if (it && it.staff) it.slot = 'staff';
+    if (eq.ranged && eq.ranged.staff) {
+      if (eq.staff) (run.stash = run.stash || []).push(eq.staff);
+      eq.staff = eq.ranged; eq.ranged = null;
+    }
+  },
 };

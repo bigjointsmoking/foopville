@@ -94,17 +94,17 @@ FUP.backpack = {
     const G = FUP.gearData, EX = PX + 20, EY = PY + 60;
     add(ui.text(s, EX, EY, 'WEARING', 12, c.dim, { fontStyle: '700' }), 2);
     G.slots.forEach((slot, i) => {
-      const y = EY + 18 + i * 66, it = run.equipped[slot], selected = bp.sel && bp.sel.kind === 'worn' && bp.sel.slot === slot;
-      const box = add(ui.slot(s, EX, y, 58, selected), 2);
+      const y = EY + 18 + i * 56, it = run.equipped[slot], selected = bp.sel && bp.sel.kind === 'worn' && bp.sel.slot === slot;
+      const box = add(ui.slot(s, EX, y, 50, selected), 2);   // (v1.74) 7 slots: a bit tighter, so the ammo line fits
       const base = !it && slot === 'weapon' && FUP.weapons[run.weapon];   // no upgrade yet: your beginner weapon (always held)
-      if (it) add(ui.sprite(s, EX + 29, y + 29, FUP.gear.spriteKey(it), it.emoji, 26, 2), 3);
-      else if (base) add(ui.sprite(s, EX + 29, y + 29, base.sprite, base.emoji, 26, 2), 3);
-      else add(ui.text(s, EX + 29, y + 29, G.slotEmoji[slot], 22, c.dim).setOrigin(0.5).setAlpha(0.35), 3);
-      add(ui.text(s, EX + 66, y + 20, G.slotNames[slot], 11, c.dim), 2);
+      if (it) add(ui.sprite(s, EX + 25, y + 25, FUP.gear.spriteKey(it), it.emoji, 26, 2), 3);
+      else if (base) add(ui.sprite(s, EX + 25, y + 25, base.sprite, base.emoji, 26, 2), 3);
+      else add(ui.text(s, EX + 25, y + 25, G.slotEmoji[slot], 22, c.dim).setOrigin(0.5).setAlpha(0.35), 3);
+      add(ui.text(s, EX + 58, y + 18, G.slotNames[slot], 11, c.dim), 2);
       box.setInteractive({ useHandCursor: true }).on('pointerdown', () => s.time.delayedCall(1, () => { bp.sel = { kind: 'worn', slot }; bp.confirm = null; this.draw(bp); }));
     });
     // Slingshot ammo you carry (v1.01)
-    if (run.ammoTotal()) add(ui.text(s, EX, EY + 18 + G.slots.length * 66, 'AMMO  ' + run.ammoText(), 12, c.info, { fontStyle: '700', wordWrap: { width: 120 } }), 2);
+    if (run.ammoTotal()) add(ui.text(s, EX, EY + 14 + G.slots.length * 56, 'AMMO  ' + run.ammoText(), 12, c.info, { fontStyle: '700', wordWrap: { width: 120 } }), 2);
 
     // ----- Middle: the grid -----
     const list = bp.tab === 'pack' ? this.entries() : this.storeEntries();
