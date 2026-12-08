@@ -43,7 +43,7 @@ FUP.garden = {
   },
   // Gardening perks (data/unlocks.js): a bigger can, more seeds back
   canMax() { return FUP.unlocks.perkBest('canMax', FUP.gardenData.canMax) + FUP.unlocks.perkSum('canBonus'); },   // + the watering can tool (G2)
-  seedBack() { return FUP.unlocks.perkBest('seedBack', FUP.gardenData.seedBackChance); },
+  seedBack() { return FUP.unlocks.perkBest('seedBack', FUP.gardenData.seedBackChance) + (FUP.friends ? FUP.friends.perk('seedBack') : 0); },   // (v1.77) Pip at 5 hearts
   fresh() { return { s: 'weeds', crop: null, need: 0, stage: 0, grown: 0, wet: false, dry: 0, wilt: false, dead: false, yield: 0, left: 0, paid: false, idle: 0, scared: false, giantTried: false, giantOf: null, giant: false }; },
 
   // Every patch on the village map: [{ tx, ty, ch, key }] = the starting patches (map letters) you haven't

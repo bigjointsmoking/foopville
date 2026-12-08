@@ -32,6 +32,8 @@ FUP.comfort = {
     // Boss trophies (Trophy Hall)
     const each = R.up('trophy') === 'flashy' ? D.upgrades.trophy.flashy.bossComfort : D.bossComfort;
     for (const t of R.trophies()) out.push({ label: `Trophy: ${t.name}`, n: t.mini ? D.bossComfort : each });
+    // (v1.77) a friend's perk: the Old-timer at 5 hearts
+    if (FUP.friends && FUP.friends.perk('comfort')) out.push({ label: 'Friend: the Old-timer', n: FUP.friends.perk('comfort') });
     // Fish in the tank (Aquarium)
     if (R.has('aquarium')) for (const f of R.state.tank) {
       const rare = R.up('aquarium') === 'honest' && D.rareFish.includes(f);

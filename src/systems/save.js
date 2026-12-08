@@ -99,6 +99,7 @@ FUP.save = {
     for (const [name, p] of Object.entries(this.parts)) if (d.parts[name] !== undefined && d.parts[name] !== null) p.set(d.parts[name], d);
     if (FUP.mats) FUP.mats.migrate();
     if (FUP.gear && FUP.gear.fixStaffSlot) FUP.gear.fixStaffSlot();   // (v1.74) the staff's own slot
+    if (FUP.friends && !d.parts.friends) FUP.friends.catchUp();   // (v1.77, Jesus) an old save: quests already done for someone count
     FUP.quests.retireOld();   // v1.38: The Bowl, the Vault and The Right Form are gone from old saves
     if (FUP.log) FUP.log.backfill();   // E2: the collection log fills in what this save already had (no pop-ups)   // v0.70: planks left in the backpack / pantry move into the materials pouch
     // A trip saved mid-way (part 'trip', v0.73): pick it back up where you stood
@@ -329,6 +330,12 @@ FUP.save.slot = FUP.save.lastSlot();   // (v1.20) start on whoever played last
         W.regions[id] = r;
       }
     },
+  });
+
+  S.register('friends', {   // (v1.77) villager friendships
+    get: () => FUP.friends.state,
+    set(d) { FUP.friends.reset(); Object.assign(FUP.friends.state, { pts: d.pts || {}, talked: d.talked || {}, gifted: d.gifted || {}, known: d.known || {}, claimed: d.claimed || {} }); },
+    reset: () => FUP.friends.reset(),
   });
 
   S.register('paperwork', {   // (v1.76) the Keeper's Paperwork: task, points, streak, what you bought

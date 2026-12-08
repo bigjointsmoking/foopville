@@ -48,6 +48,7 @@ FUP.skills = {
   addXp(id, amount, where = null) {
     const s = this.state[id], max = FUP.skillData.maxLevel;
     const from = s.level;
+    if (id === 'gardening' && FUP.friends) amount *= 1 + FUP.friends.perk('gardenXp');   // (v1.77) Hollis at 5 hearts
     amount = Math.round(amount);
     if (!this.built(id) || s.level >= max || amount <= 0) return { from, to: from, gained: 0 };
     s.xp += amount;

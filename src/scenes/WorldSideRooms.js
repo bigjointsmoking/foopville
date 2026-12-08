@@ -89,7 +89,7 @@ Object.assign(WorldScene.prototype, {
     const ui = FUP.ui, c = ui.colors, W = this.scale.width, H = this.scale.height, Z = 26000;
     const S = FUP.sideRooms, V = FUP.village, run = FUP.run, D = FUP.sideRoomData.hank;
     const before = { haggle: run.haggle, retried: run.haggleRetried };
-    run.haggle = r.haggle || null; run.haggleRetried = !!r.retried;
+    run.haggle = r.haggle || null; run.haggleRetried = r.retried || 0;
     let g = [], status = Phaser.Utils.Array.GetRandom(D.hello);
     const add = (x, d = 0) => { x.setScrollFactor(0).setDepth(Z + d); g.push(x); return x; };
     const close = () => {

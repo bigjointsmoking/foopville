@@ -51,6 +51,7 @@ Object.assign(WorldScene.prototype, {
       this.tweens.add({ targets: s, scaleY: s.scaleY * 1.04, duration: 900 + Math.random() * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       const tag = ui.text(this, c0.x, c0.y - s.displayHeight * 0.8 - 2, n.name.replace('The ', ''), 11, c.ink, { stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(5000);
       this.spots.push({ kind: 'npc', id: p.id, x: c0.x, y: c0.y, sprite: s, tag, label: 'Talk', hide: p.hideStep || null });
+      FUP.friendsUi.heartTag(this, p.id, tag);   // (v1.77) Gill on the Docks
       this.solid.push({ tx: p.tx, ty: p.ty });
     }
     this._shownObjects = new Set();

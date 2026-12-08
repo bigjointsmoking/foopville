@@ -33,9 +33,11 @@ FUP.village = {
   haggled() { return FUP.run.haggle || null; },
 
   // npc (optional) = which villager is selling: secrets you've heard can give a lasting discount there.
-  buyPrice(base, npc = null) {
-    const h = FUP.villageData.haggle;
-    let mult = 1 - this.rizzCut() - FUP.unlocks.npcCut(npc);
+  // (v1.77) extraCut: a friend perk on just this thing (the Blacksmith's weapons). Rizz + secrets + friendship stop at 40%.
+  buyPrice(base, npc = null, extraCut = 0) {
+    const h = FUP.villageData.haggle, F = FUP.friends;
+    const cut = this.rizzCut() + FUP.unlocks.npcCut(npc) + (F ? F.shopCut(npc) : 0) + extraCut;
+    let mult = 1 - (F ? Math.min(FUP.friendData.discountCap, cut) : cut);
     if (this.haggled() === 'win') mult -= h.winDiscount;
     if (this.haggled() === 'fail') mult += h.failMarkup;
     return Math.max(1, Math.round(base * mult));
@@ -52,11 +54,13 @@ FUP.village = {
     return Math.min(0.95, h.baseChance + h.perLevel * FUP.skills.level('rizz') + (FUP.gear.totals().rizz || 0));
   },
   // Haggler perk (Rizz 27): one retry per visit after a failed haggle.
-  canRetryHaggle() { return FUP.run.haggle === 'fail' && !FUP.run.haggleRetried && (FUP.unlocks.hasPerk('haggleRetry') || FUP.facts.has('perk:keptSign')); },   // (or the sign you kept: Clearing Out)
+  // (v1.77) the Shopkeeper at 5 hearts: one more retry. haggleRetried counts the retries used (old true = 1).
+  haggleRetries() { return (FUP.unlocks.hasPerk('haggleRetry') || FUP.facts.has('perk:keptSign') ? 1 : 0) + (FUP.friends ? FUP.friends.perk('haggleExtra') : 0); },
+  canRetryHaggle() { return FUP.run.haggle === 'fail' && (+FUP.run.haggleRetried || 0) < this.haggleRetries(); },   // (or the sign you kept: Clearing Out)
   // One try per visit. Returns { won, levels } or null if already tried.
   tryHaggle(rng = Math.random) {
     if (this.haggled() && !this.canRetryHaggle()) return null;
-    if (this.haggled()) FUP.run.haggleRetried = true;
+    if (this.haggled()) FUP.run.haggleRetried = (+FUP.run.haggleRetried || 0) + 1;
     const won = rng() < this.haggleChance();
     FUP.run.haggle = won ? 'win' : 'fail';
     if (FUP.tutorial) FUP.tutorial.note('haggle');   // Orientation Isle
@@ -64,7 +68,10 @@ FUP.village = {
   },
 
   // ---------- Buying ----------
-  gearPrice(key) { return this.buyPrice(FUP.gearData.items[key].price, FUP.villageData.smithStock.includes(key) ? 'smith' : 'shop'); },
+  gearPrice(key) {
+    const smith = FUP.villageData.smithStock.includes(key), weapon = FUP.gearData.items[key].slot === 'weapon';
+    return this.buyPrice(FUP.gearData.items[key].price, smith ? 'smith' : 'shop', smith && weapon && FUP.friends ? FUP.friends.perk('weaponCut') : 0);   // (v1.77) the Blacksmith at 5 hearts
+  },
   buyGear(key) { return FUP.run.buy(key, this.gearPrice(key)); },
 
   ingredientPrice(id) { return this.buyPrice(FUP.villageData.shopIngredients[id], 'shop'); },
@@ -126,7 +133,7 @@ FUP.village = {
   },
 
   // ---------- Gill the Fishmonger: pays more for raw fish ----------
-  fishBonus() { return FUP.villageData.fishBonus + FUP.unlocks.giftSum('fishmonger', 'fishBonus'); },
+  fishBonus() { return FUP.villageData.fishBonus + FUP.unlocks.giftSum('fishmonger', 'fishBonus') + (FUP.friends ? FUP.friends.perk('fishBonus') : 0); },   // (v1.77) Gill at 5 hearts
   fishPrice(id) { return this.sellPrice(FUP.ingredients[id].sell * this.fishBonus(), this.sellBoosted(id)); },
   // Fish you own: in the backpack first, then the pantry at home. [{ id, n }]
   fishOwned() {

@@ -1685,7 +1685,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
       // XP, coins and drops
       const meleeXp = this.meleeXp, rizzXp = this.rizzXp, L = this.startLevels;
       const paid = FUP.unlocks.hasPerk('charmCoins') ? [...this.killed, ...this.charmed] : this.killed;   // Fan Club perk
-      const coins = paid.reduce((s, e) => s + (e.coins || 0), 0);
+      const coins = Math.round(paid.reduce((s, e) => s + (e.coins || 0), 0) * (1 + (FUP.friends ? FUP.friends.perk('fightCoins') : 0)));   // (v1.77) Mr. Tally at 5 hearts
       run.coins += coins;
       const gained = [];
       const lvl = id => FUP.skills.level(id) > L[id] ? ` · LEVEL ${FUP.skills.level(id)}!` : '';

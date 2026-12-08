@@ -56,7 +56,8 @@ FUP.cooking = {
     const d = FUP.cookingData;
     const left = 1 - (level - r.level) / d.stopBurnAfter;     // 1 at the recipe's level, 0 at +stopBurnAfter
     const room = this.atHome && FUP.rooms ? FUP.rooms.burnCut() : 0;   // (v1.70) the Proper Kitchen, cooking at home
-    return Math.max(0, d.burnStart * Math.max(0, left) - FUP.house.stoveBurnCut() - room);
+    const friend = FUP.friends ? FUP.friends.perk('burnCut') : 0;   // (v1.77) Chef Marrowbone at 5 hearts
+    return Math.max(0, d.burnStart * Math.max(0, left) - FUP.house.stoveBurnCut() - room - friend);
   },
   // The Cooking level at which you stop burning this recipe.
   stopBurnLevel(r) { return r.level + FUP.cookingData.stopBurnAfter; },

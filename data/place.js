@@ -49,6 +49,17 @@ FUP.placeData = {
                     req: { skills: { building: 8 } }, cost: { coins: 3000, items: { plank: 10 } }, blurb: 'Feed it Bark. It saws Planks while you play. No XP, just Planks.' },
     // (v1.76) bought with the Keeper's Paperwork points (data/paperwork.js), never at the Carpenter's
     stamp_trophy: { name: 'The Rubber Stamp of Approval', emoji: '📮', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'Approved. Of what, nobody knows.' },
+    // (v1.77) friends' heart-4 decorations (data/friends.js), never sold. PLACEHOLDER names and emoji, no painted art yet.
+    fr_anvil:       { name: 'Little Anvil',       emoji: '🔨', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'From the Blacksmith. Too small to forge on. Perfect for pretending.' },
+    fr_junkpile:    { name: 'Junk Pile Deluxe',   emoji: '🗑️', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'From the Shopkeeper. Curated junk. There is a difference.' },
+    fr_pot:         { name: 'Copper Pot',         emoji: '🍲', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'From Chef Marrowbone. Do not cook in it. He will know.' },
+    fr_birdhouse:   { name: 'Birdhouse',          emoji: '🐦', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'From Planksworth. It stays up. He checked twice.' },
+    fr_scarecrow:   { name: 'Scarecrow',          emoji: '🎃', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'From Hollis. Scares crows. And guests.' },
+    fr_sunflower:   { name: 'Sunflower',          emoji: '🌻', kind: 'ground', w: 1, h: 1, solid: false, zones: ['plot'], max: 1, noShop: true, blurb: 'From Pip. It follows the sun. And you, a bit.' },
+    fr_weathervane: { name: 'Fish Weathervane',   emoji: '🐟', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'From Gill. Points where the fish are. Or the wind. Unclear.' },
+    fr_inbox:       { name: 'Inbox Tray',         emoji: '📥', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'From the Quest Board Keeper. Always full. Somehow.' },
+    fr_rocker:      { name: 'Rocking Chair',      emoji: '🪑', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'From the Old-timer. Creaks in a friendly way.' },
+    fr_abacus:      { name: 'Abacus',             emoji: '🧮', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'From Mr. Tally. Counts to ten. Twice a day.' },
     bench:      { name: 'Bench', emoji: '🪑', kind: 'building', w: 2, h: 1, solid: true, zones: ['plot'], cost: { coins: 360 }, blurb: 'Somewhere to sit and regret things.' },
     flower_bed: { name: 'Flower Bed', emoji: '🌷', kind: 'ground', w: 1, h: 1, solid: false, zones: ['plot', 'farm'], cost: { coins: 90 }, blurb: 'Flowers. They ask for nothing. Yet.' },
     // Ground things for your plot and the farm (v0.57). free: true = costs nothing with the Building Mastery perk (freeGround)

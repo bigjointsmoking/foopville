@@ -76,7 +76,8 @@ FUP.quests = {
   boardSize(kind) {
     const D = FUP.questData, p = D.boardPerk;
     const fountain = FUP.facts.has('repair:fountain') && FUP.repairData && FUP.repairData.fountain ? FUP.repairData.fountain.boardPlus : 0;   // R3: the Fountain
-    return D.boardSize[kind] + (p && p.kind === kind && FUP.facts.has(p.fact) ? p.extra : 0) + fountain;
+    const friend = kind === 'side' && FUP.friends ? FUP.friends.perk('boardPlus') : 0;   // (v1.77) the Keeper at 5 hearts
+    return D.boardSize[kind] + (p && p.kind === kind && FUP.facts.has(p.fact) ? p.extra : 0) + fountain + friend;
   },
   // On the board right now (kind = only that kind).
   available(kind = null) {
@@ -139,6 +140,7 @@ FUP.quests = {
   finish(id) {
     const q = this.def(id), s = this.state.active[id] || {};
     delete this.state.active[id];
+    if (q.from && FUP.friends) FUP.friends.questDone(q.from);   // (v1.77) friendship: +40 with whoever asked
     if (this.isQuest(id)) return this.payQuest(id, q, s);
     // It rests for a while; every other quest's rest gets shorter
     for (const r of Object.keys(this.state.rest)) if (--this.state.rest[r] <= 0) delete this.state.rest[r];

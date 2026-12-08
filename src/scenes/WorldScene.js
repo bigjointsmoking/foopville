@@ -638,6 +638,8 @@ class WorldScene extends Phaser.Scene {
   refreshHud() {
     if (FUP.animals.news.length && !this.panel && this.sayLine) FUP.animals.takeNews().forEach(l => this.sayLine(l));   // your farm animals, while you're out (F-E)
     if (FUP.paperwork.news.length && !this.panel && this.sayLine) FUP.paperwork.takeNews().forEach(l => this.sayLine(l));   // (v1.76) a Paperwork task filed
+    if (FUP.friends.news.length && !this.panel && this.sayLine) this.sayLine(FUP.friends.takeNews().join('  '));   // (v1.77) a new heart from a quest
+    FUP.friendsUi.refreshTags(this);
     const run = FUP.run, c = FUP.ui.colors;
     const hp = run.currentHp(), max = run.maxHp();
     this.hpBar.set(hp / max);

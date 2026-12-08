@@ -223,6 +223,7 @@ class VillageScene extends Phaser.Scene {
       this.tweens.add({ targets: s, scaleY: s.scaleY * 1.04, duration: 900 + Math.random() * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       const tag = ui.text(this, p.x, p.y - s.displayHeight * 0.8 - 2, n.name.replace('The ', ''), 11, c.ink, { stroke: FUP.ui.colors.stroke, strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(5000);
       this.spots.push({ id, kind: 'npc', x: p.x, y: p.y, sprite: s, tag, label: 'Talk' });
+      FUP.friendsUi.heartTag(this, id, tag);   // (v1.77) ♥♥♡♡♡ for people you can befriend
     }
     // The Compost Bin next to the Cottage (v0.41)
     {
@@ -295,6 +296,7 @@ class VillageScene extends Phaser.Scene {
     FUP.buildUi.drawPlaced(this, 'village');
     this.drawFreeloaders();   // (v1.70) befriended animals living on your plot
     FUP.progressUi.guideButton(this, 16, 66, 104, 32, { fixed: true, canOpen: () => !this.panel && !this.leaving, onOpen: g => this.openSkills(g) });
+    FUP.friendsUi.button(this, 126, 66, { canOpen: () => !this.panel && !this.leaving, onOpen: g => this.openSkills(g) });   // (v1.77) the Friends page
 
     fix(FUP.ui.panel(this, 16, H - 58, W - 32, 46, 'hud'));
     fix(ui.text(this, 30, H - 35, 'HP', 14, c.dim, { fontStyle: '700' }).setOrigin(0, 0.5));
@@ -345,7 +347,9 @@ class VillageScene extends Phaser.Scene {
     }
     FUP.animalUi.marks(this, 'village');  // 😟 / ✨ / 💀 over coops, barns and hives (F-E)
     if (FUP.animals.news.length && !this.panel) FUP.animals.takeNews().forEach(l => this.sayLine(l));   // hungry / starving / died / the farmhand
-    if (FUP.paperwork.news.length && !this.panel) FUP.paperwork.takeNews().forEach(l => this.sayLine(l));   // (v1.76) a Paperwork task filed (fishing, cooking...)
+    if (FUP.paperwork.news.length && !this.panel) FUP.paperwork.takeNews().forEach(l => this.sayLine(l));
+    if (FUP.friends.news.length && !this.panel) this.sayLine(FUP.friends.takeNews().join('  '));   // (v1.77) a new heart from a quest
+    FUP.friendsUi.refreshTags(this);   // (v1.76) a Paperwork task filed (fishing, cooking...)
     if (!this.panel) { this.refreshCommissions(); if (this.salvageSig() !== this._salSig) this.refreshSalvage(); }   // timers, new day = piles back
     const ts = JSON.stringify(FUP.fishing.state.traps.map(t => [t.region, t.tx, t.ty, t.fish.length]));
     if (ts !== this.trapSig && !this.panel) { this.trapSig = ts; FUP.trapUi.draw(this, 'village', FUP.villageMap); }   // a trap caught something

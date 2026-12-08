@@ -66,7 +66,7 @@ FUP.place = {
     FUP.facts.add('sawn');
     return true;
   },
-  plankPrice() { return FUP.village.buyPrice(FUP.placeData.plankPrice, 'carpenter'); },
+  plankPrice() { return Math.max(1, Math.round(FUP.village.buyPrice(FUP.placeData.plankPrice, 'carpenter') * (1 - (FUP.friends ? FUP.friends.perk('plankCut') : 0)))); },   // (v1.77) Planksworth at 5 hearts
   buyPlanks(n = 1) {
     let got = 0;
     while (got < n && FUP.run.coins >= this.plankPrice()) { FUP.run.coins -= this.plankPrice(); FUP.mats.add('plank', 1); got++; }

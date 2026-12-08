@@ -36,6 +36,15 @@ FUP.villagePanels = {
       const gift = HF.claimGift(id);
       if (gift) { this.speech += `\n\n(🎁 ${gift})`; FUP.audio.sfx('pickup'); FUP.save.write(); }
     }
+    // (v1.77) friendships: a friend greeting at 1+ hearts, and +10 for talking (once a game day)
+    this.friendView = false; this.giftPick = false;
+    const FR = FUP.friends;
+    if (n && FR && FR.can(id)) {
+      const fg = !secret && FR.greeting(id);
+      if (fg) this.speech = fg;
+      const t = FR.talk(id);
+      if (t && t.pts) this.speech += `\n\n(💛 +${t.pts})` + (t.news.length ? '\n' + t.news.join('\n') : '');
+    }
     FUP.audio.sfx('select');
     this.renderPanel();
   },
@@ -148,13 +157,60 @@ FUP.villagePanels = {
     // Top right: coins and Close
     this.pText(W - 44, 72, `🪙 ${FUP.run.coins}`, 16, c.accent, { fontStyle: '700' }).setOrigin(1, 0);
     this.pBtn(W - 136, 32, 96, 34, 'Close', () => this.closePanel(), { hot: true, size: 15 });
+    // (v1.77) 💛 Friends: their friendship page, in place of the shop
+    if (FUP.friends && FUP.friends.can(this.panelId)) this.pBtn(W - 250, 32, 108, 30, this.friendView ? '◀ Back' : '💛 Friends', () => { if (this.giftPick) this.giftPick = false; else this.friendView = !this.friendView; this.panelPage = 0; }, { hot: !this.friendView && FUP.friends.pending(this.panelId).length > 0, size: 13 });
 
     const X = 270, RW = W - 40 - X;
+    if (this.friendView && FUP.friends && FUP.friends.can(this.panelId)) { this.renderFriend(X, RW); return; }
     if (out) { this.renderAway(X, RW); return; }
     // (v1.21) Three Scales' townsfolk have no shop yet: nothing on the right (this used to crash and hide their quest lines)
     const right = ({ smith: this.renderSmith, shop: this.renderShop, chef: this.renderChef, quest: this.renderQuests, carpenter: this.renderCarpenter, farmhand: this.renderFarmhand, seeds: this.renderSeeds, compost: this.renderCompost, orders: this.renderOrders, fishmonger: this.renderFishmonger, oldtimer: this.renderOldtimer, banker: this.renderBanker, notary: this.renderNotary,
        receiver: this.renderReceiver, clerk: this.renderQuests, pennywise: this.renderTownShop })[this.panelId];
     if (right) right.call(this, X, RW);   // (Phase D: Ledgerwick; the Clerk keeps the same quest board)
+  },
+
+  // ---------- (v1.77, plans/FRIENDS_1.md) 💛 Friends: hearts, gifts you've found out, presents, 🎁 Give ----------
+  renderFriend(X, RW) {
+    const c = FUP.ui.colors, F = FUP.friends, D = FUP.friendData, id = this.panelId, P = F.P(id);
+    this.pText(X, 36, '💛 FRIENDSHIP', 20, c.accent, { fontStyle: '700' });
+    if (this.giftPick) { this.renderGiftPick(X, RW); return; }
+    const h = F.hearts(id);
+    this.pText(X, 70, F.marks(id), 22, c.bad);
+    this.pText(X + 120, 76, `${F.points(id)} points` + (h < 5 ? `  ·  ${F.toNext(id)} to the next heart` : '  ·  best friends'), 13, c.accent, { fontStyle: '700' });
+    this.pText(X, 104, `Today: ${F.talkedToday(id) ? '✔ talked' : 'not talked yet'}  ·  ${F.giftedToday(id) ? '✔ gift given' : 'one gift welcome'}  ·  Rizz adds ${Math.round((F.rizzMult() - 1) * 100)}%`, 12, c.dim);
+    const show = list => list.map(k => F.knows(id, k) ? F.keyName(k) : '?').join(', ');
+    this.pText(X, 126, `Loves: ${show(P.loved)}\nLikes: ${show(P.liked)}\nDislikes: ${show(P.disliked)}`, 12, c.ink, { wordWrap: { width: RW - 180 }, lineSpacing: 3 });
+    this.pBtn(X + RW - 170, 128, 166, 34, '🎁 Give a gift', () => { this.giftPick = true; this.panelPage = 0; }, { hot: !F.giftedToday(id), disabled: F.giftedToday(id), size: 14 });
+    const pend = F.pending(id), claimed = F.state.claimed[id] || [];
+    const rows = [1, 2, 3, 4, 5].map(n => {
+      const r = P.hearts[n], text = n === 1 ? D.ladder[1] : n === 5 ? `Perk: ${P.perk.text}` : F.rewardText(r);
+      const reached = h >= n, waiting = pend.includes(n), got = claimed.includes(n);
+      return { name: `${'♥'.repeat(n)}  ${text}`, color: reached ? c.good : c.dim,
+        sub: waiting ? 'Ready: tap Collect.' : got ? 'Collected.' : reached ? 'Yours.' : `At ${D.hearts[n - 1]} points.`, subColor: waiting ? c.good : c.dim,
+        btn: waiting ? 'Collect' : null, hot: waiting,
+        fn: () => { const res = F.collect(id, n); if (res === 'ok') { FUP.audio.sfx('fanfare'); this.speech = `🎁 ${F.rewardText(r)}${r.seeds && F.lastSeed ? ` (${(FUP.ingredients[F.lastSeed] || {}).name || F.lastSeed})` : ''}`; } else { FUP.audio.sfx('error'); this.speech = D.lines.full; } } };
+    });
+    this.pRows(rows, X, 200, RW, 5, 50);
+  },
+  // Pick something from your backpack to give
+  renderGiftPick(X, RW) {
+    const c = FUP.ui.colors, F = FUP.friends, id = this.panelId;
+    this.pText(X, 70, 'Give what? (from your backpack; one gift a day)', 13, c.dim);
+    const rows = F.giftable().map(g => {
+      const kind = F.knows(id, g.key) ? F.likes(id, g.key) : null;
+      return { name: `${g.name}${g.n > 1 ? `  x${g.n}` : ''}`, sub: kind === 'loved' ? '💛 They love this' : kind === 'liked' ? 'They like this' : kind === 'disliked' ? 'They dislike this' : '', subColor: kind === 'disliked' ? c.bad : c.good,
+        btn: 'Give', disabled: F.giftedToday(id),
+        fn: () => {
+          const r = F.give(id, g);
+          if (r.result === 'disliked') { FUP.audio.sfx('error'); this.speech = r.line; return; }   // handed back: still in the list
+          if (r.result === 'already') { this.speech = r.line; this.giftPick = false; return; }
+          FUP.audio.sfx(r.result === 'loved' ? 'fanfare' : 'select');
+          this.speech = `${r.line}\n\n(💛 +${r.pts})` + (r.news.length ? '\n' + r.news.join('\n') : '');
+          this.giftPick = false;
+        } };
+    });
+    if (!rows.length) { this.pText(X, 110, 'Nothing in your backpack to give. Ingredients, fish, crops and dishes count.', 14, c.dim, { wordWrap: { width: RW - 10 } }); return; }
+    this.pRows(rows, X, 100, RW, 8, 46);
   },
 
   // ---------- A villager out of the village for a quest: no shop out here ----------
