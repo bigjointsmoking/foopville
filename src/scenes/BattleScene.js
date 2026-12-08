@@ -481,7 +481,8 @@ class BattleScene extends Phaser.Scene {
       if (src.nextMove !== e._heardMove) { e._heardMove = src.nextMove; if (tells && !e.fake && src.nextMove && (src.nextMove.power || 0) >= FUP.audioData.bigMovePower) FUP.audio.sfx('windup'); }   // (v1.63) a warning as a big move's tell goes up
       const buffs = src.buffs.map(b => b.label).join(', ');
       const flags = this.enemyFlags(src);
-      const label = e.name + (buffs ? ` (${buffs})` : '') + (flags ? ' ' + flags : '');
+      const tag = e.fake ? '' : FUP.rizz.tag(e.key);   // (v1.72) its temperament, ??? until you know it
+      const label = e.name + (tag ? ` · ${tag}` : '') + (buffs ? ` (${buffs})` : '') + (flags ? ' ' + flags : '');
       e.nameText.setText(e === t ? `▶ ${label} ◀` : label);
       e.nameText.setColor(e === t ? c.accent : c.dim);
     }
@@ -1009,7 +1010,8 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
   rizzOdds(kind, e) {
     const C = FUP.combat, lvl = FUP.skills.level('rizz'), M = FUP.unlockData.rizzMoves;
     const move = { sweet: M.sweetTalk, hype: M.hype }[kind];
-    if (!move) return C.rizzChance(kind, lvl, this.weapon, e, this.player.rizzBonus) * (kind === 'charm' && e.begging ? 2 : 1);   // (v1.68) a begging enemy: Charm x2
+    const know = kind === 'charm' && !e.fake ? FUP.rizz.charmExtra(e.key) : 0;   // (v1.72) knowing it + its temperament
+    if (!move) return C.rizzChance(kind, lvl, this.weapon, e, this.player.rizzBonus + know) * (kind === 'charm' && e.begging ? 2 : 1);   // (v1.68) a begging enemy: Charm x2
     return C.rizzChance('charm', lvl, this.weapon, e, this.player.rizzBonus + move.ease);
   }
 
@@ -1033,7 +1035,8 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
           FUP.audio.sfx('charm');
         } else if (kind === 'charm') {
           this.popup(e.view, '💕', 'good');
-          this.say('charmWin', { enemy: e.name });
+          const tp = FUP.rizz.temper(e.key);
+          this.say(tp ? 'temper_' + tp.id + '_win' : 'charmWin', { enemy: e.name });   // (v1.72) its temperament's line
           FUP.audio.sfx('charm');
           this.removeEnemy(e, 'charmed');
         } else {
@@ -1044,6 +1047,8 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
           this.say('roastWin', { enemy: e.name });
           FUP.audio.sfx('charm');
         }
+      } else if (kind === 'charm') {
+        this.charmFailed(e);   // (v1.72) a failed Charm rolls one of four results
       } else if (Math.random() < FUP.unlocks.perkSum('noEnrage')) {
         this.popup(e.view, 'unimpressed', 'info');   // Silver Tongue perk: no Enrage this time
         this.say('rizzFail', { enemy: e.name });
@@ -1055,6 +1060,32 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
         FUP.audio.sfx('boo');
       }
     }, { cat: 'rizz' });
+  }
+
+  // (v1.72, plans/RIZZ_1.md) A failed Charm: flustered (skips a turn), you learn something, lose Focus, or angry.
+  charmFailed(e) {
+    const R = FUP.rizz, bal = FUP.balance, tp = R.temper(e.key);
+    const res = R.failRoll(FUP.unlocks.hasPerk('calmCharm'));   // Silver Tongue: angry half as often
+    const first = tp ? 'temper_' + tp.id + '_fail' : 'rizzFail';
+    if (res === 'fluster') {
+      e.flusterSkip = true;
+      this.popup(e.view, 'FLUSTERED', 'info');
+      this.say([first, 'charmFluster'], { enemy: e.name });
+    } else if (res === 'learn') {
+      R.learn(e.key);
+      this.popup(e.view, tp ? tp.name.toUpperCase() : 'NOTED', 'info');
+      this.say([first, tp ? 'charmLearn' : 'charmLearnPlain'], { enemy: e.name, temper: tp ? tp.name.toLowerCase() : '' });
+    } else if (res === 'focus') {
+      this.player.focus = Math.max(0, this.player.focus - bal.charmFail.focusLoss);
+      this.popup(this.playerSprite, `-${bal.charmFail.focusLoss} Focus`, 'bad', -40);
+      this.say([first, 'charmFocus'], { enemy: e.name });
+    } else {
+      FUP.combat.addBuff(e, 'atk', 1 + bal.enrageAtkBonus, bal.enrageTurns, 'Enraged');
+      this.popup(e.view, 'ENRAGED', 'bad');
+      FUP.fx.shake(this, 'enraged');
+      this.say([first, 'charmAngry'], { enemy: e.name });
+    }
+    FUP.audio.sfx('boo');
   }
 
   // No running from the Guardian or the Pigeon Godfather.
@@ -1296,6 +1327,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     e.gauge = 0;
     if (!this.enemyTurnStart(e)) return;   // burning; last move's guard / audit ends (BattleSkills.js)
     if (e.begSkip) { e.begSkip = false; this.popup(e.view, '🙏', 'info', -40); C.tickBuffs(e); return; }   // (v1.68) BEGS: skips this attack (same move next time)
+    if (e.flusterSkip) { e.flusterSkip = false; this.popup(e.view, '😳', 'info', -40); C.tickBuffs(e); return; }   // (v1.72) FLUSTERED by a failed Charm: skips this attack
     FUP.anim.once(e.pic, 'attack');
     if (!wound) FUP.audio.voice(e.key, 'a');   // (v1.63) its own voice as it attacks
     // Confused (Rubber Chicken's SQUEAK): this move hits itself instead
@@ -1569,6 +1601,9 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
   endBattle(result, alreadySaid = false) {
     if (this.over) return;
     this.over = true;
+    // (v1.72) Knowing an enemy: each kind you beat, charmed or fed counts one fight (not practice, the lesson or the dummy)
+    if (['win', 'charmed', 'boss'].includes(result) && !this.practice && !this.lesson && !this.fever)
+      FUP.rizz.finishedFight([...this.killed, ...this.charmed].filter(e => !e.fake && e.key !== 'trainingDummy').map(e => e.key));
     if (this.lesson) this.lessonEnd();
     if (this.fever) this.endFever(true);
     this.setMenu('none');
@@ -1776,6 +1811,12 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
   cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   say(category, vars = {}) {
+    if (Array.isArray(category)) {   // (v1.72) several lines in one go, e.g. a temperament's fail line + what happened
+      const parts = category.map(k => FUP.narrator[k] && FUP.narrator[k].length ? Phaser.Utils.Array.GetRandom(FUP.narrator[k]) : '').filter(Boolean);
+      if (!parts.length) return;
+      FUP.narrator._joined = [parts.join(' ')];
+      category = '_joined';
+    }
     const lines = FUP.narrator[category];
     if (!lines || !lines.length) return;
     // Routine chatter doesn't pop the bar up; only things worth reading do (v0.41)
@@ -1785,7 +1826,8 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     const line = Phaser.Utils.Array.GetRandom(lines)
       .replace(/\b([Tt]he) \{enemy\}/g, (m, t) => who.startsWith('The ') ? `${t} ${who.slice(4)}` : `${t} ${who}`)   // no "The The Mushroom Guardian"
       .replace(/\{enemy\}/g, who)
-      .replace(/\{item\}/g, vars.item !== undefined ? vars.item : 'snack');
+      .replace(/\{item\}/g, vars.item !== undefined ? vars.item : 'snack')
+      .replace(/\{temper\}/g, vars.temper || '');
     this.narratorText.setText(line);
     this.showBar();
     this.narratorText.setAlpha(0.2);

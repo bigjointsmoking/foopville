@@ -33,6 +33,12 @@ FUP.narrator = {
   eat: ['You eat the {item} mid-fight. Manners are for the living.', '{item}: consumed. Dignity: also consumed.'],
   charmWin: ['The {enemy} blushes and leaves. You did not earn that.', 'Somehow, that worked. The {enemy} walks away flattered.'],
   roastWin: ['The {enemy} is emotionally damaged. Its attack drops.', 'Brutal. The {enemy} needs a minute.'],
+  // (v1.72, plans/RIZZ_1.md) after a failed Charm, one of these (PLACEHOLDER)
+  charmFluster: ['The {enemy} forgets whose turn it is.'],
+  charmLearn: ['You learn the {enemy} is {temper}. Use it. Or don\'t.'],
+  charmLearnPlain: ['You learn a little more about the {enemy}. Not much.'],   // no family: no temperament to learn
+  charmFocus: ['You lose your train of thought. It was a short train.'],
+  charmAngry: ['The {enemy} takes it personally.'],
   rizzFail: [
     'Your rizz attempt has been noted. By everyone. Forever. The {enemy} is enraged.',
     'That was so bad the {enemy} got angrier.',

@@ -79,7 +79,7 @@ FUP.unlockData = {
     rizz: [
       { level: 3,  name: 'Smooth Talker',  text: 'Roast lasts 1 turn longer', roastTurns: 1 },
       { level: 6,  name: 'Bargain Hunter', text: 'Shops pay you 5% more when you sell', sellBonus: 0.05 },
-      { level: 13, name: 'Silver Tongue',  text: "Failed Rizz: 25% chance it doesn't Enrage", noEnrage: 0.25 },
+      { level: 13, name: 'Silver Tongue',  text: "Failed Charm: gets angry half as often. Other failed Rizz: 25% chance it doesn't Enrage", noEnrage: 0.25, calmCharm: true },   // v1.72 calmCharm
       { level: 17, name: 'Fan Club',       text: 'Charmed enemies still drop their coins', charmCoins: 1 },
       { level: 24, name: 'Persuasive',     text: 'Sweet Talk: 2 tries per enemy', sweetTries: 2 },
       { level: 27, name: 'Haggler',        text: 'Haggle can be retried once per visit', haggleRetry: 1 },

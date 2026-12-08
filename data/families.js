@@ -56,6 +56,19 @@ FUP.families = {
       low: ['{enemy}: "Alright, alright! Truce? Truce. Please say truce."'] },
   },
 
+  // (v1.72, plans/RIZZ_1.md, approved 2026-12-07) TEMPERAMENTS: one per family. odds = added to your Charm chance.
+  // win / fail = the narrator's line for a Charm that works / fails. Names, odds and lines PLACEHOLDER (Jesus may change them).
+  tempers: {
+    small:  { name: 'Skittish',    odds: 0,     win: 'The {enemy} decides you\'re harmless. Correct.',          fail: 'The {enemy} flinches at your smile. Fair.' },
+    beasts: { name: 'Proud',       odds: -0.10, win: 'The {enemy} lets you live. As a favour.',                  fail: 'The {enemy} looks straight through you.' },
+    sea:    { name: 'Grumpy',      odds: -0.05, win: 'The {enemy} clicks off, slightly less annoyed.',           fail: 'The {enemy} wasn\'t in the mood. It never is.' },
+    office: { name: 'Vain',        odds: 0.10,  win: 'Flattery works. The {enemy} leaves to tell everyone.',     fail: 'The {enemy} expected a better compliment.' },
+    fungi:  { name: 'Shy',         odds: -0.05, win: 'The {enemy} blushes, somehow, and shuffles off.',          fail: 'The {enemy} hides under its own cap.' },
+    goblins:{ name: 'Greedy',      odds: 0.05,  win: 'The {enemy} takes your compliment as payment.',            fail: 'The {enemy} wanted coins, not words.' },
+    guards: { name: 'Stubborn',    odds: -0.10, win: 'The {enemy} stands down. Just this once.',                 fail: 'The {enemy} has heard better from a wall.' },
+    people: { name: 'Sentimental', odds: 0.05,  win: 'The {enemy} gets misty and wanders off.',                  fail: 'The {enemy} sniffs. Not today.' },
+  },
+
   // Feed to befriend (plain animals only): the dish (recipe name) that makes it leave like a successful Charm.
   feed: {
     squirrel: 'Roasted Grumpleberry', pigeon: 'Flatbread', hedgehog: 'Boiled Eggs', ruinRat: 'Farmhouse Cheese',
@@ -78,4 +91,5 @@ FUP.families = {
 if (FUP.narrator) {
   for (const [id, g] of Object.entries(FUP.families.groups)) { FUP.narrator['fam_' + id + '_start'] = g.start; FUP.narrator['fam_' + id + '_low'] = g.low; }
   FUP.narrator.feint = FUP.families.feintLines;
+  for (const [id, t] of Object.entries(FUP.families.tempers)) { FUP.narrator['temper_' + id + '_win'] = [t.win]; FUP.narrator['temper_' + id + '_fail'] = [t.fail]; }   // (v1.72)
 }

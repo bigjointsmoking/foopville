@@ -78,6 +78,21 @@ FUP.balance = {
   enrageAtkBonus: 0.30,      // a FAILED Rizz gives the enemy +30% ATK...
   enrageTurns: 3,            // ...for its next 3 moves
 
+  // (v1.72, plans/RIZZ_1.md) A FAILED CHARM rolls one result (chances add up to 1). Roast, Sweet Talk, Hype: still Enraged.
+  // All numbers PLACEHOLDER until Jesus tunes them.
+  charmFail: {
+    fluster: 0.35,      // it skips its next turn
+    learn: 0.25,        // its temperament shows now (already known: counts as one more fight known)
+    focus: 0.25,        // you lose focusLoss Focus
+    angry: 0.15,        // Enraged, as before
+    angrySilver: 0.08,  // with Silver Tongue (Rizz 13) Angry comes up this often; the other three share the rest
+    focusLoss: 20,
+  },
+  // Knowing an enemy: each fight you finish against a kind (beat, charm or feed) counts one, once per fight.
+  knowCharmPer: 0.01,   // +1% Charm on that kind per fight known...
+  knowCharmCap: 0.10,   // ...up to +10%
+  knowReveal: 5,        // its temperament stops being ??? after this many fights
+
   // If your turn has been ready this many seconds and you haven't acted, the narrator notices.
   hesitateSeconds: 7,
 
