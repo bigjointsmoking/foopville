@@ -60,7 +60,7 @@ FUP.balance = {
   // Defend, then get hit by a heavy move (power >= minPower, or DOOR SLAM): take 0 damage,
   // counter-attack (x counterPower) and gain `limit` Limit.
   perfectBlock: { minPower: 1.5, counterPower: 1.0, limit: 15 },
-  // --- The guard (v1.67, plans/COMBAT_FEEL_1.md, Jesus 2026-12-07) ---
+  // --- The guard (v1.67, archive/plans-done/COMBAT_FEEL_1.md, Jesus 2026-12-07) ---
   // Defend works any time and doesn't use your turn. The guard is up for `window` seconds; a big hit in
   // its last `perfect` seconds = Perfect Block; earlier = a plain block (half damage, +plainLimit Limit).
   // After the guard drops, `cooldown` seconds before you can guard again. (perfect and plainLimit: DRAFT numbers)

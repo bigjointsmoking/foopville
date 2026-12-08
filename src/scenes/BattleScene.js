@@ -30,6 +30,7 @@ class BattleScene extends Phaser.Scene {
     this.player = C.makePlayer(FUP.skills.level('melee'), this.weapon);
     FUP.guard.reset(this.player);   // (v1.67) the timed guard: src/systems/guard.js
     this.guardedSinceAttack = false;   // the Hedgehog's spikes skip you if you guarded since your last attack
+    this.helpCalled = false;   // (v1.68) CALLS FOR HELP: once per fight
     this.player.hp = FUP.run.currentHp(); // you bring your wounds with you
     // The Limit bar carries between fights too (Jesus, 2026-11-10). Battle Hunger's 10 is the minimum.
     this.player.limit = Math.min(FUP.balance.limitMax, Math.max(this.player.limit, FUP.run.limit || 0));
@@ -106,7 +107,8 @@ class BattleScene extends Phaser.Scene {
     const bossSay = (this.enemyKeys.map(k => FUP.enemies[k]).find(d => d.boss) || {}).say || {};   // the Senior Partner has his own lines (v0.93)
     const ownSay = (FUP.enemies[first].say || {}).start;   // v1.12: a non-boss with its own opening line (the Ash-Grey Wolf)
     if (ownSay && !this.isBossFight) this.say(ownSay); else
-    this.say(this.isBossFight ? (bossSay.start || 'bossStart') : this.isMiniBoss ? 'godfatherStart' : rb.tutorial ? 'dummyStart' : first === 'pigeon' ? 'pigeonStart' : rb.ambush ? 'raidAmbushStart' : first === 'sporeBouncer' ? 'bouncerStart' : 'start');
+    this.say(this.isBossFight ? (bossSay.start || 'bossStart') : this.isMiniBoss ? 'godfatherStart' : rb.tutorial ? 'dummyStart' : first === 'pigeon' ? 'pigeonStart' : rb.ambush ? 'raidAmbushStart' : first === 'sporeBouncer' ? 'bouncerStart'
+      : FUP.families.of(first) ? 'fam_' + FUP.families.of(first).id + '_start' : 'start', { enemy: FUP.enemies[first].name });   // (v1.68) its family's opening line
     if (!rb.lesson && !rb.tutorial) this.time.delayedCall(2400, () => { const k = !this.over && FUP.magic && FUP.magic.vessaLine('fight'); if (k) this.say(k); });   // (v1.60) her line, your first fight after the ending (with Vessa's Staff)
     // Spored in a raid hazard room: you start this fight with that many Poison stacks
     const R = this.inRaid && FUP.run.forest.raid;
@@ -176,7 +178,11 @@ class BattleScene extends Phaser.Scene {
       // (v1.67) Winding up a big move: the hit lands when the wind-up is over (pushed back = it's called off)
       if (e.windUntil) {
         if (e.gauge < 100) { this.endWindUp(e); continue; }
-        if (this.elapsed >= e.windUntil) { this.endWindUp(e); this.lastEnemyAct = this.elapsed; this.enemyAct(e, true); }
+        if (this.elapsed >= e.windUntil) {
+          this.endWindUp(e); this.lastEnemyAct = this.elapsed;
+          if (this.feints(e)) { e.gauge = 0; this.say('feint', { enemy: e.name }); }   // (v1.68) the full wind-up, then no swing (same move next time)
+          else this.enemyAct(e, true);
+        }
         continue;
       }
       e.gauge = Math.min(100, e.gauge + C.turnFill(e) * dt);
@@ -465,8 +471,11 @@ class BattleScene extends Phaser.Scene {
       const src = e.fake && boss ? boss : e;
       e.hpBar.set(src.hp / src.maxHp);
       e.atbBar.set(Math.min(1, src.gauge / 100));
-      e.tellText.setText(src.nextMove ? `${src.nextMove.tell} ${src.nextMove.tellText}` : '');
-      if (src.nextMove !== e._heardMove) { e._heardMove = src.nextMove; if (!e.fake && src.nextMove && (src.nextMove.power || 0) >= FUP.audioData.bigMovePower) FUP.audio.sfx('windup'); }   // (v1.63) a warning as a big move's tell goes up
+      const tells = FUP.tells.on(), hideBig = !tells && FUP.guard.isBig(src.nextMove);   // (v1.68) Show tells OFF: no big-move warning, no enemy turn bars
+      e.atbBar.bg.setVisible(tells); e.atbBar.fill.setVisible(tells);
+      e.tellText.setText(src.nextMove && !hideBig ? `${src.nextMove.tell} ${src.nextMove.tellText}` : '');
+      e.tellText.setVisible(!!e.tellText.text);
+      if (src.nextMove !== e._heardMove) { e._heardMove = src.nextMove; if (tells && !e.fake && src.nextMove && (src.nextMove.power || 0) >= FUP.audioData.bigMovePower) FUP.audio.sfx('windup'); }   // (v1.63) a warning as a big move's tell goes up
       const buffs = src.buffs.map(b => b.label).join(', ');
       const flags = this.enemyFlags(src);
       const label = e.name + (buffs ? ` (${buffs})` : '') + (flags ? ' ' + flags : '');
@@ -508,6 +517,7 @@ class BattleScene extends Phaser.Scene {
         { id: 'rizz', label: 'Rizz', nav: () => this.setMenu('rizz') },
         { id: 'eat', label: `Eat (${this.satchel.length})`, nav: () => this.setMenu(this.satchel.length ? 'eat' : 'eatRaw'), needs: () => this.satchel.length > 0 || this.rawIds().length > 0 },
         { id: 'throw', label: `Throw (${this.satchel.length})`, nav: () => this.setMenu('throw'), needs: () => this.satchel.length > 0 },
+        ...(this.liveReal().some(o => FUP.families.canFeed(o.key)) ? [{ id: 'feed', label: `Feed (${this.satchel.length})`, nav: () => this.setMenu('feed'), needs: () => this.satchel.length > 0 }] : []),   // (v1.68) animals only
         { id: 'flee', label: 'Flee', act: () => this.doFlee(), needs: () => this.canFlee() },
       ];
       // Phase D: blacked-out actions (Redact, Motion to Dismiss) can't be used until the ban runs out
@@ -528,6 +538,15 @@ class BattleScene extends Phaser.Scene {
         Phaser.Utils.Array.Shuffle(items);
         items.forEach((it, i) => { it.label = names[i % names.length]; it.span = 1; it.hot = false; it.size = 17; });
       }
+    } else if (mode === 'feed') {
+      // (v1.68) Feed to befriend: pick a dish to give an animal (its favourite = it leaves; any other = it gets angry)
+      cols = 3;
+      items = FUP.run.dishStacks().map(st => {
+        const d = st.dish, i = st.idx[0], pic = FUP.dishArt.key(d), art = pic && this.textures.exists(pic);
+        return { id: 'feedDish', label: `${art ? '' : d.emoji + ' '}${st.n > 1 ? `×${st.n} ` : ''}${d.tier}
+${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pic };
+      });
+      items.push({ label: '← Back', nav: () => this.setMenu('main'), size: 15, back: true });
     } else if (mode === 'eat' || mode === 'throw') {
       cols = 3;
       // One button per stack of the same dish (v0.41 backpack)
@@ -874,6 +893,8 @@ class BattleScene extends Phaser.Scene {
     if (!e.pic || !e.pic.play) this.tweens.add({ targets: e.pic, angle: -8, duration: 250, ease: 'Sine.easeOut' });   // a still picture leans back (PLACEHOLDER)
     FUP.audio.voice(e.key, 'a');   // its own voice is part of the tell
   }
+  // (v1.68) Feints: data/families.js feinters, 1 in 4 big moves
+  feints(e) { return !e.fake && !this.lesson && FUP.families.feinters.includes(e.key) && Math.random() < FUP.families.feintChance; }
   endWindUp(e) {
     e.windUntil = 0;
     if (e.pic && e.pic.active) { if (e.pic.play) FUP.anim.loop(e.pic, e.pic.animBase, e.pic.animLoop); else { this.tweens.killTweensOf(e.pic); e.pic.angle = 0; } }
@@ -958,11 +979,33 @@ class BattleScene extends Phaser.Scene {
     }, { cat: 'throw' });
   }
 
+  // (v1.68) Feed to befriend (data/families.js): uses your turn, like Throw. Only plain animals eat.
+  doFeed(index) {
+    const t = this.target();
+    if (!t || !FUP.families.canFeed(t.key)) { if (t) this.popup(t.view, '🚫', 'info', -40); this.setMenu('main'); return; }
+    this.act(() => {
+      const e = this.target(), F = FUP.families;
+      const [dish] = this.satchel.splice(index, 1);
+      if (!dish) return;
+      if (F.isFavourite(e.key, dish)) {   // like a successful Charm
+        this.popup(e.view, '💕', 'good');
+        this.say('charmWin', { enemy: e.name });
+        FUP.audio.sfx('charm');
+        this.removeEnemy(e, 'charmed');
+      } else {   // wrong dish: angry
+        FUP.combat.addBuff(e, 'atk', 1 + FUP.balance.enrageAtkBonus, F.angryTurns, 'Enraged');
+        this.popup(e.view, 'ENRAGED', 'bad');
+        FUP.fx.shake(this, 'enraged');
+        FUP.audio.sfx('boo');
+      }
+    }, { cat: 'feed' });
+  }
+
   // Chance a Rizz move works on this enemy. Sweet Talk and Hype are easier than Charm (data/unlocks.js `ease`).
   rizzOdds(kind, e) {
     const C = FUP.combat, lvl = FUP.skills.level('rizz'), M = FUP.unlockData.rizzMoves;
     const move = { sweet: M.sweetTalk, hype: M.hype }[kind];
-    if (!move) return C.rizzChance(kind, lvl, this.weapon, e, this.player.rizzBonus);
+    if (!move) return C.rizzChance(kind, lvl, this.weapon, e, this.player.rizzBonus) * (kind === 'charm' && e.begging ? 2 : 1);   // (v1.68) a begging enemy: Charm x2
     return C.rizzChance('charm', lvl, this.weapon, e, this.player.rizzBonus + move.ease);
   }
 
@@ -1127,6 +1170,28 @@ class BattleScene extends Phaser.Scene {
     this.onEnemyHurt(e);   // a squirrel drops the snack it stole (BattleSkills.js)
     if (e.hp <= 0) { this.removeEnemy(e, 'killed'); return; }
     if (e.boss) this.checkPhase(e);
+    else this.checkLowHp(e);
+  }
+
+  // (v1.68) A family enemy at low health (data/families.js): its line, then calls for help / goes wild / begs
+  checkLowHp(e) {
+    const F = FUP.families, fam = !e.fake && !e.gone && !e.lowDone && F.of(e.key);
+    if (!fam || e.hp > e.maxHp * F.lowHpAt || this.over) return;
+    e.lowDone = true;
+    this.say('fam_' + fam.id + '_low', { enemy: e.name });
+    if (fam.lowHp === 'wild') e.wild = true;
+    else if (fam.lowHp === 'beg') { e.begging = true; e.begSkip = true; }
+    else if (fam.lowHp === 'help' && !(F.helpOnce && this.helpCalled)) {
+      this.helpCalled = true;
+      this.time.delayedCall(500, () => { if (!this.over) { this.spawnEnemy(e.key); FUP.audio.sfx('summon'); } });
+    }
+  }
+  // (v1.68) GOES WILD: its big moves (a plain one, or a simple signature hit), used about twice as often
+  wildMove(e) {
+    const G = FUP.guard, safe = ['attack', 'swoop'];
+    const list = (e.moves || []).filter(m => G.isBig(m));
+    for (const v of Object.values(e.signature || {})) if (v && v.type && safe.includes(v.type) && G.isBig(v)) list.push(v);
+    return list.length ? list[Math.floor(Math.random() * list.length)] : null;
   }
 
   // An enemy leaves the fight: killed, charmed, or (minions) running off after the boss dies.
@@ -1197,6 +1262,7 @@ class BattleScene extends Phaser.Scene {
       // Signature tricks (BattleSkills.js) come first, then a normal move
       const sig = this.planSignature(e);
       if (sig) e.nextMove = sig; else FUP.combat.planEnemyMove(e);
+      if (e.wild && !FUP.guard.isBig(e.nextMove) && Math.random() < FUP.families.wildChance) { const w = this.wildMove(e); if (w) e.nextMove = w; }   // (v1.68)
       return;
     }
     const b = e.bossRules, n = e.turnInPhase + 1, N = b.notice;
@@ -1224,6 +1290,7 @@ class BattleScene extends Phaser.Scene {
     const C = FUP.combat, m = e.nextMove, p = this.player;
     e.gauge = 0;
     if (!this.enemyTurnStart(e)) return;   // burning; last move's guard / audit ends (BattleSkills.js)
+    if (e.begSkip) { e.begSkip = false; this.popup(e.view, '🙏', 'info', -40); C.tickBuffs(e); return; }   // (v1.68) BEGS: skips this attack (same move next time)
     FUP.anim.once(e.pic, 'attack');
     if (!wound) FUP.audio.voice(e.key, 'a');   // (v1.63) its own voice as it attacks
     // Confused (Rubber Chicken's SQUEAK): this move hits itself instead

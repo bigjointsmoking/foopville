@@ -583,7 +583,7 @@ Object.assign(BattleScene.prototype, {
       }
       case 'windUp':   // (v1.54) the Tower Heavy winds up: the big hit comes after the last wind-up
         e.charging = (e.charging || 0) + 1;
-        this.popup(e.view, `🔨 WINDING UP ${e.charging}/${e.signature.windUps}`, 'info');
+        if (FUP.tells.on()) this.popup(e.view, `🔨 WINDING UP ${e.charging}/${e.signature.windUps}`, 'info');   // (v1.68) hidden with Show tells OFF
         this.say(e.charging >= e.signature.windUps ? 'heavyReady' : 'heavyWind', { enemy: e.name });
         return true;
       case 'raiseShield':   // (v1.43) a Store Sentry raises its iron shield: the other sentries take less until it's beaten
@@ -945,7 +945,7 @@ Object.assign(BattleScene.prototype, {
     if (e.chewing) f.push('📄 eating pages');
     if (e.dodge) f.push('🦋 dodgy');
     if (e.landed) f.push('🪶 on the ground');
-    if (e.hidden) f.push('❄️ hidden'); if (e.tucked) f.push((e.signature && e.signature.flag) || '🐢 in its shell'); if (e.glowing) f.push('💡 glowing'); if (e.heat) f.push(`🔥 heat ${e.heat}/${e.signature.max}`); if (this.isWarded(e)) f.push('✨ warded'); if (e.charging) f.push(`🔨 winding up ${e.charging}/${e.signature.windUps}`); if (e.passed) f.push(`🙇 weakened ×${e.passed}`); if (e.shielding) f.push('🛡️ shielding the others'); if (e.stunnedOpen) f.push('💫 stunned');   // (v1.31) Old Whitepaw   // (v1.29) the Highland Eagle
+    if (e.hidden) f.push('❄️ hidden'); if (e.tucked) f.push((e.signature && e.signature.flag) || '🐢 in its shell'); if (e.glowing) f.push('💡 glowing'); if (e.heat) f.push(`🔥 heat ${e.heat}/${e.signature.max}`); if (this.isWarded(e)) f.push('✨ warded'); if (e.charging && FUP.tells.on()) f.push(`🔨 winding up ${e.charging}/${e.signature.windUps}`); if (e.passed) f.push(`🙇 weakened ×${e.passed}`); if (e.shielding) f.push('🛡️ shielding the others'); if (e.stunnedOpen) f.push('💫 stunned');   // (v1.31) Old Whitepaw   // (v1.29) the Highland Eagle
     if (this.latched && this.latched.by === e) f.push('🦡 latched on');
     if (e.signature && e.signature.id === 'plates') f.push(this.platesOpen(e) ? '💔 plates cracked' : '🪨 stone plates');   // (v1.27) Jarvin
     const SH = e.bossRules && e.bossRules.shelves;

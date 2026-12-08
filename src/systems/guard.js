@@ -1,5 +1,5 @@
 // ============================================================
-// GUARD — the timed Defend (v1.67, plans/COMBAT_FEEL_1.md). Rules only, no drawing.
+// GUARD — the timed Defend (v1.67, archive/plans-done/COMBAT_FEEL_1.md). Rules only, no drawing.
 // `now` is the fight's clock in seconds (BattleScene.elapsed). Numbers: FUP.balance.guard.
 // ============================================================
 window.FUP = window.FUP || {};
