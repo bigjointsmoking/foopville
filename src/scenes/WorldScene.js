@@ -983,7 +983,7 @@ class WorldScene extends Phaser.Scene {
     if (e.mode === 'sleep') e.awake = true;   // whatever happens next, it's awake now
     // mult = this area's multiplier: tougher enemies, more XP and coins (blueprint 18.6)
     const reg = FUP.world.region(this.f.area);
-    FUP.run.battle = { index, type: e.type, result: null, mult: this.info.mult, coinMult: this.info.coinMult, areaLevel: this.info.level, dropTier: (reg && reg.dropTier) || 1,
+    FUP.run.battle = { index, type: e.type, result: null, mult: this.info.mult, xpMult: this.info.xpMult || null, coinMult: this.info.coinMult, areaLevel: this.info.level, dropTier: (reg && reg.dropTier) || 1,
       surprise: opts.surprise || null, sustained: !!opts.refused, sling: opts.sling || null };   // (v1.73) sling: the ammo of a map shot   // v0.94: sneak / ambush / caught; refused the newt's waiver
     const qs = e.questFoe && FUP.quests.step(e.questFoe);
     if (qs && qs.fight && qs.fight.ally) FUP.run.battle.ally = qs.fight.ally;   // v1.12: someone stands with you in this fight (The Inspector)

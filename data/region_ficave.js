@@ -32,7 +32,7 @@ FUP.worldData.areas.ficave = {
     '###########.==.###########',
     '############==############',
   ],
-  level: 52, mult: 1, coinMult: 1,
+  level: 42, mult: 1,   /* v1.75: was 52 */ coinMult: 1,
   enemiesPerRun: 0, ingredientsPerRun: 0,
   forageOdds: { Common: 1, Uncommon: 0, Rare: 0 }, forage: [],
   enemyTypes: {}, groups: {},

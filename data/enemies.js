@@ -336,7 +336,7 @@ FUP.enemies = {
   // his own level (not the road's x1.6). Same gate trick. While the quest wants him, the everyday Gurrow steps aside (fight.replaces).
   gurrowQuest: {
     name: 'Gurrow, the Gate-Troll', emoji: '🧌', size: 140, sprite: 'gurrow', mapSprite: 'gurrow_map',
-    maxHp: 230, atk: 17, def: 9, spd: 9, resolve: 0.40, noCharm: true, questOnly: true, ownLevel: true, level: 22,   // ATK 17: half his moves are spent behind the gate
+    maxHp: 192, atk: 15, def: 7.5, spd: 9, resolve: 0.40, noCharm: true, questOnly: true, ownLevel: true, level: 17,   // ATK 17: half his moves are spent behind the gate   // v1.75 (plans/LEVELS_1.md): was level 22, HP 230 / ATK 17 / DEF 9
     xp: 300, coins: 60, boss: false, weak: 'fire', resists: [],
     say: { start: 'gurrowQuestStart' },
     moves: [
@@ -385,7 +385,7 @@ FUP.enemies = {
   // off balance until his next move: your hits do staggerMult. Not charmable (orders). Numbers PLACEHOLDER.
   dunn: {
     name: 'Gravel-Hand Dunn', emoji: '⛏️', size: 140, sprite: 'dunn', mapSprite: 'dunn_map',
-    maxHp: 380, atk: 17, def: 9, spd: 10, resolve: 0.45, noCharm: true, questOnly: true, ownLevel: true, level: 28,   // a step past the Bog Notary (Lv 22: 340 / 13 / 8)
+    maxHp: 286, atk: 13.5, def: 7, spd: 10, resolve: 0.45, noCharm: true, questOnly: true, ownLevel: true, level: 19,   // a step past the Bog Notary (Lv 22: 340 / 13 / 8)   // v1.75 (plans/LEVELS_1.md): was level 28, HP 380 / ATK 17 / DEF 9
     xp: 420, coins: 120, boss: false, weak: 'frost', resists: [],
     say: { start: 'dunnStart' },
     moves: [
@@ -403,7 +403,7 @@ FUP.enemies = {
   // Quest-only, one time (Jesus: gone for good). Numbers PLACEHOLDER, a step past Dunn (Lv 28: 380 / 17 / 9).
   jarvin: {
     name: 'Jarvin the Stone Warden', emoji: '🗿', size: 220, sprite: 'jarvin', mapSprite: 'jarvin_map',
-    maxHp: 520, atk: 19, def: 11, spd: 8, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 30,
+    maxHp: 371, atk: 14.5, def: 8, spd: 8, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 19,   // v1.75 (plans/LEVELS_1.md): was level 30, HP 520 / ATK 19 / DEF 11
     xp: 600, coins: 160, boss: false, weak: 'acid', resists: [],
     say: { start: 'jarvinStart' },
     moves: [
@@ -420,7 +420,7 @@ FUP.enemies = {
   // Quest-only, one time (Jesus: gone for good). Serious, no jokes about the cat. Numbers PLACEHOLDER, a step past Jarvin (Lv 30: 520 / 19 / 11).
   whitepaw: {
     name: 'Old Whitepaw', emoji: '🐆', size: 220, sprite: 'whitepaw', mapSprite: 'whitepaw_map',
-    maxHp: 600, atk: 21, def: 10, spd: 14, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 32,
+    maxHp: 421, atk: 16, def: 7, spd: 14, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 20,   // v1.75 (plans/LEVELS_1.md): was level 32, HP 600 / ATK 21 / DEF 10
     xp: 700, coins: 0, boss: false, weak: 'fire', resists: ['frost'],
     say: { start: 'whitepawStart' },
     moves: [
@@ -629,7 +629,7 @@ FUP.enemies = {
   // Perfect Block counter); at its brightest the swipe comes every 3rd move. Name Jesus's; numbers and lines PLACEHOLDERS.
   cinderback: {
     name: 'Old Cinderback', emoji: '🦡', size: 150, sprite: 'cinderback', mapSprite: 'cinderback_map',
-    maxHp: 280, atk: 12, def: 6, spd: 10, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 15,
+    maxHp: 268, atk: 11.5, def: 5.5, spd: 10, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 14,   // v1.75 (plans/LEVELS_1.md): was level 15, HP 280 / ATK 12 / DEF 6
     xp: 300, coins: 0, boss: false, weak: 'frost', resists: ['fire'],
     say: { start: 'cinderStart', win: 'cinderWin', counter: 'bigCounter' },
     moves: [
@@ -645,7 +645,7 @@ FUP.enemies = {
   // Name Jesus's; numbers and lines PLACEHOLDERS.
   mossback: {
     name: 'Old Mossback', emoji: '🐢', size: 170, sprite: 'mossback', mapSprite: 'mossback_map',
-    maxHp: 420, atk: 15, def: 9, spd: 7, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 21,
+    maxHp: 348, atk: 13, def: 7.5, spd: 7, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 16,   // v1.75 (plans/LEVELS_1.md): was level 21, HP 420 / ATK 15 / DEF 9
     xp: 500, coins: 0, boss: false, weak: 'fire', resists: ['frost'],
     say: { start: 'mossbackStart', win: 'mossbackWin', counter: 'bigCounter' },
     moves: [
@@ -663,7 +663,7 @@ FUP.enemies = {
   // Name Jesus's; numbers and lines PLACEHOLDERS (its three test lines are from the approved draft).
   shrineKeeper: {
     name: 'The Shrine Keeper', emoji: '🪵', size: 190, sprite: 'keeper', mapSprite: 'keeper_map',
-    maxHp: 520, atk: 18, def: 10, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 28,
+    maxHp: 391, atk: 14.5, def: 7.5, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 19,   // v1.75 (plans/LEVELS_1.md): was level 28, HP 520 / ATK 18 / DEF 10
     xp: 700, coins: 0, boss: false, weak: 'fire', resists: ['frost'],
     say: { start: 'keeperStart', win: 'keeperWin' },
     moves: [
@@ -789,7 +789,7 @@ FUP.enemies = {
   // does half); below 33% it adds the SCARE (you lose a turn unless you Defend). Numbers and lines PLACEHOLDERS.
   storeWarden: {
     name: 'The Store\'s Guardian', emoji: '🗿', size: 200, sprite: 'warden', mapSprite: 'warden_map',
-    maxHp: 650, atk: 19, def: 11, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, ownLevel: true, level: 32,
+    maxHp: 489, atk: 15, def: 8.5, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, ownLevel: true, level: 22,   // v1.75 (plans/LEVELS_1.md): was level 32, HP 650 / ATK 19 / DEF 11
     xp: 900, coins: 250, boss: false, weak: 'fire', resists: ['frost'],
     say: { start: 'wardenStart', win: 'wardenWin', counter: 'bigCounter' },
     moves: [
@@ -807,7 +807,7 @@ FUP.enemies = {
   // Names Jesus's; numbers (for Melee ~33, a step past the store's guardian) and lines PLACEHOLDERS.
   brask: {
     name: 'Iron-Jaw Brask', emoji: '🦾', size: 150, sprite: 'brask', mapSprite: 'brask_map',
-    maxHp: 520, atk: 19, def: 10, spd: 10, resolve: 0.5, noCharm: true, questOnly: true, ownLevel: true, level: 33,
+    maxHp: 394, atk: 15, def: 7.5, spd: 10, resolve: 0.5, noCharm: true, questOnly: true, ownLevel: true, level: 23,   // v1.75 (plans/LEVELS_1.md): was level 33, HP 520 / ATK 19 / DEF 10
     xp: 750, coins: 220, boss: false, weak: 'fire', resists: ['frost'],
     say: { start: 'braskStart' },
     moves: [
@@ -818,7 +818,7 @@ FUP.enemies = {
   },
   houseBruiser: {
     name: 'House Bruiser', emoji: '👊', size: 120, sprite: 'bruiser', mapSprite: 'bruiser_map',
-    maxHp: 170, atk: 16, def: 8, spd: 11, resolve: 0.5, noCharm: true, questOnly: true, ownLevel: true, level: 31,
+    maxHp: 127, atk: 12.5, def: 6, spd: 11, resolve: 0.5, noCharm: true, questOnly: true, ownLevel: true, level: 21,   // v1.75 (plans/LEVELS_1.md): was level 31, HP 170 / ATK 16 / DEF 8
     xp: 140, coins: 40, boss: false, weak: 'fire', resists: [],
     moves: [
       { name: 'Knuckles', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
@@ -833,7 +833,7 @@ FUP.enemies = {
   // Name and trick Jesus's (2026-11-28); numbers (for Melee ~36, a step past Brask) and lines PLACEHOLDERS.
   ridgeKeeper: {
     name: 'The Ridge Keeper', emoji: '🪵', size: 200, sprite: 'ridgekeeper', mapSprite: 'ridgekeeper_map',
-    maxHp: 560, atk: 20, def: 11, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 35,
+    maxHp: 431, atk: 16, def: 8.5, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 25,   // v1.75 (plans/LEVELS_1.md): was level 35, HP 560 / ATK 20 / DEF 11
     xp: 800, coins: 240, boss: false, weak: 'fire', resists: ['frost'],
     say: { start: 'ridgeKeeperStart', win: 'ridgeKeeperWin' },
     moves: [
@@ -850,7 +850,7 @@ FUP.enemies = {
   // the quest moves on). Name Jesus's; numbers (a step past the Ridge Keeper, Lv 35: 560 / 20 / 11) and lines PLACEHOLDERS.
   leftoverKing: {
     name: 'The Leftover King', emoji: '👑', size: 160, sprite: 'leftoverking', mapSprite: 'leftoverking_map',
-    maxHp: 600, atk: 21, def: 11, spd: 10, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 38,
+    maxHp: 471, atk: 17, def: 8.5, spd: 10, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 28,   // v1.75 (plans/LEVELS_1.md): was level 38, HP 600 / ATK 21 / DEF 11
     xp: 900, coins: 0, boss: false, weak: 'frost', resists: [],
     say: { start: 'kingStart', win: 'kingWin' },
     moves: [
@@ -864,7 +864,7 @@ FUP.enemies = {
   // A relative the King calls in (stand-in name). Weak; clear them fast or the King keeps healing.
   leftoverCousin: {
     name: 'A Cousin', emoji: '🧑', size: 95, sprite: 'leftovercousin', mapSprite: 'leftovercousin_map',
-    maxHp: 70, atk: 12, def: 4, spd: 11, resolve: 0.2, noCharm: true, questOnly: true, ownLevel: true, level: 34, minion: true,
+    maxHp: 53, atk: 9.5, def: 3, spd: 11, resolve: 0.2, noCharm: true, questOnly: true, ownLevel: true, level: 24, minion: true,   // v1.75 (plans/LEVELS_1.md): was level 34, HP 70 / ATK 12 / DEF 4
     xp: 60, coins: 0, boss: false, weak: 'frost', resists: [],
     moves: [
       { name: 'Ladle', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
@@ -878,7 +878,7 @@ FUP.enemies = {
   // Lv 38: 600 / 21 / 11) and lines PLACEHOLDERS.
   teacher: {
     name: 'The Teacher', emoji: '🪵', size: 200, sprite: 'teacher', mapSprite: 'teacher_map',
-    maxHp: 640, atk: 22, def: 12, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, ownLevel: true, level: 41,
+    maxHp: 510, atk: 18, def: 9.5, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, ownLevel: true, level: 31,   // v1.75 (plans/LEVELS_1.md): was level 41, HP 640 / ATK 22 / DEF 12
     xp: 1000, coins: 0, boss: false, weak: 'fire', resists: ['frost'],
     say: { start: 'teacherStart', win: 'teacherWin' },
     moves: [
@@ -894,7 +894,7 @@ FUP.enemies = {
   // Name Jesus's; numbers (a step past the Teacher, Lv 41: 640 / 22 / 12) and lines PLACEHOLDERS.
   lampCrab: {
     name: 'The Lamp Crab', emoji: '🦀', size: 190, sprite: 'lampcrab', mapSprite: 'lampcrab_map',
-    maxHp: 680, atk: 23, def: 13, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 44,
+    maxHp: 550, atk: 19, def: 10.5, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 34,   // v1.75 (plans/LEVELS_1.md): was level 44, HP 680 / ATK 23 / DEF 13
     xp: 1100, coins: 0, boss: false, weak: 'acid', resists: ['fire'],
     say: { start: 'lampCrabStart', win: 'lampCrabWin' },
     moves: [
@@ -942,7 +942,7 @@ FUP.enemies = {
   // One-time fight (stays beaten for that life), no rare drop, no rematch. Numbers (a step past the Lamp Crab, Lv 44) and lines PLACEHOLDERS.
   towerGuardian: {
     name: 'The Tower\'s Guardian', emoji: '🗿', size: 210, sprite: 'towerguardian', mapSprite: 'towerguardian_map',
-    maxHp: 760, atk: 25, def: 14, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, ownLevel: true, level: 48,
+    maxHp: 625, atk: 21, def: 11.5, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, ownLevel: true, level: 38,   // v1.75 (plans/LEVELS_1.md): was level 48, HP 760 / ATK 25 / DEF 14
     xp: 1300, coins: 300, boss: false, weak: 'fire', resists: ['frost'],
     say: { start: 'towerGuardianStart', win: 'towerGuardianWin', counter: 'bigCounter' },
     moves: [
@@ -959,7 +959,7 @@ FUP.enemies = {
   // ITSELF (takes x`takenMult` for `turns` of its moves); Draw pulls it off, then hit hard. One-time fight (gone for that life).
   caveGuardian: {
     name: 'The Cave\'s Guardian', emoji: '🛡️', size: 200, sprite: 'caveguardian', mapSprite: 'caveguardian_map',
-    maxHp: 820, atk: 26, def: 14, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 50,
+    maxHp: 679, atk: 22, def: 11.5, spd: 9, resolve: 0.5, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 40,   // v1.75 (plans/LEVELS_1.md): was level 50, HP 820 / ATK 26 / DEF 14
     xp: 1400, coins: 320, boss: false, weak: 'fire', resists: ['frost'],
     say: { start: 'caveGuardianStart', win: 'caveGuardianWin', counter: 'bigCounter' },
     moves: [
@@ -976,7 +976,7 @@ FUP.enemies = {
   // she collapses into her own fire: the fight ends (you don't land the last blow). Her look: Jesus's sheet. Numbers PLACEHOLDER.
   herDragon: {
     name: 'The Dragon', emoji: '🐉', size: 260, sprite: 'herfight', mapSprite: 'herfight_map',
-    maxHp: 1500, atk: 27, def: 15, spd: 10, resolve: 0.6, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 52,
+    maxHp: 1251, atk: 23, def: 12.5, spd: 10, resolve: 0.6, noCharm: true, noFlee: true, miniBoss: true, questOnly: true, ownLevel: true, level: 42,   // v1.75 (plans/LEVELS_1.md): was level 52, HP 1500 / ATK 27 / DEF 15
     xp: 2000, coins: 0, boss: false, weak: null, resists: ['fire'],
     winTitle: 'SHE FALLS', say: { start: 'herStart', win: 'herWin', counter: 'bigCounter' }, music: 'dragon', startSfx: 'roar',   // (v1.63) her own song and a roar as it starts (placeholders)
     moves: [

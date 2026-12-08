@@ -235,7 +235,7 @@ FUP.raidData = {
   // Map letters as in the raid; q = Store Sentry group, j = Store Spearguard group.
   // ============================================================
   store: {
-    mult: 1.0, level: 30, dropTier: 4,      // the guards are built for Melee ~30 already (data/enemies.js)
+    mult: 0.76, xpMult: 1.0, level: 20, dropTier: 4,      // the guards are built for Melee ~30 (data/enemies.js); v1.75 (plans/LEVELS_1.md): level 30 -> 20, x0.76 to match, same XP
     doorButton: '🗝️ The iron door',
     order: ['storeGuards', 'storeBeams', 'storeLine', 'storeHall', 'storeQuiet'],   // v1.44 (MQ1-B): + the guardian's hall and the quiet room
     rooms: {
@@ -613,7 +613,7 @@ FUP.raidData = {
     hallOrder: ['hallTargets', 'hallRules', 'hallLesson', 'hallTeacher', 'hallAlcove'],   // (v1.50) the practice hall's rooms, in order (its own way in)
     towerOrder: ['towerWard', 'towerGates', 'towerHeavy', 'towerHall', 'towerQuiet'],    // (v1.54) under Ledgerwick's tower, in order (its own way in)
     towerEndLine: 'towerEnd',
-    towerZone: { level: 48, mult: 1.0, dropTier: 4 },   // (v1.54) the tower's guards are built for Melee ~48 already (data/enemies.js)
+    towerZone: { level: 38, mult: 0.83, xpMult: 1.0, dropTier: 4 },   // (v1.54) the tower's guards are built for Melee ~48 (data/enemies.js); v1.75: level 48 -> 38, x0.83 to match, same XP
     towerGrave: { region: 'east', tx: 23, ty: 20 },   // (v1.54) die down there in Normal mode: your grave waits outside the tower
     hallEndLine: 'hallEnd',
     endLine: 'storeEnd',

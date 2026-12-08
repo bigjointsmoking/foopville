@@ -332,7 +332,7 @@ class BattleScene extends Phaser.Scene {
     if (rb.raid) Object.assign(e, (FUP.raidData.raidEnemy || {})[key] || {});
     const own = e.boss || e.ownLevel;   // (v1.24) Gravel-Hand Dunn: his own level, not the area's
     if (mult && mult !== 1 && !own) {
-      for (const k of ['maxHp', 'atk', 'def', 'xp']) if (e[k]) e[k] = Math.round(e[k] * mult);
+      for (const k of ['maxHp', 'atk', 'def', 'xp']) if (e[k]) e[k] = Math.round(e[k] * (k === 'xp' && rb.xpMult ? rb.xpMult : mult));   // (v1.75) xpMult: a re-levelled place keeps its old XP
       e.hp = e.maxHp;
     }
     // Coins: each Forest area has its own coin multiplier (v0.40); the raid uses its normal one. x coinRate (v0.41)

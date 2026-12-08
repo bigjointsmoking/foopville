@@ -46,7 +46,7 @@ FUP.worldData.areas.ridge = {
     '#####...........#########################.....##',
     '################################################',
   ],
-  level: 34, mult: 2.2, coinMult: 3.2,   // PLACEHOLDER numbers (past the Old Quarry)
+  level: 24, mult: 1.8, xpMult: 2.2,   /* v1.75 (plans/LEVELS_1.md): was level 34, mult 2.2; xpMult keeps the old XP */ coinMult: 3.2,   // PLACEHOLDER numbers (past the Old Quarry)
   enemiesPerRun: 9, ingredientsPerRun: 0,
   forageOdds: { Common: 1, Uncommon: 0, Rare: 0 }, forage: [],
   enemyTypes: { cliffShrike: 3, cragLizard: 3, tumbleburr: 2 },

@@ -18,7 +18,7 @@
 window.FUP = window.FUP || {};
 
 FUP.skillData = {
-  maxLevel: 50,
+  maxLevel: 69,   // v1.75 (Jesus 2026-12-08, plans/LEVELS_1.md): was 50. The XP curve is unchanged.
   xpBase: 200,   // was 80 (v0.38)
   xpDoubleEvery: 8,
   xpOffset: 0.85,
@@ -76,7 +76,7 @@ FUP.skillData = {
       guide: () => {
         const G = FUP.gardenData, out = [];
         for (const [id, c] of Object.entries(G.crops)) out.push({ level: c.level, text: `Grow ${FUP.ingredients[id].emoji} ${FUP.ingredients[id].name}` });
-        for (let lv = G.bonusYieldEvery; lv <= FUP.skillData.maxLevel; lv += G.bonusYieldEvery) {
+        for (let lv = G.bonusYieldEvery; lv <= Math.min(FUP.skillData.maxLevel, G.bonusYieldTop || 99); lv += G.bonusYieldEvery) {
           out.push({ level: lv, text: `Harvests give up to ${G.yieldMax + lv / G.bonusYieldEvery} (was ${G.yieldMax + lv / G.bonusYieldEvery - 1})` });
         }
         for (const p of FUP.unlockData.perks.gardening) out.push({ level: p.level, text: `⭐ ${p.name}: ${p.text}` });

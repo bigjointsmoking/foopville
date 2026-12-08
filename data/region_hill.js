@@ -60,7 +60,7 @@ FUP.worldData.areas.hill = {
     '#############.====.###########',
     '##############==##############',
   ],
-  level: 20, mult: 1.6, coinMult: 2.4,   // PLACEHOLDER numbers (a little past the Marsh)
+  level: 16, mult: 1.5, xpMult: 1.6,   /* v1.75 (plans/LEVELS_1.md): was level 20, mult 1.6; xpMult keeps the old XP */ coinMult: 2.4,   // PLACEHOLDER numbers (a little past the Marsh)
   enemiesPerRun: 0, ingredientsPerRun: 0,
   forageOdds: { Common: 1, Uncommon: 0, Rare: 0 }, forage: [],
   enemyTypes: {},

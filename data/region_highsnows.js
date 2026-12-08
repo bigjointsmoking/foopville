@@ -59,7 +59,7 @@ FUP.worldData.areas.highsnows = {
     '###############....==....###############',
     '###################==###################',
   ],
-  level: 21, mult: 1.7, coinMult: 2.5,   // PLACEHOLDER numbers (about the Old Hill Road)
+  level: 16, mult: 1.5, xpMult: 1.7,   /* v1.75 (plans/LEVELS_1.md): was level 21, mult 1.7; xpMult keeps the old XP */ coinMult: 2.5,   // PLACEHOLDER numbers (about the Old Hill Road)
   enemiesPerRun: 9, ingredientsPerRun: 0,
   forageOdds: { Common: 1, Uncommon: 0, Rare: 0 }, forage: [],
   enemyTypes: { ridgeGoat: 3, frostWolverine: 3, highlandEagle: 2 },

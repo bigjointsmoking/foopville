@@ -306,7 +306,7 @@ class RaidScene extends WorldScene {
       this.time.delayedCall(680, () => this.scene.start('Battle', { enemies: foes }));
       return;
     }
-    FUP.run.battle = { index, type: e.type, result: null, mult: D.mult, raid: true, areaLevel: D.level, dropTier: D.dropTier };
+    FUP.run.battle = { index, type: e.type, result: null, mult: D.mult, xpMult: D.xpMult || null, raid: true, areaLevel: D.level, dropTier: D.dropTier };   // (v1.75) xpMult
     this.launch(e.group || [e.type]);
   }
 
@@ -326,7 +326,7 @@ class RaidScene extends WorldScene {
     a.done = true;
     this.leaving = true;
     this.say('raidAmbush');
-    FUP.run.battle = { index: -1, ambush: true, type: 'ambush', result: null, mult: D.mult, raid: true, areaLevel: D.level, dropTier: FUP.raidData.dropTier,
+    FUP.run.battle = { index: -1, ambush: true, type: 'ambush', result: null, mult: D.mult, xpMult: D.xpMult || null, raid: true, areaLevel: D.level, dropTier: FUP.raidData.dropTier,
       gearChanceMult: D.ambush.gearChanceMult, noFleeTurns: D.ambush.noFleeTurns };
     const group = FUP.raid.ambushGroup();
     this.time.delayedCall(500, () => this.launch(group));

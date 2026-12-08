@@ -59,7 +59,7 @@ FUP.unlockData = {
       { level: 36, name: 'Veteran',       text: '+10% max HP', hpPct: 0.10 },
       { level: 43, name: 'Executioner',   text: '+25% damage to enemies under 25% HP', executeBelow: 0.25, executeMult: 1.25 },
       { level: 46, name: 'Unbreakable',   text: 'Once per fight, a killing blow leaves you at 1 HP', unbreakable: 1 },
-      { level: 50, name: 'Mastery',       text: 'Limit bar fills 25% faster', limitRate: 1.25 },
+      { level: 69, name: 'Mastery',       text: 'Limit bar fills 25% faster', limitRate: 1.25 },
     ],
     // Ranged (v1.01, design/combat.md §2). With the slingshots and ranged skills: never more than 5 levels without an unlock.
     ranged: [
@@ -74,7 +74,7 @@ FUP.unlockData = {
       { level: 37, name: 'Sharpshooter',     text: 'Shots: +6% more crit', shotCrit: 0.06 },
       { level: 42, name: 'Piercing',         text: 'Shots ignore 30% of DEF', shotPierce: 0.3 },
       { level: 46, name: 'Double Shot',      text: '15% chance to fire twice for one ammo', doubleShot: 0.15 },
-      { level: 50, name: 'Mastery',          text: 'Back-row enemies take +25% from shots', backBonus: 1.25 },
+      { level: 69, name: 'Mastery',          text: 'Back-row enemies take +25% from shots', backBonus: 1.25 },
     ],
     rizz: [
       { level: 3,  name: 'Smooth Talker',  text: 'Roast lasts 1 turn longer', roastTurns: 1 },
@@ -87,7 +87,7 @@ FUP.unlockData = {
       { level: 38, name: 'Magnetic',       text: 'Charm gives +25% Rizz XP', charmXpMult: 1.25 },
       { level: 42, name: 'Hype Man',       text: 'Hype Yourself lasts 5 turns (was 3)', hypeTurns: 5 },
       // Rizz 46 "Living Legend" (free goblin toll) is in data/forest.js toll.payByRizz
-      { level: 50, name: 'Mastery',        text: 'A successful Roast also lowers DEF', roastDef: 1 },
+      { level: 69, name: 'Mastery',        text: 'A successful Roast also lowers DEF', roastDef: 1 },
     ],
     // Building (design/building.md 7). More unlocks (things to build, repairs) come from data/place.js and later phases.
     building: [
@@ -113,7 +113,7 @@ FUP.unlockData = {
       { level: 40, name: 'Regulars',      text: 'Stall customers pay 5% more', stallPremium: 0.05 },
       { level: 45, name: 'Big Till',      text: 'Tills hold twice as much', tillMult: 2 },
       { level: 50, name: 'Saw speed +20%', text: 'Saw 2 Planks a second at the sawhorse', sawSpeed: 0.2 },
-      { level: 50, name: 'Mastery',       text: 'Paths, fences and hedges are free', freeGround: 1 },
+      { level: 69, name: 'Mastery',       text: 'Paths, fences and hedges are free', freeGround: 1 },
     ],
     // Fishing (design/fishing.md 9). Bait, traps and treasure arrive in later phases.
     fishing: [
@@ -128,7 +128,7 @@ FUP.unlockData = {
       { level: 37, name: 'Double Hook II', text: '20% chance of a second fish', doubleFish: 0.20 },
       { level: 41, name: 'Treasure Nose',  text: 'Treasure 2x as often', treasureMult: 2 },
       { level: 45, name: 'Bait Hoarder',   text: "50% chance bait isn't used up", baitSave: 0.50 },
-      { level: 50, name: 'Mastery',        text: 'A Perfect catch always lands a second fish', perfectDouble: 1 },
+      { level: 69, name: 'Mastery',        text: 'A Perfect catch always lands a second fish', perfectDouble: 1 },
     ],
     gardening: [
       { level: 12, name: 'Green Thumb',    text: '10% chance of +1 on every harvest', bonusYieldChance: 0.10 },

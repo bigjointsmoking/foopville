@@ -46,7 +46,7 @@ FUP.worldData.areas.lamprock = {
     '~~~~~~~~~~~~~~~~~bb~~~~~~~~~~~~~~~~~',
     '~~~~~~~~~~~~~~~~~bb~~~~~~~~~~~~~~~~~',
   ],
-  level: 45, mult: 2.6, coinMult: 3.8,   // PLACEHOLDER numbers
+  level: 35, mult: 2.25, xpMult: 2.6,   /* v1.75 (plans/LEVELS_1.md): was level 45, mult 2.6; xpMult keeps the old XP */ coinMult: 3.8,   // PLACEHOLDER numbers
   enemiesPerRun: 8, ingredientsPerRun: 0,
   forageOdds: { Common: 1, Uncommon: 0, Rare: 0 }, forage: [],
   enemyTypes: { cliffGull: 3, rockCrab: 3, poolLurker: 2 },

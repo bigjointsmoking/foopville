@@ -60,7 +60,7 @@ FUP.worldData.areas.farisle = {
     '~~~~~~~~~~~~~~~~~~~bb~~~~~~~~~~~~~~~~~~~',
     '~~~~~~~~~~~~~~~~~~~bb~~~~~~~~~~~~~~~~~~~',
   ],
-  level: 50, mult: 2.9, coinMult: 4.2,   // PLACEHOLDER numbers
+  level: 40, mult: 2.4, xpMult: 2.9,   /* v1.75 (plans/LEVELS_1.md): was level 50, mult 2.9; xpMult keeps the old XP */ coinMult: 4.2,   // PLACEHOLDER numbers
   enemiesPerRun: 10, ingredientsPerRun: 0,
   forageOdds: { Common: 1, Uncommon: 0, Rare: 0 }, forage: [],
   enemyTypes: { scorchLizard: 3, goldMagpie: 3, caveBat: 2 },

@@ -320,7 +320,7 @@ Object.assign(FUP.questData.quests, {
   // them over, Jesus) stop mid-sentence at an old stone shelter on the Marsh road east; Old Mossback sits in its doorway.
   // The scratched name, then Rowan's family in Ledgerwick (Foop hint 2; they're the eldest's grandchildren). Spots PLACEHOLDERS.
   oldtimer4: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'Letters From the East',
-    req: { skills: { melee: 20 }, facts: { 'quest:oldtimer3': 1 } },
+    req: { skills: { melee: 16 }, facts: { 'quest:oldtimer3': 1 } },   // v1.75: was Melee 20 (plans/LEVELS_1.md)
     text: 'People listen to the Old-timer now. He has a bundle of letters from Gran\'s brother, and they stop in the middle of a sentence.',
     reward: { coins: 500, xp: { melee: 500 } },
     afterGreet: ['The eldest\'s. Gran never said. Maybe she didn\'t know how to.', 'Without a mark on him. I keep looking at that statue.'],
@@ -346,7 +346,7 @@ Object.assign(FUP.questData.quests, {
   // held it first; the Shrine Keeper rises to test you, then kneels toward the Deep Woods. On the bench: Foop hint 3 and the key,
   // on your key ring. (Main Quest 1 "The Quiet Room" is posted here once it's built.) Spots PLACEHOLDERS.
   oldtimer5: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'Where We Kept Things',
-    req: { skills: { melee: 25 }, facts: { 'quest:oldtimer4': 1 } },
+    req: { skills: { melee: 18 }, facts: { 'quest:oldtimer4': 1 } },   // v1.75: was Melee 25 (plans/LEVELS_1.md)
     text: 'The letters repeat the eldest\'s words: someone has to know where we kept things. The Old-timer has stopped calling it a house key.',
     reward: { coins: 1000, xp: { melee: 600 }, keyRing: { granKey: 'Gran\'s Old Key' } },
     afterGreet: ['She didn\'t fall. She flew. Gran watched her go.', 'The key\'s yours now. Don\'t ask me what it opens. I still don\'t know.'],
@@ -372,7 +372,7 @@ Object.assign(FUP.questData.quests, {
   // MQ1-A builds the way in (the iron door) and the store's 3 rooms; MQ1-B adds the boss, the quiet room and the turn-in.
   // ============================================================
   mainQuest1: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Quiet Room',
-    req: { skills: { melee: 30 }, facts: { 'quest:ash5': 1, 'quest:glass5': 1, 'quest:staff5': 1, 'quest:oldtimer5': 1, 'key:granKey': 1 } },
+    req: { skills: { melee: 20 }, facts: { 'quest:ash5': 1, 'quest:glass5': 1, 'quest:staff5': 1, 'quest:oldtimer5': 1, 'key:granKey': 1 } },   // v1.75: was Melee 30 (plans/LEVELS_1.md)
     text: 'The Old-timer has worked out where Gran\'s key goes. He is too old to take it there himself.',
     reward: { coins: 1500, xp: { melee: 1000 } },
     steps: [
@@ -393,7 +393,7 @@ Object.assign(FUP.questData.quests, {
   // Every other line is a STAND-IN (GAME_DESIGN 21 'v1.45').
   //   spare: lost the box (the grave)? The Old-timer has it back, like the other quests' items
   mainQuest2: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'Never Sell It',
-    req: { skills: { melee: 33 }, facts: { 'quest:mainQuest1': 1 } },
+    req: { skills: { melee: 23 }, facts: { 'quest:mainQuest1': 1 } },   // v1.75: was Melee 33 (plans/LEVELS_1.md)
     text: 'The elders split their spell up and hid the pieces. The Old-timer wants the rest of what his family was told to keep found.',
     reward: { coins: 1800, xp: { melee: 1200 } },
     spare: { item: 'iron_box', npc: 'oldtimer', fromStep: 8, untilStep: 9, say: '"Some lad from Three Scales left this on my bench. Said a big man with a bad jaw sent it back. Didn\'t want the trouble." He pushes the box at you. "Neither do I. Go on."' },
@@ -436,7 +436,7 @@ Object.assign(FUP.questData.quests, {
   // then the hut: 3 papers, piece 3, primer page 3 (wording approved: archive/plans-done/MQ3_wording_draft.md, with the narrator's line).
   // The quest name and every other line are STAND-INS (GAME_DESIGN 21 'v1.47').
   mainQuest3: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Lookout',   // [J 2026-12-01] (was the stand-in 'The Lookout Hut')
-    req: { skills: { melee: 36 }, facts: { 'quest:mainQuest2': 1 } },
+    req: { skills: { melee: 26 }, facts: { 'quest:mainQuest2': 1 } },   // v1.75: was Melee 36 (plans/LEVELS_1.md)
     text: 'Two Sealed Pages now. The Old-timer has noticed they hum louder when they\'re close together.',
     reward: { coins: 2200, xp: { melee: 1500 } },
     steps: [
@@ -475,7 +475,7 @@ Object.assign(FUP.questData.quests, {
   // The Leftover King duels you for it (calls the family). Gran's key fits a tiny keyhole in the frame. Approved wording:
   // archive/plans-done/MQ4_wording_draft.md (the margin note, the two letters, primer page 4, the narrator line). Every other line is a STAND-IN.
   mainQuest4: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Portrait',
-    req: { skills: { melee: 39 }, facts: { 'quest:mainQuest3': 1 } },
+    req: { skills: { melee: 29 }, facts: { 'quest:mainQuest3': 1 } },   // v1.75: was Melee 39 (plans/LEVELS_1.md)
     text: 'Three pieces. The Old-timer has read your account of the lookout hut four times and thinks the elders\' log has more to say.',
     reward: { coins: 2600, xp: { melee: 1800 } },
     steps: [
@@ -508,7 +508,7 @@ Object.assign(FUP.questData.quests, {
   // piece 5 behind it; Pip's spark; the Blacksmith gives the staff (data/gear.js elder_staff). Approved wording:
   // archive/plans-done/MQ5_wording_draft.md (the clue, the papers, page five, two narrator lines). Every other line is a STAND-IN.
   mainQuest5: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The First Lesson',
-    req: { skills: { melee: 42 }, facts: { 'quest:mainQuest4': 1 } },
+    req: { skills: { melee: 32 }, facts: { 'quest:mainQuest4': 1 } },   // v1.75: was Melee 42 (plans/LEVELS_1.md)
     text: 'Four pieces, four pages of the elders\' lesson. The Old-timer says a lesson isn\'t much use unread.',
     reward: { coins: 3000, xp: { melee: 2000 } },
     steps: [
@@ -539,7 +539,7 @@ Object.assign(FUP.questData.quests, {
   // the last of her fire shows a moment (cutscene farlight); Gill rows you to Lamp Rock; the lighthouse family; the Lamp Crab;
   // the lamp room: the log, the elders' note, piece 6. Approved wording: archive/plans-done/MQ6_wording_draft.md. Every other line is a STAND-IN.
   mainQuest6: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Far Light',
-    req: { skills: { melee: 45 }, facts: { 'quest:mainQuest5': 1 } },
+    req: { skills: { melee: 35 }, facts: { 'quest:mainQuest5': 1 } },   // v1.75: was Melee 45 (plans/LEVELS_1.md)
     text: 'You can cast now. The Old-timer has been looking at Pip\'s black field for a long time, and so has Pip.',
     reward: { coins: 3400, xp: { melee: 2200 } },
     steps: [
@@ -580,7 +580,7 @@ Object.assign(FUP.questData.quests, {
   // store.towerOrder): Tower Warders, the gate corridor, the Tower Heavy, the tower's guardian (a final exam), the quiet room
   // (the treaty's terms, piece 7), a chute home. Approved wording: archive/plans-done/MQ7_wording_draft.md. Every other line is a STAND-IN.
   mainQuest7: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'What Rowan Kept',
-    req: { skills: { melee: 48 }, facts: { 'quest:mainQuest6': 1 } },
+    req: { skills: { melee: 38 }, facts: { 'quest:mainQuest6': 1 } },   // v1.75: was Melee 48 (plans/LEVELS_1.md)
     text: 'Six pieces. Rowan\'s family in Ledgerwick have written to the Old-timer: they still have the rest of Rowan\'s last letter.',
     reward: { coins: 3800, xp: { melee: 2500 } },
     steps: [
@@ -605,7 +605,7 @@ Object.assign(FUP.questData.quests, {
   // MQ8-A (v1.58) builds up to the climb; the cave's guardian, her fight and the ending come in MQ8-B/C (the event step waits).
   // Approved wording: archive/plans-done/MQ8_wording_draft.md. Every other line is a STAND-IN.
   mainQuest8: { kind: 'story', from: 'oldtimer', difficulty: 'hard', length: 'long', name: 'The Last of It',
-    req: { skills: { melee: 50 }, facts: { 'quest:mainQuest7': 1 } },
+    req: { skills: { melee: 40 }, facts: { 'quest:mainQuest7': 1 } },   // v1.75: was Melee 50 (plans/LEVELS_1.md)
     text: 'Seven pieces, one staff. Whatever the elders were making, the Old-timer thinks it ends with her.',
     reward: { coins: 5000, xp: { melee: 3500 } },   // PLACEHOLDER-ish: Jesus picked "about 5,000 coins + 3,500 Melee XP"
     steps: [

@@ -51,7 +51,7 @@ Object.assign(WorldScene.prototype, {
     this.saveHere();   // closed during the fight = back here, and they jump you again
     this.leaving = true;
     const reg = FUP.world.region(this.f.area), D = FUP.sideRoomData.ambush;
-    FUP.run.battle = { index: -1, side: { tx: r.tx, ty: r.ty }, type: r.foes[0], result: null, mult: this.info.mult, coinMult: this.info.coinMult,
+    FUP.run.battle = { index: -1, side: { tx: r.tx, ty: r.ty }, type: r.foes[0], result: null, mult: this.info.mult, xpMult: this.info.xpMult || null, coinMult: this.info.coinMult,
       areaLevel: this.info.level, dropTier: (reg && reg.dropTier) || 1, surprise: 'ambush', gearChanceMult: D.gearChanceMult };
     this.say('sideAmbush');
     FUP.audio.sfx('ambush');

@@ -55,7 +55,7 @@ FUP.worldData.areas.quarry = {
     '##############====############',
     '##############==##############',
   ],
-  level: 28, mult: 1.9, coinMult: 2.8,   // PLACEHOLDER numbers (past the Old Hill Road)
+  level: 19, mult: 1.6, xpMult: 1.9,   /* v1.75 (plans/LEVELS_1.md): was level 28, mult 1.9; xpMult keeps the old XP */ coinMult: 2.8,   // PLACEHOLDER numbers (past the Old Hill Road)
   enemiesPerRun: 0, ingredientsPerRun: 0,   // Jesus: only the boss lives here
   forageOdds: { Common: 1, Uncommon: 0, Rare: 0 }, forage: [],
   enemyTypes: {},

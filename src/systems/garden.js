@@ -163,7 +163,7 @@ FUP.garden = {
   },
   maxYield(level = FUP.skills.level('gardening')) {
     const G = FUP.gardenData;
-    return G.yieldMax + Math.floor(level / G.bonusYieldEvery);
+    return G.yieldMax + Math.floor(Math.min(level, G.bonusYieldTop || level) / G.bonusYieldEvery);   // (v1.75) capped at bonusYieldTop
   },
   // Seeds in your pouch (any you have at least one of).
   seedIds() { return Object.keys(FUP.gardenData.crops).filter(id => this.seedCount(id) > 0); },

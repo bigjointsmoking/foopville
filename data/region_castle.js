@@ -60,7 +60,7 @@ FUP.worldData.areas.castle = {
     '########################==########################',
     '########################==########################',
   ],
-  level: 42, mult: 2.5, coinMult: 3.6,   // PLACEHOLDER numbers (past Windy Ridge)
+  level: 32, mult: 2.1, xpMult: 2.5,   /* v1.75 (plans/LEVELS_1.md): was level 42, mult 2.5; xpMult keeps the old XP */ coinMult: 3.6,   // PLACEHOLDER numbers (past Windy Ridge)
   enemiesPerRun: 10, ingredientsPerRun: 0,
   forageOdds: { Common: 1, Uncommon: 0, Rare: 0 }, forage: [],
   enemyTypes: { cellarRat: 4, towerCrow: 3, hollowArmour: 3 },

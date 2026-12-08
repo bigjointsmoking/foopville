@@ -52,6 +52,7 @@ FUP.gardenData = {
   yieldMin: 1,   // v0.86 balance pass (Jesus): was 2-4, farming out-earned fighting
   yieldMax: 3,
   bonusYieldEvery: 10,
+  bonusYieldTop: 50,   // (v1.75) the +1s stop here (the cap went up to 69; nothing new above 50 yet)
 
   // Crops: which ingredients you can grow, from which Gardening level,
   // how long they take in real time (all 3 stages, at Gardening 1), the XP,
