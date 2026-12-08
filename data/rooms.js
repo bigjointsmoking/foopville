@@ -40,8 +40,8 @@ FUP.roomData = {
                 pots: 4,
                 fixtures: [{ id: 'pots', tx: 2, ty: 1, w: 6, h: 1, emoji: '🪴', act: 'greenhouse', label: '🪴 Pots' }] },
     cellar:   { name: 'Root Cellar', emoji: '🧺', level: 26, cost: { coins: 16000, items: { plank: 40 } },
-                blurb: 'Holds 6 dishes. 1 real day: +1 star. 3 days: +1 more. Forget them 7 days: Suspicious Leftovers.',
-                holds: 6, starDays: [1, 3], spoilDays: 7,
+                blurb: 'Holds 6 dishes. 1 real day: +1 star, 3 days: +1 more (each star +20% healing and price). Forget them 7 days: Suspicious Leftovers.',
+                holds: 6, starDays: [1, 3], spoilDays: 7, starBoost: 0.2,   // (v1.71, Jesus) each star gained here: +20% healing and sell price (only cellar stars count)
                 fixtures: [{ id: 'racks', tx: 2, ty: 0, w: 6, h: 1, emoji: '🧺', act: 'cellar', label: '🧺 Cellar shelves' }] },
     maproom:  { name: 'Map Room', emoji: '🗺️', level: 30, cost: { coins: 20000, items: { plank: 50 } },
                 blurb: 'A big table map of every place you\'ve been: scrap piles, traps, what\'s new. No travel.',

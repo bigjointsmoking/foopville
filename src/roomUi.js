@@ -163,12 +163,12 @@ FUP.roomUi = {
   cellar(scene) {
     const R = FUP.rooms, run = FUP.run;
     this.window(scene, '🧺 ROOT CELLAR', a => {
-      a.text(40, 64, `Holds ${R.cellarHolds()}. +1 star after ${R.starDays()[0]} real day, another after ${R.starDays()[1]}. Forgotten ${R.spoilDays()} days: Suspicious Leftovers.`, 12, a.c.dim, { wordWrap: { width: a.W - 200 } });
+      a.text(40, 64, `Holds ${R.cellarHolds()}. +1 star after ${R.starDays()[0]} real day, another after ${R.starDays()[1]}: each star +${Math.round(FUP.roomData.rooms.cellar.starBoost * 100)}% healing and price. Forgotten ${R.spoilDays()} days: Suspicious Leftovers.`, 12, a.c.dim, { wordWrap: { width: a.W - 200 } });
       const LX = 40, RX = a.W / 2 + 10, CW = a.W / 2 - 60;
       a.text(LX, 96, `ON THE SHELVES  ${R.state.cellar.length}/${R.cellarHolds()}`, 14, a.c.accent, { fontStyle: '700' });
       R.state.cellar.forEach((cd, i) => {
         const d = R.cellarDish(cd), age = R.days(cd);
-        a.btn(LX, 120 + i * 30, CW, 26, `${d.name} (${d.tier})  ·  ${age < 1 ? Math.floor(age * 24) + ' h' : Math.floor(age) + ' d'}`, () => { if (!R.takeOut(i)) a.note('No room in your backpack.', true); else a.note(''); }, { size: 12 });
+        a.btn(LX, 120 + i * 30, CW, 26, `${d.name} (${d.tier})${d.aged ? ` +${Math.round(d.aged * FUP.roomData.rooms.cellar.starBoost * 100)}%` : ''}  ·  ${age < 1 ? Math.floor(age * 24) + ' h' : Math.floor(age) + ' d'}`, () => { if (!R.takeOut(i)) a.note('No room in your backpack.', true); else a.note(''); }, { size: 12 });
       });
       a.text(RX, 96, 'YOUR BACKPACK', 14, a.c.accent, { fontStyle: '700' });
       const full = R.state.cellar.length >= R.cellarHolds();

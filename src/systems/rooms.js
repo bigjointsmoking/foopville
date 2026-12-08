@@ -154,8 +154,17 @@ FUP.rooms = {
       return { name: L.name, emoji: L.emoji, tier: t0.name, tierColor: t0.color, sprite: 'dish_burnt', ids: (c.dish.ids || []).slice(), method: c.dish.method,
         burnt: true, inedible: true, heal: 0, buffs: [], resists: [], throwDamage: 1, element: 'Blunt', elementFrom: null, sell: L.sell };
     }
-    const d = { ...c.dish }, stars = Math.min(5, FUP.cooking.stars(d.tier) + this.starsAdded(c)), t = FUP.cooking.tierForStars(stars);
+    // (v1.71, Jesus: "make stars count") each star gained here: +20% healing and sell price, from the dish's
+    // first price (so taking it out and putting it back never stacks past the cellar's 2 stars). 5 stars at most.
+    const d = { ...c.dish }, prev = d.aged || 0, now = FUP.cooking.stars(d.tier);
+    const add = Math.max(0, Math.min(this.starsAdded(c), this.starDays().length - prev, 5 - now));
+    if (!add) return d;
+    const t = FUP.cooking.tierForStars(now + add), boost = this.def('cellar').starBoost;
+    if (d.baseHeal === undefined) { d.baseHeal = d.heal || 0; d.baseSell = d.sell; }
+    d.aged = prev + add;
     d.tier = t.name; d.tierColor = t.color;
+    d.heal = Math.round(d.baseHeal * (1 + boost * d.aged));
+    if (d.baseSell !== undefined) d.sell = Math.round(d.baseSell * (1 + boost * d.aged));
     return d;
   },
   // Cellar -> backpack (needs room)
