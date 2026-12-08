@@ -115,7 +115,7 @@ FUP.skillData = {
           { level: M.hype.level, text: `${M.hype.emoji} ${M.hype.name}: your ATK +${pct(M.hype.atkMult - 1)} for ${M.hype.turns} turns` },
           // (v1.78, plans/RIZZ_R1.md) the new tricks and Talk Past
           { level: M.heckle.level, text: `${M.heckle.emoji} ${M.heckle.name}: an enemy's DEF -${pct(1 - M.heckle.defMult)} for ${M.heckle.turns} turns (works on bosses)` },
-          { level: M.holdThought.level, text: `${M.holdThought.emoji} ${M.holdThought.name}: a boss about to do its big move loses that turn (once a fight)` },
+          { level: M.holdThought.level, text: `${M.holdThought.emoji} ${M.holdThought.name}: use it while a boss winds up a big move and it loses that turn (once a fight)` },
           { level: M.distract.level, text: `${M.distract.emoji} ${M.distract.name}: the enemy's next attack misses ${pct(M.distract.missChance)} of the time (bosses: once a fight)` },
           { level: U.talkPast.level, text: '😎 Talk Past: walk past a map enemy without a fight (your Rizz must be at least the place\'s level)' },
           { level: M.charmMiniBoss.level, text: '💕 Charm works on mini-bosses (not real bosses)' },

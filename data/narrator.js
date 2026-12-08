@@ -64,7 +64,7 @@ FUP.narrator = {
   // (v1.78, plans/RIZZ_R1.md) the new Rizz tricks (PLACEHOLDER wording)
   heckleWin: ['You heckle the {enemy}. Its guard drops along with its self-esteem.', 'The {enemy} is too busy being offended to defend itself.'],
   holdWin: ['"Hold that thought." The {enemy} actually stops to think. A first.'],
-  holdSkip: ['The {enemy} is still holding that thought. It\'s heavy.'],
+  holdMiss: ['"Hold that thought." The {enemy} wasn\'t having one. Timing, they call it.'],   // (v1.79) used when it wasn't winding up
   distractWin: ['You point behind the {enemy}. It looks. Every time.'],
   distractMiss: ['The {enemy} swings at where you were a moment ago. Embarrassing for both of you.'],
   crowdLeave: ['The {enemy} leaves, and its friends follow. Peer pressure, finally on your side.'],

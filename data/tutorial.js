@@ -178,12 +178,12 @@ FUP.tutorialData = {
     biscuit: { name: 'Practice Biscuit', emoji: '🍪', tier: 'Edible', heal: 6, throwDamage: 4, element: 'blunt', practice: true },
     pressLabel: { attack: 'Press ATTACK', skills: 'Press SKILLS, then your Special', defend: 'Press DEFEND', rizz: 'Press RIZZ, then ROAST', eat: 'Press EAT, then a biscuit', throw: 'Press THROW, then a biscuit', flee: 'Press FLEE' },
     steps: [
-      { text: 'Time\'s stopped, recruit. Bottom left: your HP, TURN, LIMIT and FOCUS bars. Over the dummy: its HP and turn bar. Turn bars fill on their own; when yours is full, pick a move.' },
+      { text: 'Time\'s stopped, recruit. Bottom left: your HP, TURN, LIMIT and FOCUS bars. Over the dummy: its HP. Your TURN bar fills on its own; when it\'s full, pick a move. The dummy has one too. You just can\'t see it.' },
       { press: 'attack', text: 'ATTACK: a plain hit. Every hit that lands builds Focus. Hit it.',
         done: 'FOCUS went up. Getting hit builds it too.' },
       { press: 'skills', allow: ['skills', 'skill'], text: 'SKILLS: weapon moves paid with Focus. Your {special} costs {cost}. Press Skills, then {special}. More unlock with Melee levels.',
         done: 'Use your Special whenever Focus allows.' },
-      { press: 'defend', enemyHits: true, text: 'The icon over the dummy shows its next move: a hit. DEFEND softens it. Press it and watch.',
+      { press: 'defend', enemyHits: true, text: 'Nobody announces what they\'ll do next. Watch them. DEFEND softens a hit. Press it and watch.',
         done: 'When the dummy winds up, press DEFEND just before the hit lands: a Perfect Block. No damage, and a free hit back.' },   // v1.67
       { press: 'rizz', allow: ['rizz', 'roast'], text: 'RIZZ: talk, don\'t hit. Charm makes an enemy leave (not bosses); Roast lowers its attack. Fail and it gets angry. Press Rizz, then Roast.',
         done: 'Your Rizz level decides the odds. Roasting a dummy: a new low.' },

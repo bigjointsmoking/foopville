@@ -200,7 +200,7 @@ class BattleScene extends Phaser.Scene {
       e.gauge = Math.min(100, e.gauge + C.turnFill(e) * dt);
       if (e.gauge >= 100 && !this.someoneWinding() && this.elapsed - (this.lastEnemyAct || -99) >= FUP.balance.enemyTurnGap) {
         this.lastEnemyAct = this.elapsed;
-        if (FUP.guard.isBig(e.nextMove) && !e.holdSkip) this.startWindUp(e);   // (v1.78) held: it loses the turn, no wind-up
+        if (FUP.guard.isBig(e.nextMove)) this.startWindUp(e);
         else this.enemyAct(e);
       }
     }
@@ -427,10 +427,6 @@ class BattleScene extends Phaser.Scene {
     this.showBar = FUP.ui.autoHide(this, [bar, this.narratorText]);
     ui.muteButton(this, W - 36, 41);
 
-    // Boss phase banner
-    this.phaseText = ui.text(this, 660, 86, '', 15, FUP.look.hex('p2'), { fontStyle: '700', stroke: FUP.ui.colors.stroke, strokeThickness: 4 }).setOrigin(0.5).setDepth(401);
-    // The Guardian's Last Warning countdown (BattleSkills.js), top left so it doesn't hide his tells
-    this.noticeLabel = ui.text(this, 24, 84, '', 15, c.crit, { fontStyle: '700', stroke: FUP.ui.colors.stroke, strokeThickness: 4, wordWrap: { width: 330 } }).setDepth(401);
 
     // Bottom panel
     FUP.ui.panel(this, 0, 420, W, 180, 'panel').setDepth(400);
@@ -483,12 +479,10 @@ class BattleScene extends Phaser.Scene {
       if (e.gone) continue;
       const src = e.fake && boss ? boss : e;
       e.hpBar.set(src.hp / src.maxHp);
-      e.atbBar.set(Math.min(1, src.gauge / 100));
-      const tells = FUP.tells.on(), hideBig = !tells && FUP.guard.isBig(src.nextMove);   // (v1.68) Show tells OFF: no big-move warning, no enemy turn bars
-      e.atbBar.bg.setVisible(tells); e.atbBar.fill.setVisible(tells);
-      e.tellText.setText(src.nextMove && !hideBig ? `${src.nextMove.tell} ${src.nextMove.tellText}` : '');
-      e.tellText.setVisible(!!e.tellText.text);
-      if (src.nextMove !== e._heardMove) { e._heardMove = src.nextMove; if (tells && !e.fake && src.nextMove && (src.nextMove.power || 0) >= FUP.audioData.bigMovePower) FUP.audio.sfx('windup'); }   // (v1.63) a warning as a big move's tell goes up
+      // (v1.79, Jesus: "the player has to figure it out") no move hints: no next-move text, no enemy turn bars,
+      // no early warning sound. Only the wind-up pose and its voice (startWindUp) give a big move away.
+      e.atbBar.bg.setVisible(false); e.atbBar.fill.setVisible(false);
+      e.tellText.setVisible(false);
       const buffs = src.buffs.map(b => b.label).join(', ');
       const flags = this.enemyFlags(src);
       const tag = e.fake ? '' : FUP.rizz.tag(e.key);   // (v1.72) its temperament, ??? until you know it
@@ -497,8 +491,7 @@ class BattleScene extends Phaser.Scene {
       if (e.markIcon) { const mk = src.mark && FUP.magicData.marks && FUP.magicData.marks[src.mark.element]; e.markIcon.setText(mk ? mk.emoji : ''); }   // (v1.73)
       e.nameText.setColor(e === t ? c.accent : c.dim);
     }
-    this.phaseText.setText(boss ? `PHASE ${boss.phase + 1} · ${boss.bossRules.phases[boss.phase].name.toUpperCase()}` : '');
-    this.noticeLabel.setText(this.noticeText(boss));
+    // (v1.79) no phase name and no Last Warning countdown on screen (the narrator still talks)
 
     const s = Math.floor(this.elapsed);
     this.timerText.setText(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
@@ -1071,10 +1064,10 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     return Math.min(0.95, (this.rizzOdds(kind, e) + (this.player.rizzNext || 0)) * this.deductMult);
   }
   // (v1.78) Why Hold That Thought can't be used on this enemy right now ('' = it can)
+  // (v1.79) No hint about its moves: the button looks the same whether or not the boss is winding up.
   holdWhy(e) {
     if (this.holdUsed) return 'used';
     if (!e || !e.boss || e.fake) return 'bosses';
-    if (!FUP.guard.isBig(e.nextMove) || e.holdSkip) return 'no big move';
     return '';
   }
 
@@ -1094,10 +1087,14 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
       this.player.rizzNext = 0;   // Distraction's bonus is used up
       if (Math.random() < chance) {
         const crowd = U.perkSum('rizzFocus');   // Crowd Pleaser: +Focus for every Rizz move that works
-        if (crowd) this.addFocus(crowd);
-        if (kind === 'hold') {
+        if (crowd && !(kind === 'hold' && !e.windUntil)) this.addFocus(crowd);
+        if (kind === 'hold' && !e.windUntil) {
+          // (v1.79, Jesus) not winding up a big move: the turn is wasted, try again later
+          this.say('holdMiss', { enemy: e.name });
+          FUP.audio.sfx('boo');
+        } else if (kind === 'hold') {
           this.holdUsed = true;
-          e.holdSkip = true;   // its next turn is lost (same big move after that)
+          this.endWindUp(e); e.gauge = 0;   // it loses this turn; the same big move comes next time
           this.popup(e.view, M.holdThought.emoji + ' WAIT', 'info');
           this.say('holdWin', { enemy: e.name });
           FUP.audio.sfx('charm');
@@ -1435,13 +1432,11 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     if (e.begSkip) { e.begSkip = false; this.popup(e.view, '🙏', 'info', -40); C.tickBuffs(e); return; }   // (v1.68) BEGS: skips this attack (same move next time)
     if (e.chokeSkip) { e.chokeSkip = false; this.popup(e.view, '😷', 'info', -40); C.tickBuffs(e); return; }   // (v1.73) Bad Smoke: it chokes, skips this attack
     if (e.flusterSkip) { e.flusterSkip = false; this.popup(e.view, '😳', 'info', -40); C.tickBuffs(e); return; }   // (v1.72) FLUSTERED by a failed Charm: skips this attack
-    if (e.holdSkip) { e.holdSkip = false; this.popup(e.view, FUP.unlockData.rizzMoves.holdThought.emoji, 'info', -40); this.say('holdSkip', { enemy: e.name }); C.tickBuffs(e); return; }   // (v1.78) Hold That Thought: loses this turn, same big move next time
     FUP.anim.once(e.pic, 'attack');
     if (!wound) FUP.audio.voice(e.key, 'a');   // (v1.63) its own voice as it attacks
     // Confused (Rubber Chicken's SQUEAK): this move hits itself instead
     if (e.confused && e.boss && FUP.balance.bossConfuse.skip) {   // v1.01: a confused boss loses its move instead of hitting itself
       e.confused = false;
-      this.moveCallout(e, 'Confused');
       this.popup(e.view, 'SKIPS ITS MOVE', 'info', -40);
       this.say('bossConfused', { enemy: e.name });
       e.movesDone++;
@@ -1451,7 +1446,6 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     }
     if (e.confused) {
       e.confused = false;
-      this.moveCallout(e, 'Confused');
       e.formation = false;   // a confused signaller forgets the formation
       const r = C.damage(e, e, this.weapon.special.confusePower || 0.8);
       this.applyDamage(e, r.amount);
@@ -1465,8 +1459,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
       if (!this.over && !e.gone) this.planMove(e);
       return;
     }
-    this.lunge(e.view, -1);
-    this.moveCallout(e, m.name);
+    this.lunge(e.view, -1);   // (v1.79) no move name as it lands (like FF7)
 
     if (this.actSignature(e, m)) {
       // handled: ledger, stance, audit, formation, bodyguard, eating your snack, Last Warning
@@ -1579,11 +1572,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     const AS = e.bossRules.associates;   // the Senior Partner calls in his associates (v0.93)
     if (AS && phase === AS.phase) AS.foes.forEach((k, i) => this.time.delayedCall(300 + i * 250, () => { if (!this.over) { this.spawnEnemy(k, { associate: true }); FUP.audio.sfx('summon'); } }));
     FUP.audio.sfx('phase');
-    const banner = FUP.ui.text(this, 450, 230, `PHASE ${phase + 1}\n${phases[phase].name.toUpperCase()}`, 44, FUP.look.hex('p2'), {
-      fontStyle: '700', stroke: FUP.ui.colors.stroke, strokeThickness: 8, align: 'center',
-    }).setOrigin(0.5).setDepth(470).setScale(0.5);
-    this.tweens.add({ targets: banner, scale: 1, duration: 300, ease: 'Back.easeOut' });
-    this.tweens.add({ targets: banner, alpha: 0, delay: 1400, duration: 500, onComplete: () => banner.destroy() });
+    // (v1.79) no PHASE banner: the flash, the shake, the sound and the narrator show the change
   }
 
   // ---------- Fever Dream ----------

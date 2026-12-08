@@ -35,7 +35,7 @@ FUP.unlockData = {
     // ---- (v1.78, plans/RIZZ_R1.md, Jesus 2026-12-08) new fight tricks. Numbers are PLACEHOLDERS ----
     // Heckle: rolls like Roast (fail = Enraged). Lowers DEF; works on bosses. Again = its turns start over.
     heckle: { level: 8, name: 'Heckle', emoji: '🗯️', defMult: 0.80, turns: 3 },
-    // Hold That Thought: always works. Only on a boss whose next move is a big one. It loses that turn. Once a fight.
+    // Hold That Thought: bosses only. During a big move's wind-up it loses that turn (once a fight); any other time the turn is wasted (v1.79).
     holdThought: { level: 22, name: 'Hold That Thought', emoji: '✋' },
     // Distract: always works. The target's next attack misses this often. Bosses: once a fight.
     distract: { level: 40, name: 'Distract', emoji: '🪀', missChance: 0.50 },

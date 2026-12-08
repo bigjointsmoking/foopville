@@ -133,22 +133,9 @@ window.FUP = window.FUP || {};
       const update = () => { if (t.active) t.setText(icon()); };
       FUP.audio.onMuteChange = update;
       scene.events.once('shutdown', () => { if (FUP.audio.onMuteChange === update) FUP.audio.onMuteChange = null; });
-      FUP.ui.tellsButton(scene, x - 34, y, fixed);   // (v1.68) the Show tells switch sits beside it on every screen
       return t;
     },
 
-    // (v1.68) 👁️ = Show tells ON, 🙈 = OFF (src/systems/tells.js). One tap switches it.
-    tellsButton(scene, x, y, fixed = false) {
-      const icon = () => FUP.tells.on() ? '👁️' : '🙈';
-      const t = scene.add.text(x, y, icon(), { fontSize: '20px' }).setOrigin(0.5).setDepth(20000)
-        .setInteractive({ useHandCursor: true });
-      if (fixed) t.setScrollFactor(0);
-      t.on('pointerdown', () => { FUP.tells.toggle(); FUP.audio.sfx('click'); });
-      const update = () => { if (t.active) t.setText(icon()); };
-      FUP.tells.onChange = update;
-      scene.events.once('shutdown', () => { if (FUP.tells.onChange === update) FUP.tells.onChange = null; });
-      return t;
-    },
 
     // The picture key for an ingredient id, or for a cooked dish.
     ingKey(id) { return 'ing_' + id; },
