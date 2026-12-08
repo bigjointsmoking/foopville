@@ -351,7 +351,7 @@ FUP.quests = {
     }
     if (!st || !st.search) return { ok: false, line: '' };
     if (st.when && FUP.clock && FUP.clock.phase().id !== st.when) return { ok: false, line: st.notYet || 'Nothing here. Not now, anyway.' };
-    if (st.needStaff && FUP.magic && FUP.magic.bare()) return { ok: false, line: st.notYet || 'You\'ll need the staff for this.' };   // (v1.59) her: the staff in your ranged slot
+    if (st.needStaff && FUP.magic && FUP.magic.bare()) return { ok: false, line: st.notYet || 'You\'ll need the staff for this.' };   // (v1.59) her: the staff in your staff slot
     if (st.need) {   // (v1.13) things you must carry here; `take` uses them up (the Glass line's lump at the forge)
       const short = Object.entries(st.need).filter(([k, n]) => this.have(k) < n);
       if (short.length) return { ok: false, line: st.notYet || `Bring the ${short.map(([k]) => FUP.ingredients[k].name).join(' and ')}.` };

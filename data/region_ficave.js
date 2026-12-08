@@ -1,7 +1,7 @@
 // ============================================================
 // HER CAVE — inside the cave at the top of The Far Isle (v1.59, plans/MQ8.md MQ8-B; Main Quest 8 "The Last of It").
 // Jesus's picks (2026-12-06): a small cave you walk into: piles of gold, warm light, and her lying on the gold at the back.
-// Walk up to her (with the staff in your ranged slot) and the meeting plays, then the fight. No creatures in here.
+// Walk up to her (with the staff in your staff slot) and the meeting plays, then the fight. No creatures in here.
 // The way in: the cave mouth on The Far Isle (18,5), open once the cave's guardian is down; the way out: the bottom (12,16; the opening at row 17 doesn't lead anywhere: no walking links).
 //
 // MAP KEY:  #  cave rock (can't walk)   X  a heap of her gold (can't walk; a gold picture stands on it)   .  cave floor   =  the worn path

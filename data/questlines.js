@@ -623,8 +623,8 @@ Object.assign(FUP.questData.quests, {
         log: 'The elders left a guardian at her cave to warn people off. It\'s down. The way in is open.',
         give: { fact: 'farisle:guardianDown' } },
       { search: { region: 'ficave', tx: 13, ty: 5, name: 'her', label: '🐉 Walk up to her', icon: '🐉' }, needStaff: true,
-        notYet: 'She\'s right there, watching you. Whatever the elders made, it\'s in the staff, and the staff isn\'t in your hands. (Put the staff in your ranged slot.)',   // STAND-IN
-        goal: 'Go into the cave and walk up to her (with the staff in your ranged slot)', log: 'You found her in the cave, on all the gold. You raised the staff.',
+        notYet: 'She\'s right there, watching you. Whatever the elders made, it\'s in the staff, and the staff isn\'t in your hands. (Put the staff in your staff slot.)',   // STAND-IN
+        goal: 'Go into the cave and walk up to her (with the staff in your staff slot)', log: 'You found her in the cave, on all the gold. You raised the staff.',
         give: { fact: 'ficave:met' },
         say: 'Gold. More gold than the village has ever seen, piled up like a bed. And on it, her. She doesn\'t move. She just looks at you. Like she\'s waiting for someone. You raise the staff and cast. A flash.' },
       { fight: { region: 'ficave', tx: 13, ty: 6, enemy: 'herDragon', name: 'the dragon' },
@@ -637,7 +637,7 @@ Object.assign(FUP.questData.quests, {
 
   // v1.61 (plans/AD.md AD-1, story/MAIN_QUEST_LINE.md 2d): after the dragon, quest 1 of 3, "Everyone on the Hill" (Jesus, 2026-12-06).
   // The Old-timer: the village has to hear it from her. You ask 8 villagers, then everyone meets at Foop's statue on Founder's Hill;
-  // with Vessa's Staff in your ranged slot you raise it and she speaks to them (cutscene `hill`). Afterwards each of the 8 has a
+  // with Vessa's Staff in your staff slot you raise it and she speaks to them (cutscene `hill`). Afterwards each of the 8 has a
   // reaction line (`reactions`: joins their greetings, src/scenes/VillagePanels.js). Approved wording: archive/plans-done/AD1_wording_draft.md.
   // Journal (`log`) lines, goals, the button label and the line after the cutscene are STAND-INS.
   after1: { kind: 'story', from: 'oldtimer', difficulty: 'easy', length: 'medium', name: 'Everyone on the Hill',
@@ -669,8 +669,8 @@ Object.assign(FUP.questData.quests, {
         },
         goal: 'Ask the village to come to Foop\'s statue', log: 'Everyone said yes, each in their own way. They\'re gathering at Foop\'s statue on Founder\'s Hill.' },
       { search: { region: 'village', tx: 17, ty: 29, name: 'the statue', label: '🪄 Raise the staff', icon: '🪄' }, needStaff: true,
-        notYet: 'Everyone\'s here, looking at you. You\'ve got nothing to raise. (Put Vessa\'s Staff in your ranged slot.)',   // approved
-        cutscene: 'hill', goal: 'Meet everyone at Foop\'s statue on Founder\'s Hill (with Vessa\'s Staff in your ranged slot)',
+        notYet: 'Everyone\'s here, looking at you. You\'ve got nothing to raise. (Put Vessa\'s Staff in your staff slot.)',   // approved
+        cutscene: 'hill', goal: 'Meet everyone at Foop\'s statue on Founder\'s Hill (with Vessa\'s Staff in your staff slot)',
         log: 'On Founder\'s Hill, in front of everyone, you raised the staff. She told them herself. She said sorry.',
         say: 'The village goes home in ones and twos. Nobody looks up at the statue on the way past.' },   // STAND-IN
       { talk: 'oldtimer', goal: 'Go back to the Old-timer', log: 'The Old-timer was on the hill too, at the back. He paid you.',

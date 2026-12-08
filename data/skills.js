@@ -141,7 +141,7 @@ FUP.skillData = {
   // Magic (v1.51, data/magic.js): unlocks in Main Quest 5 (fact magic:learned); the staff from the Blacksmith; spells under ✨ Cast
   S.magic    = { order: 3, get built() { return !!(FUP.facts && FUP.magicData && FUP.facts.has(FUP.magicData.fact)); }, combat: true, name: 'Magic', emoji: '✨', color: N('p1'),
     everyLevel: () => FUP.magicData ? `Every level: +${FUP.magicData.atkPerLvl} Magic ATK.` : notYet, guide: () => !FUP.magicData ? perkGuide('magic')() : [
-      { level: 1, text: '🪄 Wear: The Elders\' Staff (the ranged slot: staff OR slingshot)' },
+      { level: 1, text: '🪄 Wear: The Elders\' Staff (its own staff slot)' },
       ...FUP.magicData.spells.map(s => ({ level: s.level, text: `${s.emoji} Spell: ${s.name}: ${s.desc} (${s.focus} Focus)` })),
       ...perkGuide('magic')(),
     ] };

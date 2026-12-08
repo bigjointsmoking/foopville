@@ -93,7 +93,7 @@ FUP.gearData = {
     sling_1: { slot: 'ranged', tier: 1, name: 'Forked Stick',          emoji: '🪃', stats: { ratk: 2 },  price: 150 },
     sling_2: { slot: 'ranged', tier: 2, name: 'Proper Slingshot',      emoji: '🎯', stats: { ratk: 4 },  price: 480,  req: { skills: { ranged: 10 } } },
     sling_3: { slot: 'ranged', tier: 3, name: 'Wrist Rocket of Regret', emoji: '🎯', stats: { ratk: 7 },  price: 1320, req: { skills: { ranged: 20 } } },
-    // v1.51 (plans/MQ5.md, Main Quest 5): the elders' staff, from the Blacksmith. The ranged slot: staff OR slingshot. Not sold.
+    // v1.51 (plans/MQ5.md, Main Quest 5): the elders' staff, from the Blacksmith. Its own staff slot (v1.74; was the ranged slot). Not sold.
     elder_staff: { slot: 'staff', tier: 3, quest: true, staff: true, name: 'The Elders\' Staff', emoji: '🪄', stats: { matk: 8 }, price: 0 },   // Magic ATK PLACEHOLDER
     // (v1.60, plans/MQ8.md MQ8-C) the staff after the ending: part of her is in it and she speaks through it (data/narrator.js vessa_*). A bit stronger (Jesus).
     vessa_staff: { slot: 'staff', tier: 3, quest: true, staff: true, name: 'Vessa\'s Staff', emoji: '🪄', stats: { matk: 11 }, price: 0 },   // Magic ATK PLACEHOLDER
