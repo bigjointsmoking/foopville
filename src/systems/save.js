@@ -261,6 +261,13 @@ FUP.save.slot = FUP.save.lastSlot();   // (v1.20) start on whoever played last
     reset: () => FUP.stall.reset(),
   });
 
+  // (v1.69) the sawmill: Bark, Planks waiting, upgrades
+  S.register('sawmill', {
+    get: () => FUP.sawmill.state,
+    set(d) { FUP.sawmill.state = { byUid: copy(d.byUid || {}) }; },
+    reset: () => FUP.sawmill.reset(),
+  });
+
   S.register('repairs', {
     get: () => FUP.repairs.state,
     set(d) { FUP.repairs.state = { wishDay: d.wishDay || 0, working: d.working || null, market: d.market ? JSON.parse(JSON.stringify(d.market)) : null }; },

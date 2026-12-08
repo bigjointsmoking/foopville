@@ -48,6 +48,8 @@ FUP.place = {
 
   // ---------- Planks (the sawhorse next to the Carpenter) ----------
   plankBark() { return FUP.unlocks.perkBest('plankBark', FUP.placeData.plankBark); },
+  // (v1.69) seconds per plank at the sawhorse: +20% speed at Building 10/20/30/40/50 (1 s -> 0.5 s)
+  sawSeconds() { return FUP.placeData.sawSeconds / (1 + FUP.unlocks.perkSum('sawSpeed')); },
   // 'ok' | 'noBark' | 'full'
   canSaw() {
     if (!FUP.req.canPay({ items: { bark: this.plankBark() } })) return 'noBark';
@@ -192,6 +194,7 @@ FUP.place = {
     this.refused = this.takeBlock(uid);
     if (this.refused) return false;
     if (this.item(p.item).stall && FUP.stall && !FUP.stall.closeDown(uid)) return false;   // its dishes and coins come back to you; no room = it stays
+    if (this.item(p.item).sawmill && FUP.sawmill && !FUP.sawmill.closeDown(uid)) { this.refused = 'sawmillNoRoom'; return false; }   // (v1.69) its Planks and Bark come back to you; Bark that doesn't fit = it stays
     this.state.placed = this.state.placed.filter(q => q !== p);
     this.state.owned[p.item] = this.ownedCount(p.item) + 1;
     return true;

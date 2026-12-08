@@ -122,6 +122,7 @@ FUP.look = {
         coins:  { n: 8,  colors: ['y2', 'y1'] },
         pickup: { n: 8,  colors: ['y2', 'k4'], up: true },
         hoe:    { n: 6,  colors: ['w3', 'w2'] },
+        sawdust:{ n: 7,  colors: ['y1', 'w4', 'w3'], up: true },   // (v1.69) flying off the sawhorse
         water:  { n: 6,  colors: ['b4', 'b3'] },
         harvest:{ n: 6,  colors: ['g4', 'g5'] },
         plop:   { n: 5,  colors: ['w3', 'w4'] },

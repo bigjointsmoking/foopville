@@ -25,7 +25,7 @@ class VillageScene extends Phaser.Scene {
     this.walkTo = null; this.path = null;
     this.leaving = false;
     this.busy = false;        // doing a farm job (stand still)
-    this.farmViews = null; this.spots = null; this.farmText = null; this._placeViews = null; this._stallMarks = null; this.buildBtn = null; this.repairBits = null; this.boardSprite = null; this.repairSprites = {}; this._staff = null;   // drawn fresh below (old ones were destroyed)
+    this.farmViews = null; this.spots = null; this.farmText = null; this._placeViews = null; this._stallMarks = null; this._sawMarks = null; this._sawRun = 0; this.buildBtn = null; this.repairBits = null; this.boardSprite = null; this.repairSprites = {}; this._staff = null;   // drawn fresh below (old ones were destroyed)
     this.stepTimer = 0;
     FUP.looks.apply(this, FUP.run.hero.look);
     FUP.world.arriveHome();   // however you got here (walked, died, the chute, the boss)
@@ -334,6 +334,7 @@ class VillageScene extends Phaser.Scene {
     this.refreshQuestMarks();
     this.dayText.setText(FUP.clock.label());
     FUP.stallUi.marks(this, 'village');   // 🪙 / 💤 over your stall
+    FUP.sawmillUi.marks(this, 'village');   // (v1.69) 🪵 / 💤 over your sawmill
     // ✨ over the order board when you can hand one in (F-F)
     FUP.orders.refresh();
     const oReady = FUP.orders.readyCount() > 0;
@@ -485,6 +486,12 @@ class VillageScene extends Phaser.Scene {
       const dx = Math.max(b.x - this.player.x, 0, this.player.x - (b.x + b.w)), dy = Math.max(b.y - this.player.y, 0, this.player.y - (b.y + b.h));
       if (Math.hypot(dx, dy) < 34) return { kind: 'stall', uid: p.uid, label: '🏪 Stall', x: b.x + b.w / 2, y: b.y + 10 };
     }
+    // (v1.69) Your sawmill, if you're standing right next to it
+    for (const p of FUP.sawmill.placed()) {
+      const T = FUP.villageData.tileSize, b = FUP.buildUi.box(p, T);
+      const dx = Math.max(b.x - this.player.x, 0, this.player.x - (b.x + b.w)), dy = Math.max(b.y - this.player.y, 0, this.player.y - (b.y + b.h));
+      if (Math.hypot(dx, dy) < 34) return { kind: 'sawmill', uid: p.uid, label: '🪚 Sawmill', x: b.x + b.w / 2, y: b.y + 10 };
+    }
     // The Shed (B3): your home storage, from the plot
     for (const p of FUP.place.list('plot').filter(q => FUP.place.item(q.item).storage)) {
       const T = FUP.villageData.tileSize, b = FUP.buildUi.box(p, T);
@@ -556,6 +563,7 @@ class VillageScene extends Phaser.Scene {
     if (s.kind === 'fish') { this.goFish(s); return; }
     if (s.kind === 'saw') { this.sawPlank(s); return; }
     if (s.kind === 'stall') { this.openStall(s.uid); return; }
+    if (s.kind === 'sawmill') { this.openSawmill(s.uid); return; }
     if (s.kind === 'shed') { this.openPack(true); return; }
     if (s.kind === 'sprinkler') { this.fillSprinkler(s); return; }
     if (s.kind === 'tree') { this.treeUse(s); return; }
@@ -605,17 +613,49 @@ class VillageScene extends Phaser.Scene {
   salvageSig() { return FUP.salvage.spots('village').map((s, i) => FUP.salvage.ready('village', i) ? 1 : 0).join('') + FUP.skills.level('building'); }
 
   // Saw Bark into a plank at the sawhorse (a job like farming: you stand still while it happens).
-  // Keeps going while you hold the button down.
-  sawPlank(s) {
+  // Keeps going while you hold the button down. (v1.69) Juice: the saw rasps back and forth, sawdust
+  // flies, +1 🪵 pops, the saw speeds up at Building 10/20/30/40/50, Planksworth quips every 25 in a row.
+  sawPlank(s, chain = false) {
     const can = FUP.place.canSaw();
     if (can !== 'ok') { this.say(can === 'full' ? 'sawFull' : 'sawNoBark'); FUP.audio.sfx('error'); return; }
-    this.farmWork(FUP.placeData.sawSeconds, 'hoe', s, () => {
-      if (!FUP.place.saw(this.xpAt(s.x, s.y))) return;
-      FUP.audio.sfx('chop');
-      if (Math.random() < 0.4) this.say('sawPlank');
-      const held = this.input.activePointer.isDown || this.keys.E && this.keys.E.isDown;
-      if (held && FUP.place.canSaw() === 'ok') this.time.delayedCall(40, () => { if (!this.panel && !this.leaving && !this.busy) this.sawPlank(s); });
+    if (!chain) this._sawRun = 0;   // planks sawn without letting go
+    const P = FUP.placeData, secs = FUP.place.sawSeconds(), strokes = P.sawStrokes, half = secs * 1000 / (strokes * 2);
+    this.busy = true;
+    this.walkTo = null; this.path = null;
+    this.prompt.setVisible(false); this.actBtn.setVisible(false); this.actText.setVisible(false);
+    if (s.x !== this.player.x) this.player.setFlipX(s.x < this.player.x);
+    const blade = s.sprite && s.sprite.active ? s.sprite : null, bx = s.x;
+    if (blade) { this.tweens.killTweensOf(blade); blade.x = bx - 4; this.tweens.add({ targets: blade, x: bx + 4, duration: half, yoyo: true, repeat: strokes - 1 }); }
+    this.tweens.add({ targets: this.player, angle: { from: 0, to: -10 }, duration: half, yoyo: true, repeat: strokes - 1 });
+    for (let i = 0; i < strokes * 2; i++) this.time.delayedCall(half * i, () => {
+      FUP.audio.sfx(i % 2 ? 'sawPull' : 'sawPush');
+      FUP.fx.burst(this, s.x + (i % 2 ? -6 : 6), s.y - 6, 'sawdust', s.y + 40);
     });
+    this.time.delayedCall(secs * 1000 + 30, () => {
+      this.player.setAngle(0);
+      if (blade && blade.active) blade.x = bx;
+      this.busy = false;
+      if (FUP.place.saw(this.xpAt(s.x, s.y))) {
+        FUP.audio.sfx('chop'); FUP.audio.sfx('sawThunk');
+        FUP.fx.number(this, s.x + 22, s.y - 26, '+1 🪵', FUP.ui.colors.good, false, s.y + 60);
+        this._sawRun = (this._sawRun || 0) + 1;
+        if (this._sawRun % P.sawQuipEvery === 0) this.say('sawQuip');
+        else if (Math.random() < 0.4) this.say('sawPlank');
+      }
+      this.refreshHud();
+      FUP.save.write();
+      const held = this.input.activePointer.isDown || this.keys.E && this.keys.E.isDown;
+      if (held && FUP.place.canSaw() === 'ok') this.time.delayedCall(40, () => { if (!this.panel && !this.leaving && !this.busy) this.sawPlank(s, true); });
+    });
+  }
+
+  // The sawmill's window (v1.69, src/sawmillUi.js). Counts as a panel.
+  openSawmill(uid) {
+    const g = FUP.sawmillUi.open(this, uid, () => {
+      if (this.panel === g) { this.panel = null; this.panelId = null; }
+      this.refreshHud(); FUP.save.write();
+    });
+    this.panel = g; this.panelId = 'sawmill';
   }
 
   // Your food stall's window (src/stallUi.js). Counts as a panel.

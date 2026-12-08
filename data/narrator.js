@@ -236,6 +236,11 @@ FUP.narrator = {
   sawPlank: ['A plank. Straight-ish.', 'One plank. The tree would be so proud.', 'Sawdust everywhere. Progress.'],
   sawNoBark: ['No Bark, no planks. The Forest has plenty. So do its squirrels.', 'You saw the air. The air is unimpressed. Bring Bark.'],
   sawFull: ['Your backpack is full. The plank stays theoretical.'],
+  // (v1.69) Planksworth, every 25 planks sawn without letting go. PLACEHOLDER wording for Jesus to approve
+  sawQuip: ['Planksworth, from his doorway: "That\'s a stack. Don\'t let it go to your head. There\'s sawdust in there already."',
+            'Planksworth, not looking up: "You saw like a man trying to win an argument with a tree. The tree is losing. Barely."',
+            'Planksworth: "Keep going. Somewhere a forest is writing your name on a list."',
+            'Planksworth, squinting at your stack: "Straight-ish. I\'ve seen worse. I\'ve made worse. Once. I was ill."'],
   stallBuilt: ['A food stall. You are now, legally, a business.', 'Your stall is open. The village pretends not to be curious.'],
   stallEmpty: ['Your stall is selling the idea of food.', 'An empty stall. Very exclusive.'],
   stallCollect: ['Coins. Earned while you were busy bleeding.', 'The till coughs up its takings.', 'Money for nothing. Well. For soup.'],
@@ -804,6 +809,12 @@ FUP.narrator.eventDone = {
 FUP.narrator.thievesGone = ['The squirrels got bored and wandered off. Nothing taken. They were just looking. Judging, really.'];
 
 // ---------- Plot buildings (B3). PLACEHOLDER lines. ----------
+// (v1.69) The sawmill. PLACEHOLDER wording
+FUP.narrator.sawmillBuilt = ['A sawmill. It saws so you don\'t have to. It still expects Bark.', 'Your sawmill is up. It hums at the trees. The trees are nervous.'];
+FUP.narrator.sawmillAdd = ['Bark in. The sawmill chews thoughtfully.', 'You feed the sawmill. It is a fussier eater than you.'];
+FUP.narrator.sawmillCollect = ['Planks. Sawn while you weren\'t looking.', 'The sawmill hands over its work. It wants no praise. Good, because there is none.'];
+FUP.narrator.sawmillNoBark = ['No Bark on you. The sawmill stares. You stare back. Nobody wins.'];
+FUP.narrator.sawmillNoRoom = ['Your backpack can\'t hold the sawmill\'s Bark. Make room, then take it back.'];
 FUP.narrator.shedBuilt = ['A shed. Somewhere to keep things you will never use. A milestone.', 'Your shed is up. It already smells like a shed.'];
 FUP.narrator.shedFull = ['Empty the shed first. It\'s not a magic trick.', 'Your pantry is using the shed\'s space. Clear 20 things out first.'];
 FUP.narrator.rackBuilt = ['A trap rack. More traps, more fish, more smell.', 'The trap rack is up. Gill will be thrilled. Or jealous.'];

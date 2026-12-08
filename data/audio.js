@@ -213,6 +213,9 @@ FUP.audioData = {
     ready:     { wave: 'sine',     from: 1320, to: 1320, dur: 0.12, vol: 0.22 },   // your turn bar is full
 
     chop:      { noise: true,      from: 900,  to: 200,  dur: 0.09, vol: 0.3 },   // sawing a plank
+    sawPush:   { noise: true,      from: 1300, to: 2600, dur: 0.16, vol: 0.22 },   // (v1.69) the saw going forward: a rising rasp. PLACEHOLDER
+    sawPull:   { noise: true,      from: 2400, to: 1100, dur: 0.16, vol: 0.18 },   // (v1.69) and back: a falling rasp. PLACEHOLDER
+    sawThunk:  { wave: 'triangle', from: 150,  to: 60,   dur: 0.12, vol: 0.3 },    // (v1.69) a plank drops off. PLACEHOLDER
     // Fishing
     cast:      { wave: 'sine',     from: 700,  to: 300,  dur: 0.18, vol: 0.2 },
     bite:      { wave: 'square',   from: 880,  dur: 0.06, vol: 0.28, notes: [0, 12], step: 0.07 },

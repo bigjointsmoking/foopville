@@ -157,6 +157,7 @@ FUP.skillData = {
       const out = [{ level: 1, text: `🪚 Saw ${FUP.placeData.plankBark} Bark into a Plank at the sawhorse (next to the Carpenter)` }];
       for (const it of Object.values(FUP.placeData.items).filter(x => !x.noShop && x.source !== 'market')) out.push({ level: (it.req && it.req.skills && it.req.skills.building) || 1, text: `${it.emoji} Build: ${it.name}` });
       for (const t of FUP.stallData.tiers) if (t.req) out.push({ level: t.req.skills.building, text: `🏪 Stall upgrade: ${t.name} (${t.blurb})` });
+      if (FUP.sawmillData) for (const t of FUP.sawmillData.tiers) if (t.req) out.push({ level: t.req.skills.building, text: `🪚 Sawmill upgrade: ${t.blurb}` });   // (v1.69)
       return [...out, ...perkGuide('building')()];
     } };
   S.mining   = { order: 9,  built: false, name: 'Mining',   emoji: '⛏️', color: N('s2'), everyLevel: () => notYet, guide: perkGuide('mining') };

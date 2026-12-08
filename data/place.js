@@ -44,6 +44,9 @@ FUP.placeData = {
                     req: { skills: { building: 16 } }, cost: { coins: 4500, items: { plank: 12 } }, blurb: 'Own and set 2 more fish traps.' },
     food_stall_2: { name: 'Second Stall', emoji: '🏪', sprite: 'place_food_stall', kind: 'building', w: 3, h: 2, solid: true, zones: ['plot'], max: 1, stall: true, noUpgrade: true, say: 'stall2Built',
                     req: { skills: { building: 24 }, facts: { 'built:food_stall': 1 } }, cost: { coins: 15000, items: { plank: 25 } }, blurb: 'A second stall with its own stock. It stays small.' },
+    // (v1.69, Jesus 2026-12-07, BUILDING_1) sawmill: true = feed it Bark, it saws Planks on play time (data/sawmill.js). No XP for its Planks.
+    sawmill:      { name: 'Sawmill', emoji: '🪚', kind: 'building', w: 3, h: 2, solid: true, zones: ['plot'], max: 1, sawmill: true, say: 'sawmillBuilt',
+                    req: { skills: { building: 8 } }, cost: { coins: 3000, items: { plank: 10 } }, blurb: 'Feed it Bark. It saws Planks while you play. No XP, just Planks.' },
     bench:      { name: 'Bench', emoji: '🪑', kind: 'building', w: 2, h: 1, solid: true, zones: ['plot'], cost: { coins: 360 }, blurb: 'Somewhere to sit and regret things.' },
     flower_bed: { name: 'Flower Bed', emoji: '🌷', kind: 'ground', w: 1, h: 1, solid: false, zones: ['plot', 'farm'], cost: { coins: 90 }, blurb: 'Flowers. They ask for nothing. Yet.' },
     // Ground things for your plot and the farm (v0.57). free: true = costs nothing with the Building Mastery perk (freeGround)
@@ -123,7 +126,9 @@ FUP.placeData = {
   xp: { plank: 6, perCoin: 0.1 / 3, firstPlace: 20 },   // v0.78: perCoin 0.1 -> 0.033 so tripled prices don't triple the XP;   // v0.70: perCoin 0.25 -> 0.1 (most Building XP now comes from salvage and commissions)   // XP per plank sawn / per coin of a thing's listed price / first time you place a kind of thing
   stallNoRoom: 'Your backpack can\'t hold the stall\'s dishes. Make room, then take it back.',   // v0.72: nothing goes to storage by itself
   plankBark: 3,       // Bark per plank at the sawhorse (Tidy Saw perk: 2)
-  sawSeconds: 1.0,    // seconds of sawing per plank
+  sawSeconds: 1.0,    // seconds of sawing per plank at level 1 (v1.69: the 'sawSpeed' perks at Building 10/20/30/40/50 make it faster, data/unlocks.js)
+  sawStrokes: 2,      // (v1.69) saw strokes per plank: the rasp sound and sawdust; faster saw = quicker strokes
+  sawQuipEvery: 25,   // (v1.69, Jesus) Planksworth says something every 25 planks sawn without letting go (data/narrator.js sawQuip)
   plankPrice: 15,     // the Carpenter sells planks too (no Building XP for those)
 
   walkable: '.=',   // map squares you may build on (grass and path). A zone's own `ground` overrides it (the farm: grass only)

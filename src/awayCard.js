@@ -1,7 +1,7 @@
 // ============================================================
 // "WHILE YOU WERE OUT" — one card when you arrive in the village, listing
 // what's waiting for you: ripe or thirsty crops, fish in your traps, your
-// stall's till, your grave. Shown only when something changed since the last card.
+// stall's till, your sawmill, your grave. Shown only when something changed since the last card.
 //   FUP.awayCard.lines()     [{ emoji, text }] (empty = nothing to say)
 //   FUP.awayCard.show(scene) called at the end of VillageScene.create()
 // Every source is checked with "if that system exists", so later phases
@@ -27,6 +27,12 @@ FUP.awayCard = {
       const st = S.get(p.uid);
       if (st.till > 0) add('🪙', `Your stall has ${st.till} coins in the till.`);
       else if (!st.stock.length) add('💤', 'Your stall is out of food.');
+    }
+    const M = FUP.sawmill;   // (v1.69, Jesus: keep this line)
+    if (M && M.placed) for (const p of M.placed()) {
+      const st = M.get(p.uid);
+      if (st.planks > 0) add('🪵', `Your sawmill has ${pl(st.planks, 'Plank', 'Planks')} waiting.`);
+      else if (M.paused(p.uid) === 'noBark') add('💤', 'Your sawmill is out of Bark.');
     }
     const R = FUP.grave;
     if (R && R.active && R.active()) add('🪦', R.hudText().replace('🪦 ', '') + ' left.');
