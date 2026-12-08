@@ -108,17 +108,23 @@ FUP.skillData = {
         const capLevel = Math.ceil(v.rizzDiscountMax / v.rizzDiscountPerLevel);
         const U = FUP.unlockData, M = U.rizzMoves, pct = x => Math.round(x * 100) + '%';
         const out = [
-          { level: 1, text: '💕 Charm (enemy leaves) and 🔥 Roast (enemy ATK down)' },
+          { level: 1, text: '💕 Charm (enemy leaves, you get its full XP as Rizz XP and its loot) and 🔥 Roast (enemy ATK down)' },
+          { level: 1, text: `💛 Talking to villagers (+${FUP.friendData ? FUP.friendData.rizzXp.talk : 5} a day each) and gifts train Rizz` },
           { level: capLevel, text: `Best shop prices: ${pct(v.rizzDiscountMax)} off` },
           { level: M.sweetTalk.level, text: `${M.sweetTalk.emoji} ${M.sweetTalk.name}: an enemy gives you one of its things` },
           { level: M.hype.level, text: `${M.hype.emoji} ${M.hype.name}: your ATK +${pct(M.hype.atkMult - 1)} for ${M.hype.turns} turns` },
+          // (v1.78, plans/RIZZ_R1.md) the new tricks and Talk Past
+          { level: M.heckle.level, text: `${M.heckle.emoji} ${M.heckle.name}: an enemy's DEF -${pct(1 - M.heckle.defMult)} for ${M.heckle.turns} turns (works on bosses)` },
+          { level: M.holdThought.level, text: `${M.holdThought.emoji} ${M.holdThought.name}: a boss about to do its big move loses that turn (once a fight)` },
+          { level: M.distract.level, text: `${M.distract.emoji} ${M.distract.name}: the enemy's next attack misses ${pct(M.distract.missChance)} of the time (bosses: once a fight)` },
+          { level: U.talkPast.level, text: '😎 Talk Past: walk past a map enemy without a fight (your Rizz must be at least the place\'s level)' },
           { level: M.charmMiniBoss.level, text: '💕 Charm works on mini-bosses (not real bosses)' },
           { level: v.riddleHalfPriceRizz, text: "👨‍🍳 Chef Marrowbone's riddles are half price" },
         ];
         // Hooded Hank's secret item shows here once Hank exists (Forest side rooms, 18.6 step 5)
         if (U.hankBuilt) out.push({ level: U.hankSecretItemRizz, text: '🧥 Hooded Hank shows you a secret extra item' });
         for (const t of FUP.forestData.toll.payByRizz) if (t.level > 1) out.push({ level: t.level, text: t.pay ? `🧌 Goblin toll drops to ${pct(t.pay)}` : '⭐ Living Legend: the goblin toll is free' });
-        for (const lv of U.secretLevels) out.push({ level: lv, text: '😎 Villagers tell you secrets (tips, gifts, discounts)' });
+        U.secretLevels.forEach((lv, i) => out.push({ level: lv, text: `😎 Villagers tell you secret ${i + 1} (tips, gifts, discounts), or at ${U.secretHearts[i]} heart${U.secretHearts[i] > 1 ? 's' : ''} with them` }));
         for (const p of U.perks.rizz) out.push({ level: p.level, text: `⭐ ${p.name}: ${p.text}` });
         return out;
       },

@@ -862,6 +862,10 @@ Object.assign(BattleScene.prototype, {
   // An enemy hit on you. Riposte and Perfect Block can turn it around. Returns true if it landed.
   strike(e, power, heavy, slam = false, counterMult = 1) {
     const p = this.player, PB = FUP.balance.perfectBlock;
+    if (e.distracted) {   // (v1.78) Distract: this attack may miss
+      const ch = e.distracted; e.distracted = 0;
+      if (Math.random() < ch) { this.popup(this.playerSprite, 'MISS', 'good'); this.say('distractMiss', { enemy: e.name }); FUP.audio.sfx('miss'); return false; }
+    }
     if (slam) e.notice = null;   // the notice is used up (a counter-hit now doesn't "contest" it)
     if (p.riposte) {
       const mult = p.riposte;

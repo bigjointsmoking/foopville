@@ -77,7 +77,26 @@ FUP.unlocks = {
   heard(npcId, s) { return !!(FUP.run.secrets || {})[`${npcId}:${s.level}`]; },
   // The next secret this villager will tell you right now (or null).
   nextSecret(npcId) {
-    return this.secretsOf(npcId).find(s => this.lvl('rizz') >= s.level && !this.heard(npcId, s)) || null;
+    return this.secretsOf(npcId).find((s, i) => this.secretOpen(npcId, s, i) && !this.heard(npcId, s)) || null;
+  },
+  // (v1.78) Secret i opens at its Rizz level OR at secretHearts[i] hearts with that villager, whichever comes first.
+  secretOpen(npcId, s, i) {
+    if (this.lvl('rizz') >= s.level) return true;
+    const need = (FUP.unlockData.secretHearts || [])[i];
+    return !!need && !!FUP.friends && FUP.friends.can(npcId) && FUP.friends.hearts(npcId) >= need;
+  },
+  // ---------- (v1.78) Talk Past: can you talk this map enemy away? (place level = the area's `level`) ----------
+  canTalkPast(e, placeLevel) {
+    const T = FUP.unlockData.talkPast, r = this.lvl('rizz'), d = e && FUP.enemies[e.type];
+    if (!d || r < T.level || r < (placeLevel || 0)) return false;
+    if (d.boss || d.miniBoss || e.questFoe || e.godfather || e.side || e.bridge || e.type === 'goblin' || e.mode === 'talk') return false;
+    return true;
+  },
+  // Rizz XP for talking past it: xpShare of what killing it (or its whole group) would give here
+  talkPastXp(e, mult) {
+    const list = e.group ? e.group : e.count ? new Array(e.count).fill(e.type) : [e.type];
+    const xp = list.reduce((t, k) => t + ((FUP.enemies[k] || {}).xp || 0) * (mult || 1), 0);
+    return Math.round(xp * FUP.unlockData.talkPast.xpShare);
   },
   // Hear a secret and get its gift. Returns a short text about the gift ('' = just a tip).
   claim(npcId, s) {

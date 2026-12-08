@@ -2,7 +2,7 @@
 // FRIENDS RULES — villager friendships (v1.77, plans/FRIENDS_1.md). No drawing. Numbers and people: data/friends.js.
 //   can(npc)              can you befriend them
 //   points(npc) / hearts(npc) / toNext(npc)
-//   talk(npc)             opening their window: +talk once per game day → { pts, news } or null
+//   talk(npc)             opening their window: +talk once per game day → { pts, news, rizzXp } or null (v1.78: + Rizz XP)
 //   give(npc, gift)       gift = { kind: 'ing', id } | { kind: 'dish', idx } → { result, pts, news, line } ('already' / 'disliked' keep it)
 //   questDone(npc)        a quest or errand of theirs handed in
 //   pending(npc) / collect(npc, heart)   presents waiting (heart 2, 3, 4) → 'ok' | 'full'
@@ -48,7 +48,9 @@ FUP.friends = {
   talk(npc) {
     if (!this.can(npc) || this.state.talked[npc] === this.today()) return null;
     this.state.talked[npc] = this.today();
-    return this.add(npc, this.D().points.talk);
+    const r = this.add(npc, this.D().points.talk);
+    r.rizzXp = this.rizzXp('talk');   // (v1.78) friendship trains Rizz
+    return r;
   },
   talkedToday(npc) { return this.state.talked[npc] === this.today(); },
   greeting(npc, rng = Math.random) {
@@ -103,7 +105,14 @@ FUP.friends = {
     if (gift.kind === 'dish') FUP.run.satchel.splice(gift.idx, 1); else FUP.run.takeFromBag([gift.id]);
     this.state.gifted[npc] = this.today();
     const r = this.add(npc, this.D().points[kind]);
-    return { result: kind, pts: r.pts, news: r.news, line: L[kind], key };
+    return { result: kind, pts: r.pts, news: r.news, line: L[kind], key, rizzXp: this.rizzXp(kind) };
+  },
+
+  // (v1.78) Rizz XP for a talk or a gift (data/friends.js rizzXp). Returns how much.
+  rizzXp(kind) {
+    const n = (this.D().rizzXp || {})[kind] || 0;
+    if (n && FUP.skills && FUP.skills.addXp) FUP.skills.addXp('rizz', n);
+    return n;
   },
 
   // ---------- Quests ----------

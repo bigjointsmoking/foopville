@@ -73,6 +73,9 @@ class BattleScene extends Phaser.Scene {
     this.saidHidden = false; // (v1.31) Old Whitepaw's 'not there' hint (once a fight)
     this.saidGate = false; this.saidStone = false;   // (v1.22) Gurrow's gate / Brannock's stone hints (once a fight)
     this.sweetGifts = [];   // what Sweet Talk got you this fight (for the results screen)
+    this.holdUsed = false;          // (v1.78) Hold That Thought: once a fight
+    this.distractBossUsed = false;  // (v1.78) Distract on a boss: once a fight
+    this.rizzTried = false;         // (v1.78) Opening Line: the first Rizz move each fight can't fail
     this.startLevels = { melee: FUP.skills.level('melee'), rizz: FUP.skills.level('rizz'), ranged: FUP.skills.level('ranged'), magic: FUP.skills.level('magic') };
     FUP.progressUi.attach(this);
     FUP.progressUi.hold(this);   // (v1.62, Jesus) level-ups wait until the fight is over
@@ -197,7 +200,7 @@ class BattleScene extends Phaser.Scene {
       e.gauge = Math.min(100, e.gauge + C.turnFill(e) * dt);
       if (e.gauge >= 100 && !this.someoneWinding() && this.elapsed - (this.lastEnemyAct || -99) >= FUP.balance.enemyTurnGap) {
         this.lastEnemyAct = this.elapsed;
-        if (FUP.guard.isBig(e.nextMove)) this.startWindUp(e);
+        if (FUP.guard.isBig(e.nextMove) && !e.holdSkip) this.startWindUp(e);   // (v1.78) held: it loses the turn, no wind-up
         else this.enemyAct(e);
       }
     }
@@ -627,29 +630,38 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
       items = FUP.unlocks.limits().map(lb => ({ label: `⚡ ${lb.name}\n${lb.desc}`, act: () => this.doLimit(lb), size: 14, hot: true }));
       items.push({ label: '← Back', nav: () => this.setMenu('main'), back: true });
     } else if (mode === 'rizz') {
-      cols = 3;
-      const U = FUP.unlocks, M = FUP.unlockData.rizzMoves, pct = k => t ? Math.round(this.rizzOdds(k, t) * 100) : 0;
+      cols = 4;   // (v1.78) 2 rows of 4: Charm, Roast, Heckle, Sweet Talk / Hype, Hold That Thought, Distract, Back
+      const U = FUP.unlocks, M = FUP.unlockData.rizzMoves, pct = k => t ? Math.round(this.rizzChanceNow(k, t) * 100) : 0;
+      const locked = mv => ({ label: `${mv.emoji} ${mv.name}\n🔒 Rizz ${mv.level}`, act: () => {}, needs: () => false, size: 12 });
       // Charm: never on real bosses; mini-bosses (the Godfather) only from Rizz 30
       const charmable = t && U.canCharm(t);
-      const charmLabel = charmable ? `💕 Charm  ${pct('charm')}%\nthey leave`
+      const charmLabel = charmable ? `💕 Charm ${pct('charm')}%\nthey leave`
         : t && t.miniBoss && !t.noCharm ? `💕 Charm\n🔒 Rizz ${M.charmMiniBoss.level}` : '💕 Charm\nwon\'t work';
       items = [
-        { label: charmLabel, act: () => this.withTarget(() => this.doRizz('charm')), needs: () => t && U.canCharm(t) && !t.fake, size: 15 },
-        { id: 'roast', label: `🔥 Roast  ${pct('roast')}%\nATK down`, act: () => this.withTarget(() => this.doRizz('roast')), size: 15 },
+        { label: charmLabel, act: () => this.withTarget(() => this.doRizz('charm')), needs: () => t && U.canCharm(t) && !t.fake, size: 13 },
+        { id: 'roast', label: `🔥 Roast ${pct('roast')}%\nATK down`, act: () => this.withTarget(() => this.doRizz('roast')), size: 13 },
       ];
+      // Heckle (Rizz 8): DEF down, rolls like Roast, works on bosses
+      const hk = M.heckle;
+      items.push(!U.has('heckle') ? locked(hk) : { label: `${hk.emoji} Heckle ${pct('heckle')}%\nDEF down`, act: () => this.withTarget(() => this.doRizz('heckle')), size: 13 });
       // Sweet Talk (Rizz 10): it gives you one of its things. One try per enemy.
       const st = M.sweetTalk;
-      if (!U.has('sweetTalk')) items.push({ label: `${st.emoji} ${st.name}\n🔒 Rizz ${st.level}`, act: () => {}, needs: () => false, size: 14 });
+      if (!U.has('sweetTalk')) items.push(locked(st));
       else {
         const tries = U.perkBest('sweetTries', 1), used = (t && t.sweetTalked) || 0;   // Persuasive perk: 2 tries
         const can = t && !t.fake && used < tries && U.sweetGifts(t).length > 0;
         const why = !t || t.fake ? '' : used >= tries ? 'already tried' : !U.sweetGifts(t).length ? 'has nothing' : `${pct('sweet')}% · a gift`;
-        items.push({ label: `${st.emoji} ${st.name}\n${why}`, act: () => this.withTarget(() => this.doRizz('sweet')), needs: () => can, size: 14 });
+        items.push({ label: `${st.emoji} Sweet Talk\n${why}`, act: () => this.withTarget(() => this.doRizz('sweet')), needs: () => can, size: 12 });
       }
-      // Hype Yourself (Rizz 20): your ATK up for a few turns
-      const hy = M.hype;
-      if (!U.has('hype')) items.push({ label: `${hy.emoji} ${hy.name}\n🔒 Rizz ${hy.level}`, act: () => {}, needs: () => false, size: 14 });
-      else items.push({ label: `${hy.emoji} ${hy.name}\n${pct('hype')}% · ATK +${Math.round((hy.atkMult - 1) * 100)}%`, act: () => this.doRizz('hype'), size: 14 });
+      // Hype Yourself (Rizz 20): your ATK up for a few turns (Pep Talk at 32: DEF too)
+      const hy = M.hype, pep = U.perkBest('hypeDef', 0);
+      items.push(!U.has('hype') ? locked(hy) : { label: `${hy.emoji} Hype ${pct('hype')}%\nATK +${Math.round((hy.atkMult - 1) * 100)}%${pep ? ` DEF +${Math.round((pep - 1) * 100)}%` : ''}`, act: () => this.doRizz('hype'), size: 12 });
+      // Hold That Thought (Rizz 22): a boss about to do its big move loses that turn. Always works, once a fight.
+      const ho = M.holdThought, hoWhy = this.holdWhy(t);
+      items.push(!U.has('holdThought') ? locked(ho) : { label: `${ho.emoji} Hold That\nThought${hoWhy ? ' · ' + hoWhy : ''}`, act: () => this.withTarget(() => this.doRizz('hold')), needs: () => !this.holdWhy(this.target()), size: 12 });
+      // Distract (Rizz 40): its next attack may miss. Always works. Bosses: once a fight.
+      const di = M.distract, diUsed = t && t.boss && this.distractBossUsed;
+      items.push(!U.has('distract') ? locked(di) : { label: `${di.emoji} Distract\n${diUsed ? 'used' : `${Math.round(di.missChance * 100)}% miss`}`, act: () => this.withTarget(() => this.doRizz('distract')), needs: () => !(this.target() && this.target().boss && this.distractBossUsed) && !(this.target() && this.target().fake), size: 12 });
       items.push({ label: '← Back', nav: () => this.setMenu('main'), back: true });
     }
 
@@ -1046,27 +1058,66 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
   // Chance a Rizz move works on this enemy. Sweet Talk and Hype are easier than Charm (data/unlocks.js `ease`).
   rizzOdds(kind, e) {
     const C = FUP.combat, lvl = FUP.skills.level('rizz'), M = FUP.unlockData.rizzMoves;
+    if (kind === 'heckle') kind = 'roast';   // (v1.78) Heckle rolls like Roast
     const move = { sweet: M.sweetTalk, hype: M.hype }[kind];
     const know = kind === 'charm' && !e.fake ? FUP.rizz.charmExtra(e.key) : 0;   // (v1.72) knowing it + its temperament
     if (!move) return C.rizzChance(kind, lvl, this.weapon, e, this.player.rizzBonus + know) * (kind === 'charm' && e.begging ? 2 : 1);   // (v1.68) a begging enemy: Charm x2
     return C.rizzChance('charm', lvl, this.weapon, e, this.player.rizzBonus + move.ease);
   }
 
-  // kind: 'charm' | 'roast' | 'sweet' (Sweet Talk) | 'hype' (Hype Yourself). Failing any of them = Enraged.
+  // (v1.78) The odds right now: Opening Line (first Rizz move of the fight) = can't fail
+  rizzChanceNow(kind, e) {
+    if (FUP.unlocks.hasPerk('openingLine') && !this.rizzTried) return 1;
+    return Math.min(0.95, (this.rizzOdds(kind, e) + (this.player.rizzNext || 0)) * this.deductMult);
+  }
+  // (v1.78) Why Hold That Thought can't be used on this enemy right now ('' = it can)
+  holdWhy(e) {
+    if (this.holdUsed) return 'used';
+    if (!e || !e.boss || e.fake) return 'bosses';
+    if (!FUP.guard.isBig(e.nextMove) || e.holdSkip) return 'no big move';
+    return '';
+  }
+
+  // kind: 'charm' | 'roast' | 'sweet' (Sweet Talk) | 'hype' (Hype Yourself) | 'heckle' | 'hold' | 'distract' (v1.78).
+  // Failing a rolled one = Enraged. Hold That Thought and Distract always work.
   doRizz(kind) {
-    const C = FUP.combat, bal = FUP.balance, M = FUP.unlockData.rizzMoves;
+    const C = FUP.combat, bal = FUP.balance, M = FUP.unlockData.rizzMoves, U = FUP.unlocks;
     this.act(() => {
       const e = this.target();
       if (e.fake) { this.popFake(e); return; }
       if (kind === 'charm' && !FUP.unlocks.canCharm(e)) { this.say('charmMiniBossNo', { enemy: e.name }); return; }
+      if (kind === 'hold' && this.holdWhy(e)) return;
+      if (kind === 'distract' && e.boss && this.distractBossUsed) return;
       if (kind === 'sweet') e.sweetTalked = (e.sweetTalked || 0) + 1;   // one try per enemy (two with Persuasive)
-      const chance = Math.min(0.95, (this.rizzOdds(kind, e) + (this.player.rizzNext || 0)) * this.deductMult);
+      const chance = kind === 'hold' || kind === 'distract' ? 1 : this.rizzChanceNow(kind, e);
+      this.rizzTried = true;      // Opening Line is used up by the first Rizz move
       this.player.rizzNext = 0;   // Distraction's bonus is used up
       if (Math.random() < chance) {
-        if (kind === 'sweet') {
+        const crowd = U.perkSum('rizzFocus');   // Crowd Pleaser: +Focus for every Rizz move that works
+        if (crowd) this.addFocus(crowd);
+        if (kind === 'hold') {
+          this.holdUsed = true;
+          e.holdSkip = true;   // its next turn is lost (same big move after that)
+          this.popup(e.view, M.holdThought.emoji + ' WAIT', 'info');
+          this.say('holdWin', { enemy: e.name });
+          FUP.audio.sfx('charm');
+        } else if (kind === 'distract') {
+          if (e.boss) this.distractBossUsed = true;
+          e.distracted = M.distract.missChance;
+          this.popup(e.view, M.distract.emoji + ' DISTRACTED', 'info');
+          this.say('distractWin', { enemy: e.name });
+          FUP.audio.sfx('charm');
+        } else if (kind === 'heckle') {
+          C.addBuff(e, 'def', M.heckle.defMult, M.heckle.turns, 'Heckled');   // again = its turns start over
+          this.popup(e.view, 'HECKLED', 'info');
+          this.say('heckleWin', { enemy: e.name });
+          FUP.audio.sfx('charm');
+        } else if (kind === 'sweet') {
           this.sweetTalkGift(e);
         } else if (kind === 'hype') {
-          C.addBuff(this.player, 'atk', M.hype.atkMult, FUP.unlocks.perkBest('hypeTurns', M.hype.turns), 'Hyped', true);
+          const hTurns = FUP.unlocks.perkBest('hypeTurns', M.hype.turns), pep = U.perkBest('hypeDef', 0);
+          C.addBuff(this.player, 'atk', M.hype.atkMult, hTurns, 'Hyped', true);
+          if (pep) C.addBuff(this.player, 'def', pep, hTurns, 'Pep Talk', true);   // (v1.78) Pep Talk perk
           this.popup(this.playerSprite, 'HYPED', 'good', -40);
           this.say('hypeWin', { enemy: e.name });
           FUP.audio.sfx('charm');
@@ -1076,10 +1127,13 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
           this.say(tp ? 'temper_' + tp.id + '_win' : 'charmWin', { enemy: e.name });   // (v1.72) its temperament's line
           FUP.audio.sfx('charm');
           this.removeEnemy(e, 'charmed');
+          this.crowdControl(e);   // (v1.78) Crowd Control perk: others may leave with it
         } else {
           const turns = bal.roastTurns + FUP.unlocks.perkSum('roastTurns');   // Smooth Talker perk
-          C.addBuff(e, 'atk', 1 - bal.roastAtkDrop, turns, 'Roasted');
-          if (FUP.unlocks.hasPerk('roastDef')) C.addBuff(e, 'def', 1 - bal.roastAtkDrop, turns, 'Roasted DEF');   // Rizz Mastery
+          const n = FUP.combat.roastLayer(e, U.perkBest('roastStacks', 1));   // (v1.78) Double Roast: a second layer
+          const tag = n > 1 ? ' ' + n : '';
+          C.addBuff(e, 'atk', 1 - bal.roastAtkDrop, turns, 'Roasted' + tag);
+          if (FUP.unlocks.hasPerk('roastDef')) C.addBuff(e, 'def', 1 - bal.roastAtkDrop, turns, 'Roasted DEF' + tag);   // Rizz Mastery
           this.popup(e.view, 'ROASTED', 'info');
           this.say('roastWin', { enemy: e.name });
           FUP.audio.sfx('charm');
@@ -1097,6 +1151,20 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
         FUP.audio.sfx('boo');
       }
     }, { cat: 'rizz' });
+  }
+
+  // (v1.78) Crowd Control (Rizz 60): each other enemy (not bosses / mini-bosses) may leave too, as a full Charm
+  crowdControl(e) {
+    const ch = FUP.unlocks.perkSum('crowdLeave');
+    if (!ch) return;
+    let any = false;
+    for (const o of this.liveReal()) {
+      if (o === e || o.boss || o.miniBoss || !FUP.unlocks.canCharm(o) || Math.random() >= ch) continue;
+      this.popup(o.view, '💕', 'good');
+      this.removeEnemy(o, 'charmed');
+      any = true;
+    }
+    if (any) this.say('crowdLeave', { enemy: e.name });
   }
 
   // (v1.72, plans/RIZZ_1.md) A failed Charm: flustered (skips a turn), you learn something, lose Focus, or angry.
@@ -1367,6 +1435,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     if (e.begSkip) { e.begSkip = false; this.popup(e.view, '🙏', 'info', -40); C.tickBuffs(e); return; }   // (v1.68) BEGS: skips this attack (same move next time)
     if (e.chokeSkip) { e.chokeSkip = false; this.popup(e.view, '😷', 'info', -40); C.tickBuffs(e); return; }   // (v1.73) Bad Smoke: it chokes, skips this attack
     if (e.flusterSkip) { e.flusterSkip = false; this.popup(e.view, '😳', 'info', -40); C.tickBuffs(e); return; }   // (v1.72) FLUSTERED by a failed Charm: skips this attack
+    if (e.holdSkip) { e.holdSkip = false; this.popup(e.view, FUP.unlockData.rizzMoves.holdThought.emoji, 'info', -40); this.say('holdSkip', { enemy: e.name }); C.tickBuffs(e); return; }   // (v1.78) Hold That Thought: loses this turn, same big move next time
     FUP.anim.once(e.pic, 'attack');
     if (!wound) FUP.audio.voice(e.key, 'a');   // (v1.63) its own voice as it attacks
     // Confused (Rubber Chicken's SQUEAK): this move hits itself instead

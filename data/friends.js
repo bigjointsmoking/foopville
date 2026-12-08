@@ -11,6 +11,7 @@ window.FUP = window.FUP || {};
 
 FUP.friendData = {
   points: { talk: 10, loved: 60, liked: 30, other: 10, disliked: 0, quest: 40 },
+  rizzXp: { talk: 5, other: 5, liked: 10, loved: 20, disliked: 0 },   // (v1.78) friendship trains Rizz (talk: once a day each)
   hearts: [150, 400, 800, 1400, 2200],     // points for hearts 1-5
   rizzPer: 0.01, rizzMax: 0.50,            // +1% points per Rizz level, up to +50%
   shopCut: 0.05,                           // heart 3 at a villager with a shop

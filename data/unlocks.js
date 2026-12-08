@@ -32,7 +32,17 @@ FUP.unlockData = {
     hype: { level: 20, name: 'Hype Yourself', emoji: '📣', ease: 0.20, atkMult: 1.20, turns: 3 },
     // Charm now works on mini-bosses (the Pigeon Godfather). Never on real bosses.
     charmMiniBoss: { level: 30 },
+    // ---- (v1.78, plans/RIZZ_R1.md, Jesus 2026-12-08) new fight tricks. Numbers are PLACEHOLDERS ----
+    // Heckle: rolls like Roast (fail = Enraged). Lowers DEF; works on bosses. Again = its turns start over.
+    heckle: { level: 8, name: 'Heckle', emoji: '🗯️', defMult: 0.80, turns: 3 },
+    // Hold That Thought: always works. Only on a boss whose next move is a big one. It loses that turn. Once a fight.
+    holdThought: { level: 22, name: 'Hold That Thought', emoji: '✋' },
+    // Distract: always works. The target's next attack misses this often. Bosses: once a fight.
+    distract: { level: 40, name: 'Distract', emoji: '🪀', missChance: 0.50 },
   },
+  // Talk Past (Rizz 15, v1.78): 😎 Talk next to a normal map enemy when Rizz >= the place's level.
+  // It leaves (normal respawn), xpShare of a kill's XP as Rizz XP, no loot. Reach: the map slingshot's range (data/ranged.js map.range).
+  talkPast: { level: 15, xpShare: 0.25 },
 
   // ---------- Rizz: better deals ----------
   hankSecretItemRizz: 15,     // Hooded Hank shows a secret extra item (waits for side rooms, 18.6 step 5)
@@ -40,6 +50,7 @@ FUP.unlockData = {
 
   // Villagers tell you secrets at these Rizz levels (their lines are in data/village.js)
   secretLevels: [10, 20, 30],
+  secretHearts: [1, 2, 3],    // (v1.78) ...or at this many hearts with that villager, whichever comes first
   rizzGreetChance: 0.35,      // after you've heard a secret, how often they greet you with a Rizz line
 
   // ---------- Passive perks (Refinement Phase 4, approved by Jesus 2026-11-09) ----------
@@ -83,10 +94,15 @@ FUP.unlockData = {
       { level: 17, name: 'Fan Club',       text: 'Charmed enemies still drop their coins', charmCoins: 1 },
       { level: 24, name: 'Persuasive',     text: 'Sweet Talk: 2 tries per enemy', sweetTries: 2 },
       { level: 27, name: 'Haggler',        text: 'Haggle can be retried once per visit', haggleRetry: 1 },
+      { level: 32, name: 'Pep Talk',       text: 'Hype Yourself also gives +20% DEF', hypeDef: 1.20 },   // (v1.78) these five: plans/RIZZ_R1.md
       { level: 35, name: 'Smooth Exit',    text: 'Flee always works (not from bosses)', fleeAlways: 1 },
       { level: 38, name: 'Magnetic',       text: 'Charm gives +25% Rizz XP', charmXpMult: 1.25 },
       { level: 42, name: 'Hype Man',       text: 'Hype Yourself lasts 5 turns (was 3)', hypeTurns: 5 },
       // Rizz 46 "Living Legend" (free goblin toll) is in data/forest.js toll.payByRizz
+      { level: 50, name: 'Crowd Pleaser',  text: 'Every Rizz move that works gives +10 Focus', rizzFocus: 10 },
+      { level: 55, name: 'Double Roast',   text: 'Roast can stack twice on one enemy', roastStacks: 2 },
+      { level: 60, name: 'Crowd Control',  text: 'Charm one of a group: 20% chance each other one leaves too', crowdLeave: 0.20 },
+      { level: 65, name: 'Opening Line',   text: 'Your first Rizz move each fight can\'t fail', openingLine: 1 },
       { level: 69, name: 'Mastery',        text: 'A successful Roast also lowers DEF', roastDef: 1 },
     ],
     // Building (design/building.md 7). More unlocks (things to build, repairs) come from data/place.js and later phases.

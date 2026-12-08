@@ -43,7 +43,7 @@ FUP.villagePanels = {
       const fg = !secret && FR.greeting(id);
       if (fg) this.speech = fg;
       const t = FR.talk(id);
-      if (t && t.pts) this.speech += `\n\n(💛 +${t.pts})` + (t.news.length ? '\n' + t.news.join('\n') : '');
+      if (t && t.pts) this.speech += `\n\n(💛 +${t.pts}${t.rizzXp ? ` · 😎 +${t.rizzXp} Rizz XP` : ''})` + (t.news.length ? '\n' + t.news.join('\n') : '');
     }
     FUP.audio.sfx('select');
     this.renderPanel();
@@ -205,7 +205,7 @@ FUP.villagePanels = {
           if (r.result === 'disliked') { FUP.audio.sfx('error'); this.speech = r.line; return; }   // handed back: still in the list
           if (r.result === 'already') { this.speech = r.line; this.giftPick = false; return; }
           FUP.audio.sfx(r.result === 'loved' ? 'fanfare' : 'select');
-          this.speech = `${r.line}\n\n(💛 +${r.pts})` + (r.news.length ? '\n' + r.news.join('\n') : '');
+          this.speech = `${r.line}\n\n(💛 +${r.pts}${r.rizzXp ? ` · 😎 +${r.rizzXp} Rizz XP` : ''})` + (r.news.length ? '\n' + r.news.join('\n') : '');
           this.giftPick = false;
         } };
     });

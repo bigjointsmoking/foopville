@@ -322,6 +322,7 @@ Object.assign(WorldScene.prototype, {
       if (d < bestD && (!s.reach || d < s.reach)) { best = s; bestD = d; }   // reach: trap squares only count when you're on them
     }
     if (!best && this.slingTarget) best = this.slingTarget();   // (v1.73) a sleeper or the fleeing Debt Runner in slingshot range
+    if (!best && this.talkTarget) best = this.talkTarget();     // (v1.78) Talk Past: a normal enemy you can talk away
     if (best || !this.feature('fishing')) return best;
     const T = this.tiles.size(), w = FUP.fishing.spotNearRegion(this.f.area, Math.floor(this.player.x / T), Math.floor(this.player.y / T));
     if (!w) return null;
@@ -350,6 +351,7 @@ Object.assign(WorldScene.prototype, {
     this.actBtn.setVisible(false); this.actText.setVisible(false); this.prompt.setVisible(false);
     if (s.tut) { this.tutorUse(s); return; }   // tutors, the farm patch, sawhorse, dummy (WorldTutorial.js)
     if (s.kind === 'npc') { this.openPanel(s.id); return; }
+    if (s.kind === 'talkPast') { this.talkPast(s.index); return; }   // (v1.78) Talk Past (WorldScene.js)
     if (s.kind === 'sling') { this.slingShot(s.index); return; }   // (v1.73) the map slingshot (WorldScene.js)
     if (s.kind === 'sign') { this.sayLine(s.o && s.o.openFact && FUP.facts.has(s.o.openFact) ? s.o.openText : s.text); FUP.audio.sfx('click'); return; }   // (v1.47) the lookout hut reads differently once it's open
     if (s.kind === 'shrine') { this.openShrine(); return; }

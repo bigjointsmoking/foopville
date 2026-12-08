@@ -107,7 +107,7 @@ FUP.balance = {
   },
 
   // Charming gives this share of the enemy's XP as Rizz XP.
-  charmXpShare: 0.6,   // v0.78 (Jesus: Rizz levelled far too fast): 1.8 -> 0.6. (v0.38 had tripled it.)
+  charmXpShare: 1.0,   // (v1.78, Jesus: a Charm pays like a kill) 0.6 -> 1.0, all as Rizz XP.   // v0.78 (Jesus: Rizz levelled far too fast): 1.8 -> 0.6. (v0.38 had tripled it.)
 
   // Limit Breaks, unlocked by Melee level (blueprint 18.8). PLACEHOLDER numbers.
   // hits = how many hits, power = each hit's strength, healPct = heal this share of max HP first,

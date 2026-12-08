@@ -941,6 +941,33 @@ class WorldScene extends Phaser.Scene {
     this.time.delayedCall(220, () => this.startBattle(index, { surprise: how, sling: id }));
   }
 
+  // ---------- (v1.78) Talk Past (plans/RIZZ_R1.md): 😎 Talk to a normal map enemy in slingshot range ----------
+  // Rizz 15+ and at least this place's level. Not bosses, quest enemies, the toll goblin. Works while it chases.
+  talkTarget() {
+    if (this.leaving || this.safe || !this.A || !this.A.enemies || !this.enemySprites || !this.info) return null;
+    const T = FUP.forestData.tileSize, U = FUP.unlocks;
+    let best = null, bestD = FUP.rangedData.map.range * T;
+    this.A.enemies.forEach((e, i) => {
+      const s = this.enemySprites[i];
+      if (!e.alive || !s || !s.active || !s.visible || !U.canTalkPast(e, this.info.level)) return;
+      const d = Math.hypot(e.x - this.player.x, e.y - this.player.y);
+      if (d < bestD) { bestD = d; best = { kind: 'talkPast', label: '😎 Talk', index: i, x: e.x, y: e.y, sprite: s }; }
+    });
+    return best;
+  }
+  talkPast(index) {
+    const e = this.A.enemies[index];
+    if (!e || !e.alive || this.leaving) return;
+    e.alive = false;   // gone; back on the normal respawn timer (no loot, no Paperwork, no quest count)
+    const s = this.enemySprites[index];
+    if (s) { if (s.mark) s.mark.destroy(); this.tweens.add({ targets: s, alpha: 0, x: s.x + 30, duration: 700, onComplete: () => s.destroy() }); }
+    const xp = FUP.unlocks.talkPastXp(e, this.info.xpMult || this.info.mult || 1);
+    if (xp) FUP.skills.addXp('rizz', xp, { x: this.scale.width / 2, y: this.scale.height / 2 });
+    FUP.audio.sfx('charm');
+    this.say('talkPast', { enemy: (FUP.enemies[e.type] || {}).name || 'thing' });
+    this.f.graceUntil = this.f.time + FUP.worldData.arriveGraceSeconds;
+  }
+
   // The Paralegal Newt's waiver (v0.94): sign (pay), Rizz it, or refuse (fight, his allies start Sustained)
   openWaiver(index) {
     const ui = FUP.ui, c = ui.colors, W = this.scale.width, H = this.scale.height, Z = 20000;

@@ -75,6 +75,19 @@ FUP.combat = {
     fighter.buffs.push({ stat, mult, turns, label, skipNextTick: ownTurn });
   },
 
+  // (v1.78) Double Roast: which Roast layer a new Roast goes on (1 = 'Roasted', 2 = 'Roasted 2').
+  // A free layer first; all taken = the one with the fewest turns left starts over. stacks 1 = always layer 1.
+  roastLayer(fighter, stacks = 1) {
+    const label = i => i === 1 ? 'Roasted' : 'Roasted ' + i, buffs = fighter.buffs || [];
+    let best = 1, bestTurns = Infinity;
+    for (let i = 1; i <= stacks; i++) {
+      const b = buffs.find(x => x.label === label(i));
+      if (!b) return i;
+      if (b.turns < bestTurns) { best = i; bestTurns = b.turns; }
+    }
+    return best;
+  },
+
   // Called after a fighter acts: every buff loses one turn, expired ones disappear.
   tickBuffs(fighter) {
     for (const b of fighter.buffs) {
