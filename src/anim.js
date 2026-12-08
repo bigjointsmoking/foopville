@@ -10,7 +10,7 @@ FUP.anim = {
   build(scene) {
     const A = FUP.look.anim, clips = {};
     for (const key of Object.keys(FUP.sprites || {})) {
-      const m = key.match(/^(.*)_(idle|walk|attack|hurt)_(\d+)$/);
+      const m = key.match(/^(.*)_(idle|walk|attack|hurt|windup)_(\d+)$/);   // windup: v1.67
       if (!m || !scene.textures.exists(key)) continue;
       const id = m[1] + '_' + m[2];
       (clips[id] = clips[id] || { clip: m[2], frames: [] }).frames[+m[3]] = key;
@@ -39,6 +39,15 @@ FUP.anim = {
     s.animBase = key; s.animLoop = clip;
     const a = s.scene.anims.get(key + '_' + clip);
     s.play({ key: key + '_' + clip, startFrame: FUP.look.anim.randomStart ? Math.floor(Math.random() * a.frames.length) : 0 });
+  },
+
+  // (v1.67) A wind-up before a big move: the painted wind-up pose if it has one (<sprite>_windup_<n>),
+  // else the first picture of its attack, held (PLACEHOLDER until the wind-up art is painted).
+  windUp(s) {
+    if (!s || !s.active || !s.play || !s.animBase) return;
+    if (this.has(s.scene, s.animBase, 'windup')) { s.play(s.animBase + '_windup'); return; }
+    const k = s.animBase + '_attack_0';
+    if (s.scene.textures.exists(k)) { s.stop(); s.setTexture(k); }
   },
 
   // Play a one-off clip (attack, hurt), then go back to the looping one.

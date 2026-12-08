@@ -28,6 +28,8 @@ class BattleScene extends Phaser.Scene {
     const C = FUP.combat;
     this.weapon = FUP.weapons[this.weaponKey];
     this.player = C.makePlayer(FUP.skills.level('melee'), this.weapon);
+    FUP.guard.reset(this.player);   // (v1.67) the timed guard: src/systems/guard.js
+    this.guardedSinceAttack = false;   // the Hedgehog's spikes skip you if you guarded since your last attack
     this.player.hp = FUP.run.currentHp(); // you bring your wounds with you
     // The Limit bar carries between fights too (Jesus, 2026-11-10). Battle Hunger's 10 is the minimum.
     this.player.limit = Math.min(FUP.balance.limitMax, Math.max(this.player.limit, FUP.run.limit || 0));
@@ -156,6 +158,7 @@ class BattleScene extends Phaser.Scene {
     if (FUP.run.forest) FUP.run.forest.time += dt; // the run timer keeps going in fights
     if (this.feverFx) this.feverFx.hue(this.elapsed * 140);
     if (this.frozenFor > 0) { this.frozenFor -= dt; this.refreshHud(); return; }   // big hit: a moment of stillness
+    FUP.guard.tick(p, this.elapsed);   // (v1.67) the guard drops after half a second
 
     if (p.gauge < 100) {
       p.gauge = Math.min(100, p.gauge + C.turnFill(p) * dt);
@@ -170,8 +173,18 @@ class BattleScene extends Phaser.Scene {
     for (const e of this.enemies.slice()) {
       if (this.over) break;
       if (e.gone || e.fake) continue;
+      // (v1.67) Winding up a big move: the hit lands when the wind-up is over (pushed back = it's called off)
+      if (e.windUntil) {
+        if (e.gauge < 100) { this.endWindUp(e); continue; }
+        if (this.elapsed >= e.windUntil) { this.endWindUp(e); this.lastEnemyAct = this.elapsed; this.enemyAct(e, true); }
+        continue;
+      }
       e.gauge = Math.min(100, e.gauge + C.turnFill(e) * dt);
-      if (e.gauge >= 100 && this.elapsed - (this.lastEnemyAct || -99) >= FUP.balance.enemyTurnGap) { this.lastEnemyAct = this.elapsed; this.enemyAct(e); }
+      if (e.gauge >= 100 && !this.someoneWinding() && this.elapsed - (this.lastEnemyAct || -99) >= FUP.balance.enemyTurnGap) {
+        this.lastEnemyAct = this.elapsed;
+        if (FUP.guard.isBig(e.nextMove)) this.startWindUp(e);
+        else this.enemyAct(e);
+      }
     }
     if (!this.over) this.refreshHud();
   }
@@ -467,8 +480,11 @@ class BattleScene extends Phaser.Scene {
     this.timerText.setText(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
 
     // Everything waits for your turn (Rizz, Eat and Throw too). Only '← Back' always works.
-    for (const b of this.buttons) b.setEnabled(this.lesson ? this.lessonAllows(b.item) && (b.item.back || ready && (b.item.needs ? b.item.needs() : true))
-      : b.item.back ? true : ready && (b.item.needs ? b.item.needs() : true));
+    for (const b of this.buttons) b.setEnabled(this.lesson ? this.lessonAllows(b.item) && (b.item.back || (ready || b.item.free) && (b.item.needs ? b.item.needs() : true))
+      : b.item.back ? true : (ready || b.item.free) && (b.item.needs ? b.item.needs() : true));
+    // (v1.67) Defend's button counts down its wait
+    const db = this.buttons.find(b => b.item.id === 'defend' && !this.fever);
+    if (db && db.txt && !(this.banned.defend > 0)) { const w = FUP.guard.wait(p, this.elapsed); db.txt.setText(p.defending ? 'GUARD!' : w > 0 ? `Defend ${w.toFixed(1)}` : 'Defend'); }
   }
 
   // ---------- The action menu ----------
@@ -488,7 +504,7 @@ class BattleScene extends Phaser.Scene {
         ...(FUP.run.hasSling() ? [this.shootButton()] : []),   // v1.01: a slingshot is worn
         ...(FUP.magic && FUP.magic.spells().length ? [{ id: 'cast', label: '✨ Cast', nav: () => this.setMenu('cast') }] : []),   // (v1.51) Magic: the staff, or Ember in the practice hall
         { id: 'skills', label: `Skills (${this.allSkills().filter(k => this.skillReady(k)).length})`, nav: () => this.setMenu('skills') },
-        { id: 'defend', label: 'Defend', act: () => this.doDefend() },
+        { id: 'defend', label: 'Defend', act: () => this.doDefend(), free: true, needs: () => FUP.guard.canRaise(this.player, this.elapsed) },   // (v1.67) any time, not just on your turn
         { id: 'rizz', label: 'Rizz', nav: () => this.setMenu('rizz') },
         { id: 'eat', label: `Eat (${this.satchel.length})`, nav: () => this.setMenu(this.satchel.length ? 'eat' : 'eatRaw'), needs: () => this.satchel.length > 0 || this.rawIds().length > 0 },
         { id: 'throw', label: `Throw (${this.satchel.length})`, nav: () => this.setMenu('throw'), needs: () => this.satchel.length > 0 },
@@ -736,9 +752,7 @@ class BattleScene extends Phaser.Scene {
 
   onPlayerReady() {
     const p = this.player;
-    p.defending = false;
     if (p.ward && --p.ward.turns <= 0) p.ward = null;   // (v1.51) Ward lasts `turns` of your turns
-    p.defendMult = 0;      // (an audited Defend only blocks a quarter)
     p.riposte = 0;         // Riposte only lasts until your next turn
     this.readyFor = 0;
     this.nagged = false;
@@ -777,6 +791,7 @@ class BattleScene extends Phaser.Scene {
     fn();
     this.deductMult = 1;
     if (opts.cat) this.lastAction = opts.cat;
+    if (opts.cat === 'attack' || opts.cat === 'skill') this.guardedSinceAttack = false;   // (v1.67) the Hedgehog's spikes
     // Phase D: bans and ink last a number of YOUR turns
     for (const k of Object.keys(this.banned)) if (--this.banned[k] <= 0) delete this.banned[k];
     if (this.inked > 0) this.inked--;
@@ -833,17 +848,35 @@ class BattleScene extends Phaser.Scene {
     }, { cat: 'skill', skillId: 'special' });
   }
 
+  // (v1.67) Defend: any time, doesn't use your turn. The guard is up for half a second, then a wait (src/systems/guard.js).
   doDefend() {
-    this.act(() => {
-      this.player.defending = true;
-      if (this.marked) { this.marked = 0; this.popup(this.playerSprite, 'MARK CLEARED', 'good', -40); this.say('markCleared', { enemy: 'Huntsman' }); }   // (v1.22) Old Carrow
-      if (this.deductMult < 1) this.player.defendMult = 0.75;   // audited: a weak guard
-      this.addLimit(FUP.balance.limitPerDefend);
-      this.popup(this.playerSprite, 'GUARD', 'info');
-      if (this.playerSprite.heroPlay) this.playerSprite.heroPlay('defend');
-      this.say('defend');
-      FUP.audio.sfx('guard');
-    }, { cat: 'defend' });
+    const p = this.player;
+    if (this.over || this.banned.defend > 0 || !FUP.guard.canRaise(p, this.elapsed)) return;
+    FUP.guard.raise(p, this.elapsed);
+    this.guardedSinceAttack = true;
+    if (this.marked) { this.marked = 0; this.popup(this.playerSprite, 'MARK CLEARED', 'good', -40); this.say('markCleared', { enemy: 'Huntsman' }); }   // (v1.22) Old Carrow
+    const audit = this.deductFor('defend');
+    if (audit < 1) { p.defendMult = 0.75; this.popup(this.playerSprite, 'DEDUCTED', 'bad', -70); this.say('deducted', { item: this.catName('defend') }); }   // audited: a weak guard
+    this.lastAction = 'defend';   // (for the Mold Accountant's audit)
+    this.popup(this.playerSprite, 'GUARD', 'info');
+    if (this.playerSprite.heroPlay) this.playerSprite.heroPlay('defend');
+    this.say('defend');
+    FUP.audio.sfx('guard');
+    if (this.lesson) { this.lessonActed('defend'); return; }
+    if (this.menuMode !== 'main') this.setMenu('main');
+  }
+
+  // ---------- (v1.67) Wind-ups: a big move is shown for balance.guard.windUp seconds before it lands ----------
+  someoneWinding() { return this.enemies.some(o => o.windUntil && !o.gone); }
+  startWindUp(e) {
+    e.windUntil = this.elapsed + FUP.balance.guard.windUp;
+    FUP.anim.windUp(e.pic);
+    if (!e.pic || !e.pic.play) this.tweens.add({ targets: e.pic, angle: -8, duration: 250, ease: 'Sine.easeOut' });   // a still picture leans back (PLACEHOLDER)
+    FUP.audio.voice(e.key, 'a');   // its own voice is part of the tell
+  }
+  endWindUp(e) {
+    e.windUntil = 0;
+    if (e.pic && e.pic.active) { if (e.pic.play) FUP.anim.loop(e.pic, e.pic.animBase, e.pic.animLoop); else { this.tweens.killTweensOf(e.pic); e.pic.angle = 0; } }
   }
 
   // index = satchel slot, or (raw = true) an ingredient id to eat raw from the bag.
@@ -1187,12 +1220,12 @@ class BattleScene extends Phaser.Scene {
     return pm.move;
   }
 
-  enemyAct(e) {
+  enemyAct(e, wound = false) {   // wound: it already wound up (and called out) for this move
     const C = FUP.combat, m = e.nextMove, p = this.player;
     e.gauge = 0;
     if (!this.enemyTurnStart(e)) return;   // burning; last move's guard / audit ends (BattleSkills.js)
     FUP.anim.once(e.pic, 'attack');
-    FUP.audio.voice(e.key, 'a');   // (v1.63) its own voice as it attacks
+    if (!wound) FUP.audio.voice(e.key, 'a');   // (v1.63) its own voice as it attacks
     // Confused (Rubber Chicken's SQUEAK): this move hits itself instead
     if (e.confused && e.boss && FUP.balance.bossConfuse.skip) {   // v1.01: a confused boss loses its move instead of hitting itself
       e.confused = false;

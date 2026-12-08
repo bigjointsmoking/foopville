@@ -35,7 +35,7 @@ Object.assign(BattleScene.prototype, {
     const st = this.lessonStep();
     if (!st) return;
     const p = this.player;
-    p.defending = false;
+    FUP.guard.reset(p);   // (v1.67) time is stopped in the lesson: a fresh guard every step
     if (st.press) {
       L.phase = 'press';
       p.gauge = 100;   // your turn: the taught button lights up

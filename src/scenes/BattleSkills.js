@@ -820,10 +820,10 @@ Object.assign(BattleScene.prototype, {
   },
 
   // ---------- v0.93: after one of your hits lands ----------
-  // The Grumpy Hedgehog's spikes (unless you Defended last), and The Retainer (heal a share of what you dealt).
+  // The Grumpy Hedgehog's spikes (unless you guarded since your last attack), and The Retainer (heal a share of what you dealt).
   afterHitLanded(e, amount, kind) {
     const p = this.player;
-    if (e.signature && e.signature.id === 'spikes' && (kind === 'attack' || kind === 'skill') && this.lastAction !== 'defend' && !this.over) {
+    if (e.signature && e.signature.id === 'spikes' && (kind === 'attack' || kind === 'skill') && !this.guardedSinceAttack && !this.over) {   // (v1.67) guarded since your last attack: no spikes
       const back = Math.max(1, Math.round(amount * e.signature.share));
       this.time.delayedCall(150, () => { if (!this.over) { this.hurtPlayer({ amount: back, crit: false }, false, '🦔 '); this.say('spikes', { enemy: e.name }); } });
     }
@@ -872,18 +872,23 @@ Object.assign(BattleScene.prototype, {
       this.hitEnemy(e, mult, 150, false, { kind: 'counter' });
       return false;
     }
-    if (p.defending && (power >= PB.minPower || slam)) {
-      this.bigMoment('PERFECT BLOCK!');
+    // (v1.67) the timed guard (src/systems/guard.js): perfect in its last moment, plain before that
+    const big = power >= PB.minPower || slam, meet = FUP.guard.meet(p, this.elapsed, big);
+    if (meet === 'perfect') {
+      const st = FUP.guard.perfect(p);
+      this.bigMoment(st.streak > 1 ? `PERFECT BLOCK x${st.streak}!` : 'PERFECT BLOCK!');
       this.questNews.push(...FUP.quests.event('perfectBlock'));
       this.popup(this.playerSprite, 'BLOCKED', 'good');
       this.say('perfectBlock', { enemy: e.name });
       FUP.audio.sfx('guard');
-      this.addLimit(PB.limit);
+      this.addLimit(st.limit);   // (v1.67) more with a streak
       this.addFocus(FUP.balance.focus.perBlock);
       if (counterMult > 1) this.say((e.say && e.say.counter) || 'bearCounter', { enemy: e.name });   // the Moss Bear's big swipe, turned around (v0.93); (v1.41) others have their own line
-      this.hitEnemy(e, FUP.unlocks.perkBest('perfectCounter', PB.counterPower) * counterMult, 150, false, { kind: 'counter' });   // Unshaken perk
+      this.hitEnemy(e, FUP.unlocks.perkBest('perfectCounter', PB.counterPower) * counterMult * st.counterMult, 150, false, { kind: 'counter' });   // Unshaken perk; (v1.67) x the streak
       return false;
     }
+    if (big) FUP.guard.breakStreak(p);   // (v1.67) a big hit got through: the streak starts over
+    if (meet === 'plain') this.addLimit(FUP.balance.guard.plainLimit);   // (v1.67) a plain block: half damage (combat.damage), a little Limit
     if ((p.effects || []).includes('approval') && !this.approvalUsed) {   // Stamp of Approval (Phase D): the first hit each fight
       this.approvalUsed = true;
       this.popup(this.playerSprite, '✅ APPROVED: BLOCKED', 'good');

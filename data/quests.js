@@ -81,7 +81,7 @@ FUP.questData = {
     },
     blocks: {
       difficulty: 'medium', name: 'Read the Room', reward: 120,
-      text: 'Pull off 3 Perfect Blocks (Defend right before a 💥 heavy hit). Flinching is not a technique.',
+      text: 'Pull off 3 Perfect Blocks (Defend just before a heavy hit lands). Flinching is not a technique.',
       goal: { event: 'perfectBlock', count: 3 },
     },
     birds: {

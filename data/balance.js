@@ -34,7 +34,7 @@ FUP.balance = {
 
   // --- Limit Break gauge ---
   limitPerPercentHpLost: 1,  // lose 10% of your max HP = +10 Limit
-  limitPerDefend: 5,
+  limitPerDefend: 0,         // v1.67: pressing Defend gives nothing; blocked hits do (guard.plainLimit, perfectBlock.limit)
   limitMax: 100,
 
   // --- Actions ---
@@ -60,6 +60,13 @@ FUP.balance = {
   // Defend, then get hit by a heavy move (power >= minPower, or DOOR SLAM): take 0 damage,
   // counter-attack (x counterPower) and gain `limit` Limit.
   perfectBlock: { minPower: 1.5, counterPower: 1.0, limit: 15 },
+  // --- The guard (v1.67, plans/COMBAT_FEEL_1.md, Jesus 2026-12-07) ---
+  // Defend works any time and doesn't use your turn. The guard is up for `window` seconds; a big hit in
+  // its last `perfect` seconds = Perfect Block; earlier = a plain block (half damage, +plainLimit Limit).
+  // After the guard drops, `cooldown` seconds before you can guard again. (perfect and plainLimit: DRAFT numbers)
+  // Streak: each Perfect Block in a row adds streakCounter to the counter and streakLimit Limit, up to streakMax.
+  // windUp: big moves (power >= perfectBlock.minPower, DOOR SLAM, or a move that says "Defend!") show a wind-up first.
+  guard: { window: 0.5, perfect: 0.15, cooldown: 3, plainLimit: 5, streakCounter: 0.25, streakLimit: 5, streakMax: 5, windUp: 1.0 },
   fleeChance: 0.5,
 
   // --- Rizz ---
