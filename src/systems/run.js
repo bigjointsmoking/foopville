@@ -49,7 +49,7 @@ FUP.run = {
 
   // ---------- Slingshot ammo (v1.01, data/ranged.js): carried, so it goes into a Normal-mode grave ----------
   ammo: {},
-  ammoMax() { return FUP.unlocks.perkBest('ammoMax', FUP.rangedData.ammoMax); },
+  ammoMax() { return FUP.unlocks.perkBest('ammoMax', FUP.rangedData.ammoMax) + (FUP.paperwork ? FUP.paperwork.ammoBonus() : 0); },   // (v1.76) Requisitions: the bigger ammo pouch
   ammoCount(id) { return this.ammo[id] || 0; },
   ammoTotal() { return Object.values(this.ammo).reduce((a, b) => a + b, 0); },
   // Kinds you have, in data order
@@ -83,7 +83,7 @@ FUP.run = {
   // Slots: base + Lunchbox (gear 'satchel' stat) + Manor + satchels you bought.
   packMax() {
     const up = FUP.runData.packUpgrades[this.packTier - 1];
-    return FUP.runData.packSlots + FUP.gear.totals().satchel + FUP.house.houseSum('satchelBonus') + (up ? up.slots : 0);
+    return FUP.runData.packSlots + FUP.gear.totals().satchel + FUP.house.houseSum('satchelBonus') + (up ? up.slots : 0) + (FUP.paperwork ? FUP.paperwork.packBonus() : 0);   // (v1.76) Requisitions: +2 slots
   },
   dishKey(d) { return `${d.name}|${d.tier}`; },
   // Dishes grouped into stacks: [{ key, dish, idx: [satchel indexes], n }]

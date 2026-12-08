@@ -1765,7 +1765,8 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     if (!survived && run.isHardcore()) FUP.save.wipe();   // hardcore: this life is over, the save goes with it
     else if (!survived) FUP.save.write(false);             // normal: save the grave right away
     else if (this.questNews.length) lines.push(`📜 Quest done: ${this.questNews.join(', ')}!`);
-    if (survived) lines.push(...FUP.quests.takeNews().slice(0, 3));   // what a quest step said or handed you (v0.82: the Guardian's last words, the bowl)
+    if (survived) lines.push(...FUP.quests.takeNews().slice(0, 3));
+    if (survived) lines.push(...FUP.paperwork.takeNews().filter(l => l.startsWith('📎')));   // (v1.76) a Paperwork task filed in this fight   // what a quest step said or handed you (v0.82: the Guardian's last words, the bowl)
 
     const deadBoss = this.killed.find(k => k.boss);
     const ownTitle = this.killed.find(k => k.winTitle && !k.boss);   // (v1.59) her fight ends with its own title (a stand-in), not VICTORY

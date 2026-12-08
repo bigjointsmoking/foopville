@@ -637,6 +637,7 @@ class WorldScene extends Phaser.Scene {
 
   refreshHud() {
     if (FUP.animals.news.length && !this.panel && this.sayLine) FUP.animals.takeNews().forEach(l => this.sayLine(l));   // your farm animals, while you're out (F-E)
+    if (FUP.paperwork.news.length && !this.panel && this.sayLine) FUP.paperwork.takeNews().forEach(l => this.sayLine(l));   // (v1.76) a Paperwork task filed
     const run = FUP.run, c = FUP.ui.colors;
     const hp = run.currentHp(), max = run.maxHp();
     this.hpBar.set(hp / max);
@@ -757,6 +758,7 @@ class WorldScene extends Phaser.Scene {
       }
       it.taken = true;
       this.f.found.push(it.id);
+      if (FUP.paperwork) FUP.paperwork.note('pickup', { id: it.id });   // (v1.76) a Paperwork "Bring in" task
       const s = this.itemSprites[i];
       this.tweens.killTweensOf(s);
       this.tweens.add({ targets: s, y: s.y - 30, alpha: 0, scale: s.scale * 1.6, duration: 400, onComplete: () => s.destroy() });

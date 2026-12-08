@@ -331,6 +331,12 @@ FUP.save.slot = FUP.save.lastSlot();   // (v1.20) start on whoever played last
     },
   });
 
+  S.register('paperwork', {   // (v1.76) the Keeper's Paperwork: task, points, streak, what you bought
+    get: () => FUP.paperwork.state,
+    set(d) { FUP.paperwork.reset(); Object.assign(FUP.paperwork.state, { started: !!d.started, task: d.task || null, points: d.points || 0, streak: d.streak || 0, done: d.done || 0, freeSkipDay: d.freeSkipDay === undefined ? -1 : d.freeSkipDay, bought: d.bought || {} }); },
+    reset: () => FUP.paperwork.reset(),
+  });
+
   S.register('cosmetics', {
     get: () => FUP.cosmetics.state,
     set(d) { FUP.cosmetics.state = { owned: (d.owned || []).filter(id => FUP.cosmeticData.hats[id]), hat: d.hat || null, title: d.title || null }; },

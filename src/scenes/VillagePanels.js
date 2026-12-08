@@ -731,7 +731,8 @@ Catch zone +${nxt.rodZone}, bites ${Math.round(nxt.biteCut * 100)}% sooner.` + (
   // ---------- Quest Board (v0.78: tabs per kind, data/quests.js kinds) ----------
   renderQuests(X, RW) {
     const ui = FUP.ui, c = ui.colors, Q = FUP.quests, D = FUP.questData;
-    if (!this.panelTab || !D.kinds[this.panelTab] || D.kinds[this.panelTab].inTab) this.panelTab = 'quest';
+    const paper = this.panelId === 'quest';   // (v1.76) only the Quest Board Keeper hands out Paperwork (not Ledgerwick's Clerk)
+    if (!(paper && this.panelTab === 'paperwork') && (!this.panelTab || !D.kinds[this.panelTab] || D.kinds[this.panelTab].inTab)) this.panelTab = 'quest';
     const kind = this.panelTab;
     this.pText(X, 36, 'QUEST BOARD', 20, c.accent, { fontStyle: '700' });
     if (Q.dayCheck() || Q.state.fresh) { this.talk('shuffled'); Q.state.fresh = false; }   // V2: a new day shuffled the offers
@@ -741,6 +742,8 @@ Catch zone +${nxt.rodZone}, bites ${Math.round(nxt.biteCut * 100)}% sooner.` + (
       const n = Q.activeIds(k).length + (k === 'quest' ? Q.activeIds('story').length : 0);
       this.pBtn(X + i * 128, 62, 122, 28, `${K.name}${n ? ` (${n})` : ''}`, () => { this.panelTab = k; this.panelPage = 0; }, { hot: k === kind, size: 12 });
     });
+    if (paper) this.pBtn(X + 3 * 128, 62, 122, 28, '📎 Paperwork', () => { this.panelTab = 'paperwork'; this.panelPage = 0; if (FUP.paperwork.begin()) this.speech = FUP.paperworkData.lines.first; }, { hot: kind === 'paperwork', size: 12 });
+    if (kind === 'paperwork') { this.renderPaperwork(X, RW); return; }
     this.pText(X, 98, D.kinds[kind].blurb + (kind === 'story' || kind === 'quest' ? '' : `  Taken: ${Q.activeIds(kind).length}/${D.maxActive}.`), 12, c.dim, { wordWrap: { width: kind === 'quest' ? 350 : RW - 10 } });
     if (kind === 'quest' || kind === 'story') { this.renderQuestTab(X, RW, kind); return; }
     const side = kind === 'side';
@@ -775,6 +778,35 @@ Catch zone +${nxt.rodZone}, bites ${Math.round(nxt.biteCut * 100)}% sooner.` + (
     this.pText(X, y, 'ON THE BOARD', 12, c.dim, { fontStyle: '700' });
     const room = Math.max(1, Math.floor((520 - y - 18 - 30) / 54));
     this.pRows(avail, X, y + 18, RW, room, 54);
+  },
+
+  // (v1.76, plans/PAPERWORK_1.md) The Paperwork tab: one task at a time, forever, plus Requisitions (the points shop)
+  renderPaperwork(X, RW) {
+    const c = FUP.ui.colors, P = FUP.paperwork, D = FUP.paperworkData, S = P.state;
+    if (P.begin()) this.speech = D.lines.first;   // the first visit: he hands you your first task
+    if (!S.task) S.task = P.pick();               // nothing fitted before (a brand-new hero): try again
+    const t = S.task;
+    this.pText(X, 98, `Points: ${S.points}  ·  Streak ${S.streak}  ·  Filed: ${S.done}`, 13, c.accent, { fontStyle: '700' });
+    this.pText(X, 118, 'One task at a time. Paid the moment it is done, wherever you are. Every 10th in a row pays x3, every 50th x10.', 11, c.dim, { wordWrap: { width: RW - 10 } });
+    const free = S.points < D.skipCost && P.canFreeSkip();
+    const sk = t ? FUP.skillData.skills[D.kinds[t.kind].skill].name : '';
+    this.pRows([t ? {
+      name: `📎 ${P.text(t)}`, color: c.ink, sub: `Done: ${Math.min(t.n, t.count)}/${t.count}  ·  pays ${P.pointsFor(t, S.streak + 1)} points + ${P.xpFor(t.kind)} ${sk} XP`, subColor: c.info,
+      btn: free ? 'Skip (free)' : `Skip: ${D.skipCost} pts`, disabled: S.points < D.skipCost && !free,
+      fn: () => { const r = P.skip(); if (r === 'broke') { FUP.audio.sfx('error'); return; } FUP.audio.sfx('select'); this.speech = D.lines.skip; },
+    } : { name: 'Nothing to file yet.', sub: 'Go somewhere first. Even paperwork needs a place.', subColor: c.dim }], X, 150, RW, 1, 54);
+    this.pText(X, 212, 'REQUISITIONS  (skipping resets your streak; no points = one free skip a day)', 12, c.dim, { fontStyle: '700' });
+    const rows = D.shop.map(it => {
+      const owned = P.owned(it.id);
+      if (owned) return { emoji: it.emoji, pic: 'ing_none', name: it.name, sub: it.kind === 'place' ? 'Yours. Stand on your plot and tap 🔨 Build.' : it.kind === 'hat' ? 'Yours. Wear it from the 🎒 backpack, Wardrobe tab.' : it.kind === 'title' ? 'Yours. Pick it in the 🎒 backpack, Wardrobe tab.' : 'Yours.', subColor: c.good };
+      return { emoji: it.emoji, pic: 'ing_none', name: it.name, sub: it.blurb, btn: `${it.price} pts`, disabled: S.points < it.price,
+        fn: () => {
+          const r = P.buy(it.id);
+          if (r === 'ok') { FUP.audio.sfx('coins'); this.speech = it.kind === 'rare' ? D.lines.rare.replace('{item}', FUP.ingredients[P.lastRare].name) : D.lines.bought; }
+          else { FUP.audio.sfx('error'); this.speech = r === 'full' ? D.lines.full : r === 'none' ? D.lines.noRare : D.lines.broke; }
+        } };
+    });
+    this.pRows(rows, X, 232, RW, 6, 44);
   },
 
   // The Quests tab (v0.79, RuneScape-style): every villager quest with its Requirements; yours first, with the journal

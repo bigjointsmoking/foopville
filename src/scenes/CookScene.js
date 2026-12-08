@@ -298,7 +298,7 @@ class CookScene extends Phaser.Scene {
     this.dirty = true;
     if (!r.burnt && r.recipe) FUP.facts.add(`recipe:${FUP.cooking.recipeId(r.recipe)}`);
     if (r.burnt) FUP.tutorial.note('cook');   // the island counts a burnt dish too
-    const questNews = r.burnt ? [] : FUP.quests.event('cook', { tier: r.tier.id, element: r.effects.element, method: r.method });
+    const questNews = r.burnt ? [] : FUP.quests.event('cook', { tier: r.tier.id, element: r.effects.element, method: r.method, recipe: r.recipe ? FUP.cooking.recipeId(r.recipe) : null });
     if (r.discovered) questNews.push(...FUP.quests.event('secret'));
     if (questNews.length) this.time.delayedCall(2600, () => { if (this.narratorText.active) this.narratorText.setText(`📜 Quest done: ${questNews.join(', ')}. Hand it in at the Quest Board.`); });
     this.refreshAll();

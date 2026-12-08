@@ -55,12 +55,14 @@ FUP.questTracker = {
 
     const tracker = {
       refresh() {
-        const ids = Q.activeIds();
-        const off = !ids.length || (FUP.tutorial && FUP.tutorial.active());
+        const ids = Q.activeIds(), PW = FUP.paperwork, pt = PW && PW.state.task;
+        const off = (!ids.length && !pt) || (FUP.tutorial && FUP.tutorial.active());
         const rows = off ? null : ids.map(id => {
           const q = Q.def(id), ready = Q.complete(id);
           return { name: (ready ? '✔ ' : '') + q.name, step: ready ? 'Hand it in at the board' : Q.progressText(id), ready };
         });
+        // (v1.76) the Keeper's Paperwork task, last in the list
+        if (rows && pt) rows.push({ name: `📎 Paperwork  ·  Streak ${PW.state.streak}`, step: PW.progress(), ready: false });
         const now = JSON.stringify([rows, self.folded, scene.scale.width]);
         if (now === sig) return;   // nothing changed: don't redraw
         sig = now;

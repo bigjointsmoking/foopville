@@ -469,6 +469,7 @@ FUP.quests = {
     if (type === 'campfire') data = { ...data, kills: this.runKills };
     if (type === 'boss') data = { rested: !!(FUP.run.forest && FUP.run.forest.rested), ...data };   // No Naps (E1b)
     if (type === 'boss' || type === 'kill' || type === 'charm') data = { weapon: FUP.run.weapon, ...data };
+    if (FUP.paperwork) FUP.paperwork.note(type, data);   // (v1.76) the Keeper's Paperwork task counts kills, Charms, catches, cooking
     const finished = [];
     for (const id of this.activeIds().filter(x => this.isSide(x))) {   // lost a quest item? the same thing hands it over again (The Bowl: beat the Guardian again)
       const st = this.step(id), a = st && st.again;

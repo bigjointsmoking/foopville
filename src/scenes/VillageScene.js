@@ -345,6 +345,7 @@ class VillageScene extends Phaser.Scene {
     }
     FUP.animalUi.marks(this, 'village');  // 😟 / ✨ / 💀 over coops, barns and hives (F-E)
     if (FUP.animals.news.length && !this.panel) FUP.animals.takeNews().forEach(l => this.sayLine(l));   // hungry / starving / died / the farmhand
+    if (FUP.paperwork.news.length && !this.panel) FUP.paperwork.takeNews().forEach(l => this.sayLine(l));   // (v1.76) a Paperwork task filed (fishing, cooking...)
     if (!this.panel) { this.refreshCommissions(); if (this.salvageSig() !== this._salSig) this.refreshSalvage(); }   // timers, new day = piles back
     const ts = JSON.stringify(FUP.fishing.state.traps.map(t => [t.region, t.tx, t.ty, t.fish.length]));
     if (ts !== this.trapSig && !this.panel) { this.trapSig = ts; FUP.trapUi.draw(this, 'village', FUP.villageMap); }   // a trap caught something

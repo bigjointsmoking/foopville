@@ -47,6 +47,8 @@ FUP.placeData = {
     // (v1.69, Jesus 2026-12-07, BUILDING_1) sawmill: true = feed it Bark, it saws Planks on play time (data/sawmill.js). No XP for its Planks.
     sawmill:      { name: 'Sawmill', emoji: '🪚', kind: 'building', w: 3, h: 2, solid: true, zones: ['plot'], max: 1, sawmill: true, say: 'sawmillBuilt',
                     req: { skills: { building: 8 } }, cost: { coins: 3000, items: { plank: 10 } }, blurb: 'Feed it Bark. It saws Planks while you play. No XP, just Planks.' },
+    // (v1.76) bought with the Keeper's Paperwork points (data/paperwork.js), never at the Carpenter's
+    stamp_trophy: { name: 'The Rubber Stamp of Approval', emoji: '📮', kind: 'ground', w: 1, h: 1, solid: true, zones: ['plot'], max: 1, noShop: true, blurb: 'Approved. Of what, nobody knows.' },
     bench:      { name: 'Bench', emoji: '🪑', kind: 'building', w: 2, h: 1, solid: true, zones: ['plot'], cost: { coins: 360 }, blurb: 'Somewhere to sit and regret things.' },
     flower_bed: { name: 'Flower Bed', emoji: '🌷', kind: 'ground', w: 1, h: 1, solid: false, zones: ['plot', 'farm'], cost: { coins: 90 }, blurb: 'Flowers. They ask for nothing. Yet.' },
     // Ground things for your plot and the farm (v0.57). free: true = costs nothing with the Building Mastery perk (freeGround)

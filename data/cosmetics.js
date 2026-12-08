@@ -21,6 +21,7 @@ FUP.cosmeticData = {
     explorer_cap: { name: "Explorer's Cap", emoji: '🧢', blurb: 'Half the log. You have been places. Mostly muddy ones.' },
     laurel:       { name: 'Laurel', emoji: '🌿', blurb: 'Three quarters of the log. Smells faintly of victory and salad.' },
     halo:         { name: "Completionist's Halo", emoji: '🌟', blurb: 'The whole log. Go outside. Wait, you did. All of it.' },
+    clerk_visor:  { name: "Clerk's Visor", emoji: '🧢', blurb: 'From the Keeper\'s Requisitions. It does nothing. Like most clerks.' },   // (v1.76) Paperwork points, never sold for coins
   },
   titles: {
     gatecrasher:   { text: 'the Gatecrasher', req: { facts: { 'boss:guardian': 1 } } },
@@ -35,6 +36,7 @@ FUP.cosmeticData = {
     log_pest:      { text: 'Pest Control', req: { facts: { 'logDone:creatures': 1 } } },
     log_lucky:     { text: 'the Unreasonably Lucky', req: { facts: { 'logDone:drops': 1 } } },
     log_explorer:  { text: 'the Explorer', req: { facts: { 'logDone:areas': 1 } } },
+    form_filler:   { text: 'Professional Form-Filler', req: { facts: { 'paper:title': 1 } } },   // (v1.76) bought with Paperwork points
   },
   // Where the hat sits: pixels above the hero's middle, and its size (map / fight)
   hatOffset: { map: -30, battle: -66 }, hatSize: { map: 22, battle: 50 },   // (v1.07: moved up for the taller hero from the sketches)
