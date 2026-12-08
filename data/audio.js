@@ -142,6 +142,7 @@ FUP.audioData = {
       quarry: ['wind'], ridge: ['gusts'], castle: ['wind', 'drips'], highsnows: ['gusts'], north: ['wind'], east: ['birds'],
       marsh: ['frogs'], docks: ['waves'], isle: ['waves', 'birds'], lamprock: ['waves', 'wind'], farisle: ['waves', 'crackle'],
       ficave: ['rumble', 'drips', 'crackle'], raid: ['drips'], campfire: ['crackle'],
+      landing: ['drips'], tunnels: ['rumble', 'drips'], deep: ['rumble', 'drips'], bottom: ['rumble'],   // (v1.80) the Grumble Caves
     },
   },
   // v1.63 (placeholders): ENEMY VOICES. Each enemy kind belongs to a group; a group has sounds for its attack (a),
@@ -180,8 +181,11 @@ FUP.audioData = {
     seniorPartner: 'monster', bogNotary: 'monster',
     herDragon: 'dragon',
     tumbleburr: 'plant',
+    // (v1.80) the Grumble Caves
+    pebbleImp: 'goblin', goldGremlin: 'goblin', shiftMole: 'critter', rockslideCrab: 'crab', lampMoth: 'bug', grumbliteSlug: 'slime',
+    coalGolem: 'construct', deepstoneSentinel: 'construct', foremanFlint: 'construct', oldSleeper: 'troll',
   },
-  voiceDeeper: { guardian: 0.7, godfather: 0.75, mossBear: 0.85, whitepaw: 0.85, lampCrab: 0.7, causewaySerpent: 0.7, jarvin: 0.75, towerGuardian: 0.75, caveGuardian: 0.75, ridgeKeeper: 0.8 },   // bosses: deeper still
+  voiceDeeper: { foremanFlint: 0.75, oldSleeper: 0.6, guardian: 0.7, godfather: 0.75, mossBear: 0.85, whitepaw: 0.85, lampCrab: 0.7, causewaySerpent: 0.7, jarvin: 0.75, towerGuardian: 0.75, caveGuardian: 0.75, ridgeKeeper: 0.8 },   // bosses: deeper still
   bigMovePower: 1.5,   // a planned move this strong (or more) sounds a warning as its tell goes up
   // v1.63 (placeholders): SOUNDS NEAR THINGS in the village: louder the closer you are. every = seconds between, at random.
   //   spots: fixed places (village squares)  ·  animals: your coops / barns / hives wherever they're placed (data/place.js animal)
@@ -196,10 +200,11 @@ FUP.audioData = {
   // v1.63: the ground in each place, for footsteps (step_<ground> above). Not listed = the plain step.
   grounds: { edge: 'grass', tollroad: 'grass', deepwoods: 'grass', west: 'grass', hill: 'grass', east: 'grass', quarry: 'stone', ridge: 'stone',
     castle: 'stone', ficave: 'stone', raid: 'stone', highsnows: 'snow', north: 'snow', docks: 'wood', house: 'wood', isle: 'sand', lamprock: 'sand',
-    farisle: 'sand', marsh: 'mud' },
+    farisle: 'sand', marsh: 'mud', landing: 'stone', tunnels: 'stone', deep: 'stone', bottom: 'stone' },
   regionSongs: { village: 'village', docks: 'docks', isle: 'docks', edge: 'edge', tollroad: 'tollroad', deepwoods: 'deepwoods', marsh: 'marsh',
     north: 'threescales', west: 'ruins', hill: 'hillroad',   // (v1.63) their own songs now (were borrowed)
-    quarry: 'quarry', ridge: 'ridge', castle: 'castle', lamprock: 'lamprock', farisle: 'farisle', ficave: 'ficave', highsnows: 'highsnows', east: 'east' },
+    quarry: 'quarry', ridge: 'ridge', castle: 'castle', lamprock: 'lamprock', farisle: 'farisle', ficave: 'ficave', highsnows: 'highsnows', east: 'east',
+    landing: 'quarry', tunnels: 'quarry', deep: 'ficave', bottom: 'ficave' },   // (v1.80) borrowed songs (PLACEHOLDER)
 
   sfx: {
     // v1.63 (placeholders, synthesized): chickens, bees, and the warning when an enemy winds up a big move

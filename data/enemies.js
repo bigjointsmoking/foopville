@@ -1045,4 +1045,149 @@ FUP.enemies = {
       ],
     },
   },
+
+  // ---------- The Grumble Caves (v1.80, plans/CAVES_SMITHING.md + plans/CAVES_DRAFTS.md, Jesus 2026-12-08). Numbers PLACEHOLDER ----------
+  // The floors multiply these (data/region_tunnels.js etc.). No move hints in fights: tells stay in the data but never show (v1.79).
+  // Upper Tunnels (Melee 20-30). Pebble Imps come in 2-3; each one still standing makes the others hit harder.
+  pebbleImp: {
+    name: 'Pebble Imp', emoji: '🪨', size: 70, row: 'front', sprite: 'pebbleimp', mapSprite: 'pebbleimp_map',
+    maxHp: 30, atk: 9, def: 3, spd: 14, resolve: 0.1,
+    xp: 55, coins: 12, boss: false, weak: 'frost', resists: [],
+    moves: [
+      { name: 'Pebble Toss', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Rock Headbutt', type: 'attack', power: 1.5, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'pack', per: 0.12 },
+  },
+  // Shift Mole: digs in for a turn (can't be hit), then pops up hard. Defend the pop-up: it's stunned and open.
+  shiftMole: {
+    name: 'Shift Mole', emoji: '🦫', size: 96, row: 'back', sprite: 'shiftmole', mapSprite: 'shiftmole_map',
+    maxHp: 70, atk: 11, def: 5, spd: 10, resolve: 0.2,
+    xp: 110, coins: 24, boss: false, weak: 'fire', resists: [],
+    moves: [
+      { name: 'Claw', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Pickaxe Swing', type: 'attack', power: 1.4, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'vanish', every: 3, everyLow: 2, lowBelow: 0.5, openMult: 1.6, icon: '🕳️',
+      lines: { vanish: 'moleDig', stunned: 'moleStunned' },
+      vanishMove: { name: 'Digs In', type: 'vanish', tell: '🕳️', tellText: 'Digging in' },
+      pounceMove: { name: 'Pops Up', type: 'pounce', power: 1.9, tell: '💥', tellText: 'Pops up' } },
+  },
+  // Rockslide Crab: its shell takes half damage until a guard-break or a Perfect Block cracks it.
+  rockslideCrab: {
+    name: 'Rockslide Crab', emoji: '🦀', size: 120, row: 'front', sprite: 'rockslidecrab', mapSprite: 'rockslidecrab_map',
+    maxHp: 100, atk: 12, def: 8, spd: 8, resolve: 0.3,
+    xp: 140, coins: 30, boss: false, weak: 'acid', resists: ['fire'],
+    moves: [
+      { name: 'Pinch', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Rockslide', type: 'attack', power: 1.6, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'shell', takenMult: 0.5, crackOn: 'guard' },
+  },
+  // Foreman Flint (mid boss, the top chamber of the Upper Tunnels; a lair). A rock golem in a hard hat.
+  // Phase 1: cave-in slams (a big move with a wind-up: Defend in time). Phase 2: calls 2 Shift Moles; while one is dug in,
+  // he heals a little each turn. Phase 3: hardens (DEF up) every turn unless you guard-break him (strips it back to nothing).
+  foremanFlint: {
+    name: 'Foreman Flint', emoji: '🗿', hat: '⛑️', size: 180, sprite: 'flint', mapSprite: 'flint_map',
+    maxHp: 560, atk: 18, def: 10, spd: 10, resolve: 0.5, noCharm: true, level: 30,
+    xp: 900, coins: 400, boss: true, weak: 'acid', resists: ['poison'],
+    winTitle: 'FOREMAN DOWN', say: { start: 'flintStart', win: 'flintWin', lose: 'flintLose', phase: 'flintPhase', flee: 'flintFlee' },
+    moves: [
+      { name: 'Hammer Fist', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Shoulder Charge', type: 'attack', power: 1.4, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    bossRules: {
+      phases: [
+        { name: 'Cave-In', below: 1.00 },
+        { name: 'Overtime', below: 0.66 },
+        { name: 'Hard Hat', below: 0.33 },
+      ],
+      associates: { phase: 1, foes: ['shiftMole', 'shiftMole'] },
+      phaseMoves: [
+        { phase: 0, every: 3, move: { name: 'Cave-In', type: 'attack', power: 2.0, slam: true, tell: '💥', tellText: 'Cave-in' } },
+        { phase: 2, every: 4, move: { name: 'Cave-In', type: 'attack', power: 2.0, slam: true, tell: '💥', tellText: 'Cave-in' } },
+      ],
+    },
+    signature: { id: 'foreman', moleHeal: 0.03, hardenFrom: 2, hardenPer: 0.12, hardenMax: 6 },
+  },
+  // Deep Workings (Melee 40-52, after the dragon).
+  // Gold Gremlin: snatches coins when it hits you; beat it to get them back.
+  goldGremlin: {
+    name: 'Gold Gremlin', emoji: '👺', size: 84, row: 'front', sprite: 'goldgremlin', mapSprite: 'goldgremlin_map',
+    maxHp: 60, atk: 12, def: 4, spd: 16, resolve: 0.1,
+    xp: 170, coins: 40, boss: false, weak: 'frost', resists: [],
+    moves: [
+      { name: 'Scratch', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 3 },
+      { name: 'Snatch', type: 'grab', power: 0.8, steal: 0.06, line: 'gremlinGrab', tell: '🪙', tellText: 'Eyeing your coins', weight: 3 },
+      { name: 'Gold Rush', type: 'attack', power: 1.5, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+  },
+  // Lamp Moth: its hits dim you: your ATK drops a little each time (a few turns).
+  lampMoth: {
+    name: 'Lamp Moth', emoji: '🦋', size: 80, row: 'back', sprite: 'lampmoth', mapSprite: 'lampmoth_map',
+    maxHp: 50, atk: 12, def: 3, spd: 17, resolve: 0.1,
+    xp: 160, coins: 34, boss: false, weak: 'fire', resists: [],
+    moves: [
+      { name: 'Dust Wing', type: 'attack', power: 1.0, dim: true, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Blinding Flutter', type: 'attack', power: 1.4, dim: true, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+  },
+  // Coal Golem: its hits burn (you lose a little HP each of your turns for a few turns).
+  coalGolem: {
+    name: 'Coal Golem', emoji: '🪨', size: 130, row: 'front', sprite: 'coalgolem', mapSprite: 'coalgolem_map',
+    maxHp: 100, atk: 13, def: 7, spd: 9, resolve: 0.3,
+    xp: 210, coins: 44, boss: false, weak: 'frost', resists: ['fire'],
+    moves: [
+      { name: 'Hot Fist', type: 'attack', power: 1.0, burnYou: true, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Ember Slam', type: 'attack', power: 1.6, burnYou: true, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+  },
+  // The Bottom (Melee 55-65).
+  // Deepstone Sentinel: shell takes half damage until a guard-break or Perfect Block (tougher than the crab).
+  deepstoneSentinel: {
+    name: 'Deepstone Sentinel', emoji: '🗿', size: 140, row: 'front', sprite: 'sentinel', mapSprite: 'sentinel_map',
+    maxHp: 120, atk: 14, def: 10, spd: 8, resolve: 0.4,
+    xp: 260, coins: 52, boss: false, weak: 'acid', resists: ['fire', 'frost'],
+    moves: [
+      { name: 'Stone Fist', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Crushing Blow', type: 'attack', power: 1.7, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    signature: { id: 'shell', takenMult: 0.4, crackOn: 'guard', lines: { cracked: 'sentinelCracked', tough: 'sentinelTough' } },
+  },
+  // Grumblite Slug: slow; its slime poisons.
+  grumbliteSlug: {
+    name: 'Grumblite Slug', emoji: '🐌', size: 110, row: 'front', sprite: 'grumbslug', mapSprite: 'grumbslug_map',
+    maxHp: 95, atk: 13, def: 6, spd: 6, resolve: 0.3,
+    xp: 240, coins: 48, boss: false, weak: 'fire', resists: ['poison'],
+    moves: [
+      { name: 'Slime', type: 'attack', power: 0.9, poison: 2, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Grumbling Crush', type: 'attack', power: 1.5, poison: 1, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+  },
+  // The Old Sleeper (last boss, the Bottom; a lair). A huge rock beast made of the deep ore itself, woken by the digging.
+  // Phase 1 drowsy: slow, very heavy hits with long wind-ups. Phase 2 awake: faster, shakes rocks loose from the ceiling (Defend in time).
+  // Phase 3 cracked open: its ore core shows: it takes extra damage, but hits harder.
+  oldSleeper: {
+    name: 'The Old Sleeper', emoji: '🗻', size: 230, sprite: 'sleeper', mapSprite: 'sleeper_map',
+    maxHp: 1400, atk: 26, def: 14, spd: 7, resolve: 0.6, noCharm: true, level: 60,
+    xp: 2500, coins: 1200, boss: true, weak: 'acid', resists: ['poison', 'frost'],
+    winTitle: 'BACK TO SLEEP', say: { start: 'sleeperStart', win: 'sleeperWin', lose: 'sleeperLose', phase: 'sleeperPhase', flee: 'sleeperFlee' },
+    moves: [
+      { name: 'Heavy Paw', type: 'attack', power: 1.0, tell: '⚔️', tellText: 'Attack', weight: 5 },
+      { name: 'Rolling Crush', type: 'attack', power: 1.5, tell: '💥', tellText: 'Heavy hit', weight: 2 },
+    ],
+    bossRules: {
+      phases: [
+        { name: 'Drowsy', below: 1.00 },
+        { name: 'Awake', below: 0.66 },
+        { name: 'Cracked Open', below: 0.33 },
+      ],
+      phaseMoves: [
+        { phase: 0, every: 3, move: { name: 'Big Yawn Slam', type: 'attack', power: 2.4, slam: true, tell: '💥', tellText: 'Slam' } },
+        { phase: 1, every: 3, move: { name: 'Rockfall', type: 'attack', power: 2.0, slam: true, tell: '💥', tellText: 'Rockfall' } },
+        { phase: 2, every: 2, move: { name: 'Core Burst', type: 'attack', power: 2.2, slam: true, tell: '💥', tellText: 'Core burst' } },
+      ],
+    },
+    signature: { id: 'sleeper', awakeSpd: 1.5, crackedTaken: 1.5, crackedAtk: 1.3 },
+  },
 };

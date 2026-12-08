@@ -585,7 +585,7 @@ class WorldScene extends Phaser.Scene {
     // Normal mode: your grave's timer
     this.graveText = fix(ui.text(this, W / 2, 66, '', 14, c.bad, { fontStyle: '700', backgroundColor: FUP.look.hex('k0') + 'cc', padding: { x: 8, y: 4 } }).setOrigin(0.5, 0));
     this.tracker = FUP.questTracker.draw(this, 96);   // taken quests, top right (src/questTracker.js)
-    this.time.addEvent({ delay: 1000, loop: true, callback: () => { this.tracker.refresh(); if (this.refreshQuestMarks) this.refreshQuestMarks(); } });
+    this.time.addEvent({ delay: 1000, loop: true, callback: () => { this.tracker.refresh(); if (this.refreshQuestMarks) this.refreshQuestMarks(); if (this.refreshRocks) this.refreshRocks(); } });   // (v1.80) rocks come back while you're here
     this.refreshHud();
   }
 

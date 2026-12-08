@@ -224,9 +224,11 @@ class HouseScene extends Phaser.Scene {
     // The sign by the door: Honest or Flashy
     const sg = FUP.home.fixture('sign'), sb = { x: sg.tx * T, y: sg.ty * T, w: T, h: T };
     const up = R.upDef(r.id);
-    pic(sb.x + T / 2, sb.y + T - 4, 'place_signpost', '🪧', 30, sb.y + T);
-    ui.text(this, sb.x + T / 2, sb.y - 4, up ? (r.up === 'honest' ? '🪵' : '✨') : '🔧', 13, ui.colors.ink).setOrigin(0.5, 1).setDepth(sb.y + T + 1);
-    this.spots.push({ kind: 'sign', box: sb, label: up ? `🔧 ${up.name}` : '🔧 Honest or Flashy' });
+    if (FUP.roomData.upgrades[r.id]) {   // (v1.80) the Home Forge has no Honest / Flashy sign
+      pic(sb.x + T / 2, sb.y + T - 4, 'place_signpost', '🪧', 30, sb.y + T);
+      ui.text(this, sb.x + T / 2, sb.y - 4, up ? (r.up === 'honest' ? '🪵' : '✨') : '🔧', 13, ui.colors.ink).setOrigin(0.5, 1).setDepth(sb.y + T + 1);
+      this.spots.push({ kind: 'sign', box: sb, label: up ? `🔧 ${up.name}` : '🔧 Honest or Flashy' });
+    }
     this.spots.push({ kind: 'door', box: { x: FUP.home.door.tx * T, y: (FUP.home.door.ty - 1) * T, w: T, h: T * 2 }, label: '🚪 Back' });
   }
 

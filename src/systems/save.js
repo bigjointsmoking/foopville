@@ -352,7 +352,7 @@ FUP.save.slot = FUP.save.lastSlot();   // (v1.20) start on whoever played last
 
   S.register('tools', {
     get: () => FUP.tools.state,
-    set(d) { FUP.tools.state = { rod: d.rod || 0, hammer: d.hammer || 0, hoe: d.hoe || 0, can: d.can || 0, quest: { ...(d.quest || {}) } }; },
+    set(d) { FUP.tools.state = { rod: d.rod || 0, hammer: d.hammer || 0, hoe: d.hoe || 0, can: d.can || 0, pick: d.pick || 0, quest: { ...(d.quest || {}) } }; },   // (v1.80) + the pick
     reset: () => FUP.tools.reset(),
   });
 
@@ -411,5 +411,16 @@ FUP.save.slot = FUP.save.lastSlot();   // (v1.20) start on whoever played last
     get: () => FUP.salvage.state,
     set(d) { FUP.salvage.state = { done: { ...(d.done || {}) } }; },
     reset: () => FUP.salvage.reset(),
+  });
+  // (v1.80) Mining: which rocks are broken (play second) · the forge: the furnace queue
+  S.register('mining', {
+    get: () => FUP.mining.state,
+    set(d) { FUP.mining.state = { broken: { ...(d.broken || {}) } }; },
+    reset: () => FUP.mining.reset(),
+  });
+  S.register('forge', {
+    get: () => FUP.forge.state,
+    set(d) { FUP.forge.state = { furnace: d.furnace ? { ...d.furnace } : null }; },
+    reset: () => FUP.forge.reset(),
   });
 })();

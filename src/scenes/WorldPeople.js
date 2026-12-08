@@ -82,7 +82,7 @@ Object.assign(WorldScene.prototype, {
         const boss = FUP.enemies[o.boss];
         const pic = ui.sprite(this, c0.x, c0.y, boss.mapSprite, boss.emoji, 30).setDepth(c0.y + 10);
         this.tweens.add({ targets: pic, y: c0.y - 3, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        ui.text(this, c0.x, c0.y - 24, 'DEEP WATER', 10, c.ink, { stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(5000);
+        ui.text(this, c0.x, c0.y - 24, o.tag || 'DEEP WATER', 10, c.ink, { stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(5000);
         this.spots.push({ kind: 'lair', o, x: c0.x, y: c0.y, label: o.label || 'Look' });
         this.solid.push({ tx: o.tx, ty: o.ty });
       }
@@ -115,6 +115,10 @@ Object.assign(WorldScene.prototype, {
     // Scrap piles (v0.70, src/salvageUi.js): every region that has some
     FUP.salvageUi.draw(this, this.f.area, F);
     this.spots.push(...FUP.salvageUi.spots(this, this.f.area, F));
+    // Rocks (v1.80, src/miningUi.js): the Grumble Caves' floors
+    FUP.miningUi.draw(this, this.f.area, F);
+    this.spots.push(...FUP.miningUi.spots(this, this.f.area, F));
+    this._rockSig = undefined;   // reset each visit (this screen is reused)
     // The round action button (bottom right) and the "E: Talk" prompt, like in the village
     const W = this.scale.width, H = this.scale.height;
     this.actBtn = this.add.circle(W - 70, H - 120, 42, c.btnHot, 0.95).setStrokeStyle(3, c.btnHotEdge).setScrollFactor(0).setDepth(16000).setVisible(false)
@@ -122,6 +126,17 @@ Object.assign(WorldScene.prototype, {
     this.actBtn.on('pointerdown', () => { FUP.audio.sfx('click'); this.time.delayedCall(1, () => this.interact()); });
     this.actText = ui.text(this, W - 70, H - 120, '', 15, c.ink, { fontStyle: '700', align: 'center', wordWrap: { width: 76 } }).setOrigin(0.5).setScrollFactor(0).setDepth(16001).setVisible(false);
     this.prompt = ui.text(this, 0, 0, '', 13, c.accent, { fontStyle: '700', backgroundColor: FUP.look.hex('k0'), padding: { x: 6, y: 3 } }).setOrigin(0.5, 1).setDepth(6000).setVisible(false);
+  },
+
+  // (v1.80) A broken rock came back: redraw the rocks (cheap: only when one changed)
+  refreshRocks() {
+    if (!this.f || this.panel) return;
+    const M = FUP.mining, sig = M.spots(this.f.area).map((r, i) => (M.ready(this.f.area, i) ? 1 : 0)).join('');
+    if (this._rockSig === undefined) { this._rockSig = sig; return; }
+    if (sig === this._rockSig) return;
+    this._rockSig = sig;
+    FUP.miningUi.draw(this, this.f.area, this.tiles);
+    this.spots = this.spots.filter(q => q.kind !== 'rock').concat(FUP.miningUi.spots(this, this.f.area, this.tiles));
   },
 
   // Quest markers and 🔍 spots on this map; cheap to call every second
@@ -385,6 +400,13 @@ Object.assign(WorldScene.prototype, {
       FUP.salvageUi.use(this, s, () => {
         FUP.salvageUi.draw(this, this.f.area, this.tiles);
         this.spots = this.spots.filter(q => q.kind !== 'salvage').concat(FUP.salvageUi.spots(this, this.f.area, this.tiles));
+      });
+      return;
+    }
+    if (s.kind === 'rock') {   // (v1.80) swing at a rock
+      FUP.miningUi.use(this, s, () => {
+        FUP.miningUi.draw(this, this.f.area, this.tiles);
+        this.spots = this.spots.filter(q => q.kind !== 'rock').concat(FUP.miningUi.spots(this, this.f.area, this.tiles));
       });
       return;
     }

@@ -69,7 +69,24 @@ FUP.worldData = {
                  features: ['enemies', 'fog', 'objects'], links: { S: { to: 'hill', edge: 'N' },
                           // v1.46 (plans/MQ3.md): the Rope Bridge west to Windy Ridge, once it's repaired (data/repairs.js; Jesus: any time with Building 25)
                           W: { to: 'ridge', edge: 'E', req: { facts: { 'repair:rope_bridge': 1 } }, lockEmoji: '🪢',
-                               lockText: 'A rope bridge, or what\'s left of one: two frayed ropes and a lot of wind. Somebody could fix it. Somebody with Building 25 and 20 planks.' } } },
+                               lockText: 'A rope bridge, or what\'s left of one: two frayed ropes and a lot of wind. Somebody could fix it. Somebody with Building 25 and 20 planks.' },
+                          // v1.80 (plans/CAVES_SMITHING.md): the old mine shaft at the top of the pit, down into the Grumble Caves (a repair, data/repairs.js)
+                          N: { to: 'landing', edge: 'S', req: { facts: { 'repair:mine_shaft': 1 } }, lockEmoji: '⛏️',
+                               lockText: 'An old mine shaft at the top of the pit, its ladder rotted and its mouth choked with timber. Somebody could fix it. On the Restoration Board.' } } },
+    // v1.80 (plans/CAVES_SMITHING.md): the Grumble Caves, down the mine shaft under the Old Quarry. Maps in data/region_landing.js etc.
+    landing:   { name: 'The Landing', kind: 'cozy', scene: 'World', box: { col: -1, row: 0 }, features: ['fog', 'objects'],
+                 links: { S: { to: 'quarry', edge: 'N' }, N: { to: 'tunnels', edge: 'S' } } },
+    tunnels:   { name: 'Upper Tunnels', kind: 'danger', scene: 'World', box: { col: -1, row: -1 }, band: [20, 30], dropTier: 3,
+                 respawn: { enemies: 540 },   // PLACEHOLDER
+                 features: ['enemies', 'fog', 'objects'], links: { S: { to: 'landing', edge: 'N' },
+                          N: { to: 'deep', edge: 'S', req: { facts: { 'quest:mainQuest8': 1, 'boss:foremanFlint': 1 } }, lockEmoji: '🪜',
+                               lockText: 'A ladder goes further down, into the dark. Not yet: whatever is down there is worse than anything up here. Beat the foreman. Then deal with the dragon. Then come back.' } } },
+    deep:      { name: 'Deep Workings', kind: 'danger', scene: 'World', box: { col: -1, row: -2 }, band: [40, 52], dropTier: 3,
+                 respawn: { enemies: 540 },   // PLACEHOLDER
+                 features: ['enemies', 'fog', 'objects'], links: { S: { to: 'tunnels', edge: 'N' }, N: { to: 'bottom', edge: 'S' } } },
+    bottom:    { name: 'The Bottom', kind: 'danger', scene: 'World', box: { col: -1, row: -3 }, band: [55, 65], dropTier: 3,
+                 respawn: { enemies: 540 },   // PLACEHOLDER
+                 features: ['enemies', 'fog', 'objects'], links: { S: { to: 'deep', edge: 'N' } } },
     // v1.46 (plans/MQ3.md MQ3-A): Windy Ridge, across the Rope Bridge off the Old Quarry. Map in data/region_ridge.js
     ridge:     { name: 'Windy Ridge', kind: 'danger', scene: 'World', box: { col: -2, row: 1 }, band: [30, 38], dropTier: 3,
                  respawn: { enemies: 540 },   // PLACEHOLDER

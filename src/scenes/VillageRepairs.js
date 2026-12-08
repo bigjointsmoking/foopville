@@ -61,8 +61,8 @@ Object.assign(VillageScene.prototype, {
           const drop = keep(this.add.text(mid.x, mid.y - 26, '💧', { fontSize: '16px' }).setOrigin(0.5).setDepth(mid.y + 31));
           this.tweens.add({ targets: drop, alpha: { from: 1, to: 0.2 }, y: drop.y - 6, duration: 700, yoyo: true, repeat: -1 });
         }
-        const kind = { market: 'market', windmill: 'miller', cart_stop: 'cart', fountain: 'fountain' }[r.id] || null;
-        const label = { market: '🏬 Market', miller: '🌾 Miller', cart: '🐴 Cart', fountain: '💧 Fill can' }[kind];
+        const kind = { market: 'market', windmill: 'miller', cart_stop: 'cart', fountain: 'fountain', forge_annex: 'forge' }[r.id] || null;
+        const label = { market: '🏬 Market', miller: '🌾 Miller', cart: '🐴 Cart', fountain: '💧 Fill can', forge: '⚒️ Forge' }[kind];
         if (kind) this.spots.push({ id: r.id, kind, repair: true, x: talk.x, y: talk.y - 20, label });
       }
     }
@@ -92,6 +92,7 @@ Object.assign(VillageScene.prototype, {
     if (s.kind === 'repairBoard') { this.openRepairBoard(); return; }
     if (s.kind === 'repairSite') { if (s.id === 'well') this.say('wellBroken'); this.openRepairSite(s); return; }
     if (s.kind === 'well') { this.openWell(s); return; }
+    if (s.kind === 'forge') { FUP.smithingUi.open(this); return; }   // (v1.80) the Blacksmith's annex
     if (s.kind === 'market') { this.renderMarket(); return; }
     if (s.kind === 'miller') { this.renderMiller(); return; }
     if (s.kind === 'cart') { this.renderCart(); return; }

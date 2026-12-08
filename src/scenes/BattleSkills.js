@@ -76,7 +76,7 @@ Object.assign(BattleScene.prototype, {
       }
     } else if (s.guardBreak) {
       const landed = hit(t, 0, { guardBreak: true });
-      if (t && !t.gone && !t.fake) t.buffs = t.buffs.filter(b => b.label === 'Calm' || b.stat === 'taken');   // strips Velvet Rope, Fired up...
+      if (t && !t.gone && !t.fake) t.buffs = t.buffs.filter(b => b.label === 'Calm' || b.stat === 'taken' || b.keep);   // (v1.80) keep: a boss's phase state (the Old Sleeper)   // strips Velvet Rope, Fired up...
       if (s.stun && landed && t && !t.gone && !t.fake) { t.gauge = 0; this.popup(t.view, 'STUNNED', 'info', -40); }   // Guard Break: it loses its turn
       if (s.selfDebuff) { const d = s.selfDebuff; C.addBuff(p, d.stat, d.mult, d.turns, d.label, true); this.popup(this.playerSprite, d.label.toUpperCase(), 'bad', -40); }
       if (s.slowNext) { p.gauge = -s.slowNext; this.popup(this.playerSprite, 'SLOW RECOVERY', 'bad', -70); }
@@ -276,6 +276,29 @@ Object.assign(BattleScene.prototype, {
 
   flock() { return this.liveReal().filter(o => o.key === 'pigeon'); },
 
+  // (v1.80) Foreman Flint, each of his turns: a Shift Mole dug in heals him a little (phase 2 on); from phase 3 he hardens
+  // (DEF up a step each turn, up to hardenMax). A guard-break strips it (the stacks start over).
+  foremanTurn(e) {
+    const sig = e.signature;
+    if (this.liveReal().some(o => o.key === 'shiftMole' && o.hidden)) {
+      const heal = Math.min(e.maxHp - e.hp, Math.round(e.maxHp * sig.moleHeal));
+      if (heal > 0) { e.hp += heal; this.popup(e.view, `+${heal}`, 'good', -60); if (!this.saidMoleHeal) { this.saidMoleHeal = true; this.say('flintMoleHeal', { enemy: e.name }); } }
+    }
+    if ((e.phase || 0) >= sig.hardenFrom) {
+      if (!e.buffs.some(b => b.label === 'Hardened')) e.hardStacks = 0;   // guard-broken: starts over
+      e.hardStacks = Math.min(sig.hardenMax, (e.hardStacks || 0) + 1);
+      FUP.combat.addBuff(e, 'def', 1 + sig.hardenPer * e.hardStacks, 99, 'Hardened');
+      if (e.hardStacks === 1 && !this.saidHarden) { this.saidHarden = true; this.say('flintHarden', { enemy: e.name }); }
+    }
+  },
+  // (v1.80) Boss phase changes with a stat change: the Old Sleeper wakes (faster), then cracks open (takes more, hits harder)
+  sigPhase(e, phase) {
+    const sig = e.signature;
+    if (!sig || sig.id !== 'sleeper') return;
+    if (phase === 1) FUP.combat.addBuff(e, 'spd', sig.awakeSpd, 999, 'Awake');
+    if (phase === 2) { FUP.combat.addBuff(e, 'taken', sig.crackedTaken, 999, 'Cracked'); FUP.combat.addBuff(e, 'atk', sig.crackedAtk, 999, 'Core showing'); }
+    for (const b of e.buffs) if (['Awake', 'Cracked', 'Core showing'].includes(b.label)) b.keep = true;   // a guard-break doesn't undo a phase
+  },
   // (v1.19) Ruin Rats' Pack Bite: each other rat still standing makes this one's hits `per` harder
   packMult(e) {
     const sig = e.signature;
@@ -313,7 +336,7 @@ Object.assign(BattleScene.prototype, {
   platesOpen(e) { return e.platesUntil != null && (e.movesDone < e.platesUntil || !!e.resetNext); },
   // (v1.19) The Rubble Crab's shell cracks on a Skill or a critical hit (then it takes normal damage)
   // (v1.27) Jarvin's plates the same way, but they only stay open for `openMoves` of his moves
-  crackShell(e, kind, crit) {
+  crackShell(e, kind, crit, o = {}) {
     const sig = e.signature;
     if (this.latched && this.latched.by === e) { this.latched = null; this.popup(this.playerSprite, '🦡 SHAKEN OFF', 'good', -60); this.say('latchFree', { enemy: e.name }); }   // (v1.29) any hit on the Frost Wolverine
     if (sig && sig.id === 'plates') {
@@ -326,7 +349,7 @@ Object.assign(BattleScene.prototype, {
       return;
     }
     if (!sig || sig.id !== 'shell' || e.cracked) return;
-    if (kind === 'skill' || crit) {
+    if (sig.crackOn === 'guard' ? (kind === 'counter' || o.guardBreak) : (kind === 'skill' || crit)) {   // (v1.80) the caves' shells: only a guard-break or a Perfect Block counter
       e.cracked = true;
       this.bigMoment(sig.banner || 'SHELL CRACKED!', FUP.ui.colors.good);   // (v1.48) the Hollow Armour has its own banner and lines
       this.say((sig.lines || {}).cracked || 'shellCracked', { enemy: e.name });
@@ -454,6 +477,7 @@ Object.assign(BattleScene.prototype, {
       const heal = Math.min(e.maxHp - e.hp, Math.round(e.maxHp * sig.healPct));
       if (heal > 0) { e.hp += heal; this.popup(e.view, `+${heal} 👪`, 'good', -60); if (!this.saidRest) { this.saidRest = true; this.say('kingRests', { enemy: e.name }); } }
     }
+    if (sig && sig.id === 'foreman' && e.hp > 0) this.foremanTurn(e);   // (v1.80) Foreman Flint
     if (e.chewing && e.hp > 0) {   // the Archivist eating pages (Phase D)
       const heal = Math.min(e.maxHp - e.hp, Math.round(e.maxHp * e.chewing.pct));
       if (heal > 0) { e.hp += heal; this.popup(e.view, `+${heal} 📄`, 'good', -60); }

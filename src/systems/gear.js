@@ -17,8 +17,8 @@ FUP.gear = {
       uid: this._uid++, key, slot: d.slot,
       name: d.names ? d.names[FUP.run.weapon] : d.name,
       emoji: d.emoji, stats: { ...d.stats },
-      rarity: d.chase ? 'Legendary' : d.starter ? 'Starter' : d.quest ? 'Quest' : 'Shop', color: d.chase ? '#f0d06a' : d.quest ? '#9ad0f0' : '#f1ead2',
-      sell: d.chase ? FUP.gearData.chaseSell : d.quest ? (d.sell || 1) : Math.floor((d.price || 0) * FUP.gearData.sellShare),
+      rarity: d.chase ? 'Legendary' : d.starter ? 'Starter' : d.quest ? 'Quest' : d.smithed ? 'Smithed' : 'Shop', color: d.chase ? '#f0d06a' : d.quest ? '#9ad0f0' : d.smithed ? '#e0b88a' : '#f1ead2',
+      sell: d.chase ? FUP.gearData.chaseSell : (d.quest || d.smithed) ? (d.sell || 1) : Math.floor((d.price || 0) * FUP.gearData.sellShare),   // (v1.80) smithed: its own low price
       tier: d.tier || 1, effect: d.effect || null,
       staff: !!d.staff,   // (v1.51) the elders' staff: spells, not shots
     };

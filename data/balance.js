@@ -107,6 +107,10 @@ FUP.balance = {
   },
 
   // Charming gives this share of the enemy's XP as Rizz XP.
+  // (v1.80, Grumble Caves) a Coal Golem's burn and a Lamp Moth's dim. PLACEHOLDER
+  caveBurn: { pct: 0.03, turns: 3 },
+  caveDim: { per: 0.07, max: 4, turns: 3 },
+
   charmXpShare: 1.0,   // (v1.78, Jesus: a Charm pays like a kill) 0.6 -> 1.0, all as Rizz XP.   // v0.78 (Jesus: Rizz levelled far too fast): 1.8 -> 0.6. (v0.38 had tripled it.)
 
   // Limit Breaks, unlocked by Melee level (blueprint 18.8). PLACEHOLDER numbers.

@@ -97,6 +97,7 @@ FUP.roomUi = {
       case 'aquarium': return this.aquarium(scene);
       case 'cinema': return this.cinema(scene);
       case 'upgrade': return this.upgrade(scene, slot);
+      case 'forge': return FUP.smithingUi.open(scene);   // (v1.80) the Home Forge
     }
     say('roomEmpty');
   },
@@ -263,6 +264,7 @@ FUP.roomUi = {
     const R = FUP.rooms, r = R.at(slot);
     if (!r) return;
     const U = FUP.roomData.upgrades[r.id], d = R.def(r.id);
+    if (!U) return;   // (v1.80) the Home Forge has no Honest / Flashy upgrade
     this.window(scene, `🔧 ${d.name.toUpperCase()}: HONEST OR FLASHY`, a => {
       const cost = R.upgradeCost(r.id), price = FUP.req.coinPrice(cost, { npc: 'carpenter' });
       a.text(40, 64, `Pick one. Switching later costs the other side's price. Each: ${FUP.req.costText({ ...cost, coins: price })}.`, 12, a.c.dim, { wordWrap: { width: a.W - 200 } });

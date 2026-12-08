@@ -54,6 +54,14 @@ FUP.repairData = {
     { id: 'rope_bridge', name: 'The Rope Bridge', emoji: '🪢', req: { skills: { building: 25 } }, cost: { coins: 0, items: { plank: 20 } },
       unlocks: 'Windy Ridge, west across the Old Quarry.', where: 'At the Old Quarry (west side)',
       world: { region: 'quarry', tx: 2, ty: 4, label: '🪢 The Rope Bridge', pic: { tx: 0.5, ty: 4.5, broken: 'rope_bridge_broken', fixed: 'rope_bridge' } } },
+    // v1.80 (plans/CAVES_SMITHING.md, Jesus: repaired on the Restoration Board once you can reach the Quarry). Paid at the shaft. PLACEHOLDER cost.
+    { id: 'mine_shaft', name: 'The Old Mine Shaft', emoji: '⛏️', req: { skills: { building: 15 } }, cost: { coins: 8000, items: { plank: 30, nails: 10 } },
+      unlocks: 'The Grumble Caves: the Landing (Copper, Tin), then the Upper Tunnels. Mining.', where: 'At the Old Quarry (top of the pit)',
+      world: { region: 'quarry', tx: 15, ty: 1, label: '⛏️ The Old Mine Shaft' } },
+    // v1.80: the Blacksmith's annex (a furnace and an anvil) beside the forge: Smithing. PLACEHOLDER cost.
+    { id: 'forge_annex', name: "The Blacksmith's Annex", emoji: '⚒️', req: { facts: { 'repair:mine_shaft': 1 }, skills: { building: 12 } }, cost: { coins: 6000, items: { plank: 15, copper_ore: 20 } },
+      unlocks: 'Smithing: smelt ore into bars, hammer bars into tools, gear, ammo and more.',
+      site: { tx: 8, ty: 1, w: 3, h: 2, talk: { tx: 9, ty: 3 } }, ruinEmoji: '🏚️', ruinPicture: 'ruin_burned', doneEmoji: '⚒️', doneSprite: 'build_forge_annex', block: true },
     { id: 'fountain', name: 'The Fountain', emoji: '⛲', req: { facts: { 'repair:well': 1, 'repair:south_road': 1, 'repair:east_bridge': 1, 'repair:cart_stop': 1, 'repair:market': 1, 'repair:windmill': 1 }, skills: { building: 20 } },
       cost: { coins: 9000, items: { plank: 30 } }, unlocks: 'A title, a bigger quest board, and respect. Possibly.',
       site: { tx: 29, ty: 19, w: 2, h: 2, talk: { tx: 30, ty: 21 } }, ruinEmoji: '🕳️', doneEmoji: '⛲', doneSprite: 'build_fountain', block: true,   // (R3: spot is a PLACEHOLDER)

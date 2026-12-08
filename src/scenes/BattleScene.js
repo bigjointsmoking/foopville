@@ -38,6 +38,8 @@ class BattleScene extends Phaser.Scene {
     this.player.limit = Math.min(FUP.balance.limitMax, Math.max(this.player.limit, FUP.run.limit || 0));
     this.player.resists = [];             // from eaten dishes: [{ element, reduction, turns }]
     this.player.poison = 0;               // poison stacks
+    this.player.burn = 0;                 // (v1.80) burning turns left (a Coal Golem's hits)
+    this.player.dim = 0;                  // (v1.80) Lamp Moth dims (ATK down, stacking)
     this.satchel = FUP.run.satchel;       // the dishes you cooked. Eaten/thrown/stolen ones are gone.
     this.player.focus = 0;                // Focus: skills cost it (v0.41, BattleSkills.js). Starts every fight at 0.
     this.frozenFor = 0;                   // "hit stop": the fight freezes for a moment on big hits
@@ -465,6 +467,7 @@ class BattleScene extends Phaser.Scene {
     const status = p.buffs.map(b => `${b.label} (${b.turns})`);
     for (const r of p.resists) status.push(`${this.cap(r.element)} resist -${Math.round(r.reduction * 100)}% (${r.turns})`);
     if (p.poison) status.unshift(`☠️ Poison x${p.poison}`);
+    if (p.burn) status.unshift(`🔥 Burning (${p.burn})`);   // (v1.80)
     if (this.fever) status.unshift(`🌀 Fever Dream (${this.fever})`);
     if (p.riposte) status.unshift('🤺 Riposte ready');
     const audits = [...new Set(this.liveReal().filter(o => o.audit).map(o => this.catName(o.audit)))];
@@ -828,6 +831,12 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
       const res = this.resistValue('poison');
       const dmg = Math.round(p.maxHp * FUP.balance.poisonPerStack * p.poison * (1 - res));
       if (dmg > 0) this.hurtPlayer({ amount: dmg, crit: false }, false, '☠️ ');
+    }
+    // (v1.80) burning (a Coal Golem's hits): a share of max HP each of your turns, fire resist cuts it
+    if (p.burn > 0 && !this.over) {
+      const B = FUP.balance.caveBurn, dmg = Math.max(1, Math.round(p.maxHp * B.pct * (1 - this.resistValue('fire'))));
+      p.burn--;
+      this.hurtPlayer({ amount: dmg, crit: false }, false, '🔥 ');
     }
     // (v1.29) a Frost Wolverine still latched on bites again
     const L = this.latched;
@@ -1272,7 +1281,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     if (!this.saidBack && this.rowMult(e, o) < 1) { this.saidBack = true; this.time.delayedCall(500, () => { if (!this.over) this.say('backRow'); }); }
     let em = o.element ? this.elementMult(e, o.element) : { mult: 1 };
     if (o.ranged && em.tag === 'weak') em = { ...em, mult: U.perkBest('ammoWeak', R.weakMult) };   // Weak Spot perk
-    this.crackShell(e, kind, r.crit);   // (v1.19) the Rubble Crab: a Skill or a crit cracks its shell first
+    this.crackShell(e, kind, r.crit, o);   // (v1.19) the Rubble Crab: a Skill or a crit cracks its shell first
     r.amount = Math.max(1, Math.round(r.amount * em.mult * this.takenMult(e)));
     if (guard.bounce) {
       // Arms Crossed: it bounces back at you
@@ -1468,6 +1477,8 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
       const landed = this.strike(e, m.power * (1 + (e.billable || 0)) * this.packMult(e) * this.heatMult(e) * mk, m.power * mk >= 1.5, !!m.slam, m.counterMult || 1);
       if (this.marked && e.signature && e.signature.id === 'mark') this.marked++;   // Perfect Block / Riposte can stop it (billable: the Senior Partner)
       if (landed && m.poison && !this.over) this.addPoison(m.poison);
+      if (landed && m.burnYou && !this.over) this.addBurn();   // (v1.80) Coal Golem
+      if (landed && m.dim && !this.over) this.addDim();        // (v1.80) Lamp Moth
       if (m.type === 'steal' && landed && !this.over) {
         if (this.satchel.length) {
           const [item] = this.satchel.splice(Phaser.Math.Between(0, this.satchel.length - 1), 1);
@@ -1549,6 +1560,22 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     if (!this.over && !e.gone) this.planMove(e);
   }
 
+  // (v1.80) A Coal Golem's hit: burning for a few of your turns (a new burn starts the count again)
+  addBurn() {
+    const p = this.player, B = FUP.balance.caveBurn;
+    if (!p.burn) this.popup(this.playerSprite, '🔥 BURNING', 'bad', -80);
+    p.burn = B.turns;
+    if (!this.saidBurn) { this.saidBurn = true; this.time.delayedCall(700, () => { if (!this.over) this.say('golemBurn'); }); }
+  }
+  // (v1.80) A Lamp Moth's hit: your ATK drops a little more each time (up to `max` stacks), for a few turns
+  addDim() {
+    const p = this.player, D = FUP.balance.caveDim;
+    p.dim = Math.min(D.max, (p.buffs.some(b => b.label === 'Dimmed') ? p.dim : 0) + 1);
+    FUP.combat.addBuff(p, 'atk', 1 - D.per * p.dim, D.turns, 'Dimmed', true);
+    this.popup(this.playerSprite, `🕯️ DIMMED x${p.dim}`, 'bad', -80);
+    if (!this.saidDim) { this.saidDim = true; this.time.delayedCall(700, () => { if (!this.over) this.say('mothDim'); }); }
+  }
+
   addPoison(n) {
     const p = this.player, max = FUP.balance.poisonMaxStacks;
     if (p.poison >= max) return;
@@ -1572,6 +1599,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     const AS = e.bossRules.associates;   // the Senior Partner calls in his associates (v0.93)
     if (AS && phase === AS.phase) AS.foes.forEach((k, i) => this.time.delayedCall(300 + i * 250, () => { if (!this.over) { this.spawnEnemy(k, { associate: true }); FUP.audio.sfx('summon'); } }));
     FUP.audio.sfx('phase');
+    if (this.sigPhase) this.sigPhase(e, phase);   // (v1.80) the Old Sleeper wakes / cracks open
     // (v1.79) no PHASE banner: the flash, the shake, the sound and the narrator show the change
   }
 

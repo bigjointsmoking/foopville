@@ -168,7 +168,25 @@ FUP.skillData = {
       if (FUP.homeFixData) for (const id of FUP.homeFixData.order) { const h = FUP.homeFixData.homes[id]; out.push({ level: h.level, text: `🏠 Fix ${h.name} (Restoration Board)` }); }   // (v1.70)
       return [...out, ...perkGuide('building')()];
     } };
-  S.mining   = { order: 9,  built: false, name: 'Mining',   emoji: '⛏️', color: N('s2'), everyLevel: () => notYet, guide: perkGuide('mining') };
-  S.smithing = { order: 10, built: false, name: 'Smithing', emoji: '⚒️', color: N('r2'), everyLevel: () => notYet, guide: perkGuide('smithing') };
+  // (v1.80, plans/CAVES_SMITHING.md) Mining + Smithing: the Grumble Caves under the Old Quarry, the Blacksmith's annex
+  S.mining   = { order: 9,  built: true, name: 'Mining',   emoji: '⛏️', color: N('s2'), everyLevel: () => 'Every level: closer to the next ore. XP from every rock you break in the Grumble Caves (under the Old Quarry, once the old mine shaft is fixed).',
+    guide: () => !FUP.mineData ? perkGuide('mining')() : [
+      ...Object.entries(FUP.mineData.rocks).map(([id, r]) => ({ level: r.level, text: `${FUP.ingredients[id].emoji} Mine: ${r.name} (${FUP.ingredients[id].name}, ${r.xp} XP)` })),
+      { level: 1, text: `💎 Any rock: a small chance of a Rough Gem` },
+      ...perkGuide('mining')(),
+    ] };
+  S.smithing = { order: 10, built: true, name: 'Smithing', emoji: '⚒️', color: N('r2'), everyLevel: () => 'Every level: closer to the next thing you can make. XP from smelting bars and hammering things at the forge (the Blacksmith\'s annex, or your Home Forge).',
+    guide: () => {
+      if (!FUP.smithData || !FUP.forge) return [];   // (tests that load only part of the game)
+      const D = FUP.smithData, out = Object.entries(D.bars).map(([id, b]) => ({ level: b.level, text: `🔥 Smelt: ${FUP.salvageData.materials[id].name}` }));
+      const seen = new Set();
+      for (const r of D.recipes) {
+        const L = FUP.forge.label(r), k = r.tab + ':' + r.level + ':' + (r.kind === 'gear' && r.gear.startsWith('smith_') && /_(head|body|legs)_/.test(r.gear) ? 'armour' : r.id);
+        if (seen.has(k)) continue; seen.add(k);
+        out.push({ level: r.level, text: k.endsWith(':armour') ? `⚒️ Make: ${L.name.split(' ')[0]} armour (head, body, legs; Sturdy, Light, Dapper)` : `⚒️ Make: ${L.name}` });
+      }
+      out.push({ level: FUP.roomData.rooms.forge.level, text: '🚪 Build a Home Forge room (Planksworth)' });
+      return out;
+    } };
   FUP.skillData.notBuiltText = notYet;
 })();

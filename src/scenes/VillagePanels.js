@@ -270,8 +270,11 @@ FUP.villagePanels = {
   // ---------- Blacksmith: weapon upgrades and armor ----------
   renderSmith(X, RW) {
     const ui = FUP.ui, c = ui.colors, G = FUP.gearData, V = FUP.village, run = FUP.run;
-    this.pText(X, 36, 'WEAPONS & ARMOR', 20, c.accent, { fontStyle: '700' });
-    this.pText(X, 64, this.priceNote(), 12, c.dim);
+    // (v1.80) two tabs: Gear (as before) and ⛏️ Mining (picks, selling ore, the forge)
+    this.pBtn(X, 32, 104, 30, '⚔️ Gear', () => { this.panelTab = null; this.panelPage = 0; }, { hot: this.panelTab !== 'mining', size: 13 });
+    this.pBtn(X + 110, 32, 120, 30, '⛏️ Mining', () => { this.panelTab = 'mining'; this.panelPage = 0; }, { hot: this.panelTab === 'mining', size: 13 });
+    if (this.panelTab === 'mining') { this.renderSmithMining(X, RW); return; }
+    this.pText(X, 68, this.priceNote(), 12, c.dim);
     // Slingshot ammo first (v1.01, data/ranged.js): pebbles in packs
     const pb = FUP.rangedData.ammo.pebble, pPrice = V.buyPrice(pb.buy.coins, 'smith');
     const ammoRow = {
@@ -385,6 +388,30 @@ FUP.villagePanels = {
     if (!rows.length) this.pText(X, 100, 'You have nothing to sell. The Shopkeeper looks at you with pity.', 14, c.dim);
     this.pRows(rows, X, 96, RW, 10);
     this.pText(X, 516, 'Gear you\'re wearing isn\'t listed: take it off at home first.', 12, c.dim);
+  },
+
+  // ---------- (v1.80) The Blacksmith's ⛏️ Mining tab: picks, selling ore, the forge ----------
+  renderSmithMining(X, RW) {
+    const c = FUP.ui.colors, T = FUP.tools, V = FUP.village, run = FUP.run, now = T.current('pick'), nxt = T.next('pick');
+    this.pText(X, 70, `Your pick: ${now.name}. ${now.blurb}  (Mining ${FUP.skills.level('mining')})`, 12, c.ink, { wordWrap: { width: RW } });
+    const rows = [];
+    if (FUP.forge.has()) rows.push({ emoji: '⚒️', pic: 'ing_none', name: 'The forge', sub: 'Smelt ore into bars, hammer bars into tools, gear, ammo and decorations.', btn: 'Open', hot: true,
+      fn: () => { this.closePanel(); FUP.smithingUi.open(this); } });
+    if (nxt) {
+      const missing = FUP.req.missing(nxt.req), price = T.price('pick');
+      rows.push({ emoji: '⛏️', pic: 'ing_none', name: `Next: ${nxt.name}`, sub: nxt.blurb + (missing.length ? `  🔒 Needs ${missing.join(', ')}` : ''), subColor: missing.length ? c.bad : c.info,
+        btn: `${price} 🪙`, disabled: !!missing.length || run.coins < price, hot: !missing.length,
+        fn: () => { const r = T.buy('pick'); if (r === 'ok') { FUP.audio.sfx('fanfare'); this.talk('bought'); } else { FUP.audio.sfx('error'); if (r === 'locked') this.speech = 'That pick needs more Mining than you have. Swing the one you\'ve got first.'; else this.talk('broke'); } } });
+    }
+    for (const id of Object.keys(run.bag)) {
+      const ing = FUP.ingredients[id];
+      if (!ing || ing.source !== 'Mining') continue;
+      rows.push({ pic: FUP.ui.ingKey(id), emoji: ing.emoji, name: `${ing.name}  x${run.bagCount(id)}`, sub: 'Ore (Smithing is its real use)',
+        btn: `Sell ${V.ingredientSellPrice(id)}`, fn: () => { V.sellIngredient(id); FUP.audio.sfx('coins'); this.talk('sold'); } });
+    }
+    if (!rows.length) this.pText(X, 110, 'No ore to sell. The Grumble Caves are under the Old Quarry, once the old mine shaft is fixed.', 13, c.dim, { wordWrap: { width: RW } });
+    this.pRows(rows, X, 100, RW, 9);
+    this.pText(X, 516, FUP.forge.has() ? 'Your bars live in the materials pouch.' : 'Fix the annex beside the forge (Restoration Board) to start Smithing.', 12, c.dim);
   },
 
   // Shop rows: an item's stats compared with what you wear (v0.42)
@@ -561,7 +588,7 @@ FUP.villagePanels = {
           } };
       }
       const price = FUP.req.coinPrice(R.price(id), { npc: 'carpenter' });
-      return { emoji: d.emoji, pic: 'ing_none', name: `${d.name}  (Building ${d.level})`, sub: why.length ? `Needs: ${why.join(', ')}` : d.blurb, subColor: why.length ? c.bad : undefined,
+      return { emoji: d.emoji, pic: 'ing_none', name: `${d.name}  (${FUP.req.skillName(d.skill || 'building')} ${d.level})`, sub: why.length ? `Needs: ${why.join(', ')}` : d.blurb, subColor: why.length ? c.bad : undefined,
         btn: FUP.req.costText({ ...R.price(id), coins: price }), disabled: why.length > 0, hot: !why.length,
         fn: () => { const r = R.build(id); if (r === 'ok') { FUP.audio.sfx('fanfare'); this.talk('bought'); this.say('roomBuilt'); } else if (r === 'broke') this.talk('broke'); } };
     });

@@ -160,6 +160,22 @@ FUP.ambienceData = {
       critters: [], butterflies: 0, dragonflies: 0, birds: 'gulls', motes: 6, moteColor: 'k4', fireflies: false, clouds: true, dayNight: 1, vignette: 0.45,
       dress: null,
     },
+    landing: {   // (v1.80) the Grumble Caves: dark, dust, drips. PLACEHOLDER
+      critters: [], butterflies: 0, dragonflies: 0, birds: false, motes: 10, moteColor: 's3', fireflies: false, clouds: false, dayNight: 0, vignette: 0.7,
+      dress: null,
+    },
+    tunnels: {
+      critters: [], butterflies: 0, dragonflies: 0, birds: false, motes: 10, moteColor: 's3', fireflies: false, clouds: false, dayNight: 0, vignette: 0.75,
+      dress: null,
+    },
+    deep: {
+      critters: [], butterflies: 0, dragonflies: 0, birds: false, motes: 12, moteColor: 'y2', fireflies: false, clouds: false, dayNight: 0, vignette: 0.8,
+      dress: null,
+    },
+    bottom: {
+      critters: [], butterflies: 0, dragonflies: 0, birds: false, motes: 12, moteColor: 'b3', fireflies: false, clouds: false, dayNight: 0, vignette: 0.85,
+      dress: null,
+    },
     ficave: {   // her cave (v1.59): dark, warm, gold dust in the air, nothing living. PLACEHOLDER
       critters: [], butterflies: 0, dragonflies: 0, birds: false, motes: 14, moteColor: 'y2', fireflies: false, clouds: false, dayNight: 0, vignette: 0.7,
       dress: null,

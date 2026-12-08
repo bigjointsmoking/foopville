@@ -126,6 +126,7 @@ FUP.look = {
         water:  { n: 6,  colors: ['b4', 'b3'] },
         harvest:{ n: 6,  colors: ['g4', 'g5'] },
         plop:   { n: 5,  colors: ['w3', 'w4'] },
+        spark:  { n: 6,  colors: ['y1', 'y2', 'k4'], up: true },   // (v1.80) off a rock or the anvil
       },
     },
   },
@@ -139,6 +140,10 @@ FUP.look = {
     deepwoods: { art: 'bbg_deepwoods', sky: ['k0', 'b1', 'b1', 'b2'], far: 'g1', farTop: 't',  trees: ['tree_dark', 'tree_spruce_dark', 'tree_dead'], ground: ['g2', 'g1', 'g1'], front: 'k0', light: { color: 'b3', alpha: 0.25 } },
     highsnows: { art: 'bbg_highsnows', sky: ['b2', 'b3', 'b4', 'k4'], far: 's2', farTop: 'k4', trees: ['tree_pine_snow'], ground: ['k4', 'k4', 's3'], front: 's3', light: null, clouds: true },   // (v1.29) the High Snows
     lamprock:  { art: 'bbg_lamprock', sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 'b3', trees: ['hs_rock'], ground: ['y1', 'w4', 'w3'], front: 'w3', light: null, clouds: true },   // (v1.53) Lamp Rock: sea behind, sand. PLACEHOLDER
+    landing:   { art: 'bbg_caves', sky: ['k0', 'k1', 'k1', 's1'], far: 'k1', farTop: 's1', trees: ['quarry_wall'], ground: ['s2', 's1', 'k2'], front: 'k1', light: null, clouds: false },   // (v1.80) the Grumble Caves. PLACEHOLDER
+    tunnels:   { art: 'bbg_caves', sky: ['k0', 'k1', 'k1', 's1'], far: 'k1', farTop: 's1', trees: ['quarry_wall'], ground: ['s2', 's1', 'k2'], front: 'k1', light: null, clouds: false },
+    deep:      { art: 'bbg_caves_deep', sky: ['k0', 'k0', 'k1', 'y1'], far: 'k1', farTop: 'k2', trees: ['quarry_wall'], ground: ['s1', 'k2', 'k1'], front: 'k0', light: { color: 'y2', alpha: 0.08 }, clouds: false },
+    bottom:    { art: 'bbg_caves_deep', sky: ['k0', 'k0', 'k0', 'b1'], far: 'k0', farTop: 'b1', trees: ['quarry_wall'], ground: ['k2', 'k1', 'k0'], front: 'k0', light: { color: 'b2', alpha: 0.1 }, clouds: false },
     ficave:    { art: 'bbg_ficave', sky: ['k1', 'k1', 's1', 'w2'], far: 'k1', farTop: 's1', trees: ['hs_rock'], ground: ['y1', 'y2', 's2'], front: 'k1', light: null, clouds: false },   // (v1.59) her cave: dark rock, gold underfoot. PLACEHOLDER
     farisle:   { art: 'bbg_farisle', sky: ['b3', 'b4', 'b4', 'k4'], far: 'b2', farTop: 's2', trees: ['hs_rock', 'quarry_wall'], ground: ['s2', 's1', 'w4'], front: 's1', light: null, clouds: true },   // (v1.58) The Far Isle: sea behind, cliff rock. PLACEHOLDER
     castle:    { art: 'bbg_castle', sky: ['s1', 's2', 's3', 'k4'], far: 's1', farTop: 's2', trees: ['castle_wall'], ground: ['s2', 's1', 'g1'], front: 'k1', light: null, clouds: true },   // (v1.48) Castle Leftover. PLACEHOLDER

@@ -33,7 +33,7 @@ FUP.rooms = {
   why(id) {
     const d = this.def(id), out = [];
     if (this.has(id)) return ['Built'];
-    if (FUP.skills.level('building') < d.level) out.push(`Building ${d.level}`);
+    if (FUP.skills.level(d.skill || 'building') < d.level) out.push(`${FUP.req.skillName(d.skill || 'building')} ${d.level}`);   // (v1.80) the Home Forge needs Smithing
     if (this.freeSlot() < 0) out.push(`No free room slot (your house has ${this.slots()})`);
     if (!out.length && !FUP.req.canPay(this.price(id), { npc: 'carpenter' })) out.push('Not enough coins or planks');
     return out;
@@ -43,7 +43,7 @@ FUP.rooms = {
     const d = this.def(id);
     if (!d) return 'locked';
     if (this.has(id)) return 'built';
-    if (FUP.skills.level('building') < d.level) return 'locked';
+    if (FUP.skills.level(d.skill || 'building') < d.level) return 'locked';
     const slot = this.freeSlot();
     if (slot < 0) return 'full';
     if (!FUP.req.pay(this.price(id), { npc: 'carpenter' })) return 'broke';
@@ -75,7 +75,7 @@ FUP.rooms = {
 
   // ---------- Honest / Flashy ----------
   up(id) { const s = this.slotOf(id); return s >= 0 ? this.state.built[s].up : null; },
-  upDef(id) { const u = this.up(id); return u ? this.D().upgrades[id][u] : null; },
+  upDef(id) { const u = this.up(id); return u && this.D().upgrades[id] ? this.D().upgrades[id][u] : null; },   // (v1.80) the Home Forge has no upgrade
   // A value from the chosen upgrade (key), else the room's own, else dflt. Only if the room is built.
   val(id, key, dflt) {
     if (!this.has(id)) return dflt;
@@ -88,7 +88,7 @@ FUP.rooms = {
   // 'ok' | 'none' | 'same' | 'broke'. Switching later = pay the other side's price again.
   buyUpgrade(id, side) {
     const s = this.slotOf(id);
-    if (s < 0 || !this.D().upgrades[id][side]) return 'none';
+    if (s < 0 || !this.D().upgrades[id] || !this.D().upgrades[id][side]) return 'none';
     if (this.state.built[s].up === side) return 'same';
     if (!FUP.req.pay(this.upgradeCost(id), { npc: 'carpenter' })) return 'broke';
     this.state.built[s].up = side;

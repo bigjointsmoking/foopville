@@ -794,6 +794,42 @@ FUP.narrator = {
   officeClosed: ['{item}'],
   officeWon: ['You walk out of the office. Nobody stops you. Nobody makes eye contact either.', 'Meeting adjourned. By force.'],
   eastLocked: ['The road east is blocked. Whatever lives under the old causeway disagrees with you going.'],   // v1.38 PLACEHOLDER (beat the Causeway Serpent)
+  // ---------- (v1.80) The Grumble Caves, Mining and Smithing (PLACEHOLDER wording) ----------
+  forestEnter_landing: ['The Landing. Cold air, old timber, and rocks with something shiny in them. Hit them. That is the whole plan.'],
+  forestEnter_tunnels: ['The Upper Tunnels. Something down here is chewing on the walls. Something else is chewing on that.'],
+  forestEnter_deep: ['The Deep Workings. Whoever dug this far down kept going for reasons. None of them good.'],
+  forestEnter_bottom: ['The Bottom. The digging stopped here. You are starting to see why.'],
+  mine: ['The rock gives up. Eventually.', 'Ore. Earned the hard way, which is the only way you know.', 'Clang, clang, clang, ore.'],
+  mineGem: ['A gem! Rough, like you. Unlike you, worth something.', 'Something glitters in the rubble. Finally, a reward for violence.'],
+  mineFull: ['Your backpack is full. The rock wins this one.'],
+  forgeSmelt: ['Into the fire it goes. Try not to follow it.'],
+  forgeCollect: ['Bars. Warm, heavy, and nearly the right shape.'],
+  forgeHammer: ['Hammered into shape. The shape is roughly what you wanted.', 'It\'s done. The anvil looks relieved.'],
+  moleDig: ['The {enemy} digs in. You are now fighting a hole.'],
+  moleStunned: ['You blocked it. The {enemy} pops up dazed and wide open.'],
+  gremlinGrab: ['The {enemy} snatches {item} coins. Beat it to get them back.'],
+  golemBurn: ['You\'re on fire. Slightly. Fire resist would help. So would not being hit.'],
+  mothDim: ['The moth\'s dust gets in your eyes. Your swings are getting weaker.'],
+  sentinelCracked: ['The {enemy}\'s shell cracks. Now it\'s just a very large rock with feelings.'],
+  sentinelTough: ['Your hit bounces off the {enemy}. Break its guard. Or block it perfectly.'],
+  flintLook: ['A rock golem in a hard hat stands over the top chamber, checking a clipboard made of slate. He looks up. You\'re not on the list.'],
+  flintRest: ['Foreman Flint is on his break. Union rules. Come back in about {min} minutes.'],
+  flintStart: ['"No hard hat? No entry." He cracks his knuckles. They are rocks.'],
+  flintPhase1: ['Foreman Flint whistles. Something starts digging towards you.'],
+  flintPhase2: ['Foreman Flint\'s skin goes grey and dense. He\'s hardening up.'],
+  flintMoleHeal: ['While a mole is dug in, Foreman Flint patches himself up. Get them out of the ground.'],
+  flintHarden: ['He gets harder to hurt every turn. Break his guard before he\'s a wall.'],
+  flintWin: ['Foreman Flint crumbles. The clipboard survives. It always does.'],
+  flintLose: ['Foreman Flint writes you up. Incident report: you.'],
+  flintFlee: ['With the foreman down, the moles clock off early.'],   // when he falls (his helpers leave)
+  sleeperLook: ['At the back of the chamber, a hill breathes. Slowly. It is not a hill.'],
+  sleeperRest: ['The Old Sleeper is asleep again. Give it about {min} minutes before you wake it. Or don\'t. Your call.'],
+  sleeperStart: ['The hill opens an eye the size of a cart wheel. You woke it. Of course you did.'],
+  sleeperPhase1: ['The Old Sleeper is properly awake now. The ceiling is not happy about it.'],
+  sleeperPhase2: ['The Old Sleeper cracks open. Something glows inside. It\'s easier to hurt now. So are you.'],
+  sleeperWin: ['The Old Sleeper settles back down with a sigh that shakes the whole floor. Back to sleep. For now.'],
+  sleeperLose: ['The Old Sleeper rolls over. You were in the way.'],
+  sleeperFlee: ['The whole floor goes quiet. Even the dust settles.'],   // when it falls
 };
 
 // ---------- Village surprise events (V3, data/events.js). PLACEHOLDER lines. ----------
