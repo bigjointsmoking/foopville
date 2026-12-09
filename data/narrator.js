@@ -8,6 +8,7 @@ window.FUP = window.FUP || {};
 FUP.narrator = {
   // Title screen: one of these fades in under the logo, then swaps every few seconds
   titleQuips: [
+    'Grab a frying pan. The prophecy was vague.',
     'A legend in the making. Allegedly.',
     'Yes, that is a dragon. No, you may not fight it. You can barely fight squirrels.',
     'The Mushroom Guardian is waiting. It has been for a long time.',
