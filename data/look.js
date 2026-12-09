@@ -213,20 +213,18 @@ FUP.look = {
 
   // ---------- Title screen ----------
   title: {
-    // v1.87 (plans/TITLE_ART.md): the title screen is two Blender pictures (assets/title_art.js: the village at dusk, and the sign with HER on it)
-    // over a dusk sky painted in code. Numbers in screen pixels (the game is 900 x 600).
-    sky: { stops: [[0, 'k0'], [0.3, 'b1'], [0.55, 'p1'], [0.72, 'r1'], [0.87, 'r2'], [1, 'y1']], horizon: 330 },   // top to the horizon; the village picture covers everything below it
-    stars: 60, starColors: ['k4', 's3', 'b4'], starsBelow: 200,
-    moon: { x: 806, y: 100, r: 44, color: 'k4', shade: 's3' },
-    // the sign: width, top; where its scroll is on the picture (fractions of the sign's width / height) and the scroll's width; the sway and drop-in
-    sign: { w: 560, y: 2, scrollU: 0.5, scrollV: 0.909, scrollW: 0.507, swayDeg: 0.4, swayMs: 4200, dropMs: 650 },
-    // the glowing things on the village picture (lanterns, windows, the forge fire) flicker: a soft warm halo on each
-    lights: { color: 'y2', minSize: 0.2, maxDepth: 70, focal: 650, halo: 2.3, alpha: [0.14, 0.34], flickerMs: [380, 950] },
-    smoke: [[760, 268], [178, 258]], smokeColor: 's3',   // chimney tops on the village picture (the kitchen, the forge)
-    cards: { y: 334, w: 520, h: 46, gap: 6 },           // the save cards: top of the first, size, space between
-    mode: { y: 318 },                                    // the "HARDCORE OR NORMAL MODE" line, under the scroll
-    quip: { everyMs: 5200, fadeMs: 500, ink: 'w1', size: 12 },   // the narrator's lines, in ink on the scroll
-    fireflies: 16, fireflyColor: 'y2',
+    // v1.87: the title screen is ONE picture (assets/title_art.js, 1536 x 1024 = 3:2, made by Jesus with an image generator from the brief in
+    // archive/title-art-brief.md). Everything below says where things are on it, in screen pixels (the game is 900 x 600; picture pixels x 0.586).
+    // scroll = the blank parchment scroll under the sign: its middle and width (the narrator's lines are written on it in ink)
+    scroll: { x: 464, y: 246, w: 258 },
+    // the glowing things in the picture flicker: a soft warm halo over each [x, y, radius] (the forge fire, windows, the lantern, the stall's lamp)
+    lights: { color: 'y2', alpha: [0.12, 0.3], flickerMs: [380, 950],
+      list: [[116, 384, 52], [135, 287, 24], [227, 347, 32], [800, 286, 24], [864, 327, 17], [825, 342, 17], [739, 375, 16]] },
+    smoke: [[47, 199], [851, 226]], smokeColor: 's3',   // chimney tops (the forge, the kitchen): a puff of smoke every so often
+    cards: { y: 390, w: 480, h: 46, gap: 6 },           // the save cards over the road: top of the first, size, space between
+    mode: { y: 294 },                                    // the "HARDCORE OR NORMAL MODE" line, under the scroll
+    quip: { everyMs: 5200, fadeMs: 500, ink: 'w1', size: 11 },   // the narrator's lines, in ink on the scroll
+    fireflies: 14, fireflyColor: 'y2', firefliesY: [350, 540],
   },
 
   // ---------- Bars ----------

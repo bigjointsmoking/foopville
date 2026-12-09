@@ -1,11 +1,9 @@
 // ============================================================
-// START SCREEN — the title (v1.87, archive/plans-done/TITLE_ART.md, rebuilt from the v1.86 collage of sprites).
-// Back to front: a dusk sky painted here (gradient, a few clouds, stars, the moon); "the village at dusk", ONE lit
-// Blender scene (assets/title_art.js `title_plate`, art/title_plate.py) with the sky left transparent; the sign hanging
-// over it (`title_sign`, art/title_sign.py: FOOPVILLE in gold, HER draped over the beam, a blank scroll) which sways a little
-// and carries the narrator's lines on its scroll. Over the picture: the three save cards (Play a saved life, or start a new one,
-// which opens the character creator). Small live touches: the lamps, windows and the forge fire flicker where the picture
-// has them (FUP.titleLights), smoke from two chimneys, fireflies. Numbers: data/look.js (title).
+// START SCREEN — the title (v1.87, archive/plans-done/TITLE_ART.md). ONE picture fills the screen (assets/title_art.js `title_art`: a carved
+// sign with the gold FOOPVILLE and her draped over it, a blank scroll, the village at dusk, the road, the forest, the castle; Jesus made it
+// with an image generator from archive/title-art-brief.md). Over it: the narrator's lines in ink on the blank scroll, the three save
+// cards (Play a saved life, or start a new one, which opens the character creator) and the small print. Small live touches:
+// the forge fire, windows and lantern flicker, two chimneys smoke, fireflies drift. Where things are on the picture: data/look.js (title).
 // ============================================================
 class StartScene extends Phaser.Scene {
   constructor() { super('Start'); }
@@ -13,41 +11,24 @@ class StartScene extends Phaser.Scene {
   create() {
     FUP.audio.music('title');
     FUP.audio.ambience(null);
-    const ui = FUP.ui, c = ui.colors, L = FUP.look, TT = L.title, SG = TT.sign;
+    const ui = FUP.ui, c = ui.colors, L = FUP.look, TT = L.title;
     const W = this.scale.width, H = this.scale.height;
     this.retired = FUP.save.retireOld();   // a save from before version 2: gone, the narrator says so once
     this.saved = FUP.save.summary();
 
-    // ---------- Back to front: sky, the village, the sign ----------
-    this.add.image(0, 0, this.paintSky(W, H)).setOrigin(0).setDepth(-50);
-    this.twinkle(W);
-    if (this.textures.exists('title_plate')) {
-      this.textures.get('title_plate').setFilter(Phaser.Textures.FilterMode.LINEAR);   // a smooth picture, not pixel art
-      this.add.image(0, 0, 'title_plate').setOrigin(0).setDisplaySize(W, H).setDepth(-30);
+    // ---------- The picture, then the live touches over it ----------
+    if (this.textures.exists('title_art')) {
+      this.textures.get('title_art').setFilter(Phaser.Textures.FilterMode.LINEAR);   // a smooth picture, not pixel art
+      this.add.image(0, 0, 'title_art').setOrigin(0).setDisplaySize(W, H).setDepth(-30);
+    } else {
+      this.add.rectangle(0, 0, W, H, L.num('p1')).setOrigin(0).setDepth(-30);        // (picture missing: a plain dusk, and the name)
+      ui.text(this, W / 2, 110, 'FOOPVILLE', 80, c.accent, { fontStyle: '700', stroke: c.stroke, strokeThickness: 8 }).setOrigin(0.5).setDepth(-29);
     }
     this.liveLights();
     this.chimneys();
     this.fireflies(W);
-
-    // The sign hangs from its beam: picture and scroll text sway together. It drops in with a thump.
-    const sign = this.add.container(W / 2, SG.y).setDepth(10);
-    let signH = 0;
-    if (this.textures.exists('title_sign')) {
-      this.textures.get('title_sign').setFilter(Phaser.Textures.FilterMode.LINEAR);
-      const img = this.add.image(0, 0, 'title_sign').setOrigin(0.5, 0);
-      const k = SG.w / img.width; img.setScale(k); signH = img.height * k;
-      sign.add(img);
-    } else {
-      sign.add(ui.text(this, 0, 60, 'FOOPVILLE', 80, c.accent, { fontStyle: '700', stroke: c.stroke, strokeThickness: 8 }).setOrigin(0.5));   // (picture missing: plain words)
-      signH = 240;
-    }
-    this.startQuips(sign, SG.scrollU * SG.w - SG.w / 2, SG.scrollV * signH, SG.scrollW * SG.w);
-    sign.setAlpha(0).setY(SG.y - 40);
-    this.tweens.add({ targets: sign, alpha: 1, y: SG.y, duration: SG.dropMs, ease: 'Back.easeOut', delay: 250,
-      onComplete: () => { FUP.fx.shake(this, 'kill');
-        sign.setAngle(-SG.swayDeg);
-        this.tweens.add({ targets: sign, angle: SG.swayDeg, duration: SG.swayMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); } });
-    ui.text(this, W / 2, TT.mode.y, 'HARDCORE OR NORMAL MODE · v1.87', 11, c.dim, { letterSpacing: 3, stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5).setDepth(10);
+    this.startQuips(TT.scroll.x, TT.scroll.y, TT.scroll.w);
+    ui.text(this, W / 2, TT.mode.y, 'HARDCORE OR NORMAL MODE · v1.88', 11, c.dim, { letterSpacing: 3, stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5).setDepth(10);
 
     ui.muteButton(this, W - 30, 30);
     this.drawButtons();
@@ -63,50 +44,12 @@ class StartScene extends Phaser.Scene {
     this.events.once('shutdown', stopOffline);
   }
 
-  // ---------- The sky: a smooth dusk gradient, a few soft clouds, the moon (painted once, kept) ----------
-  paintSky(W, H) {
-    const key = 'title_sky_' + W + 'x' + H;
-    if (this.textures.exists(key)) return key;
-    const L = FUP.look, TT = L.title, S = TT.sky, P = FUP.ui.paint, hex = L.hex;
-    const tex = this.textures.createCanvas(key, W, H), ctx = tex.getContext();
-    const g = ctx.createLinearGradient(0, 0, 0, S.horizon);
-    for (const [at, col] of S.stops) g.addColorStop(at, hex(col));
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    // soft clouds, lit warm from below (the sun has just gone)
-    let seed = 87; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 9; i++) {
-      const cx = rnd() * W, cy = 40 + rnd() * (S.horizon - 150), w = 90 + rnd() * 160, h = 14 + rnd() * 14, warm = cy > S.horizon * 0.45;
-      for (let k = 0; k < 7; k++) {
-        const x = cx + (k - 3) * w / 7 * (0.7 + rnd() * 0.5), y = cy + (rnd() - 0.5) * h * 0.8, rx = w / 5 * (0.7 + rnd() * 0.6), ry = h * (0.7 + rnd() * 0.5);
-        ctx.fillStyle = P.rgba(warm ? 'p2' : 'p1', warm ? 0.20 : 0.28); ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill();
-        ctx.fillStyle = P.rgba(warm ? 'y1' : 'p2', warm ? 0.16 : 0.10); ctx.beginPath(); ctx.ellipse(x, y + ry * 0.45, rx * 0.85, ry * 0.5, 0, 0, 7); ctx.fill();
-      }
-    }
-    // the moon, with a few craters
-    const M = TT.moon;
-    ctx.fillStyle = hex(M.color); ctx.beginPath(); ctx.arc(M.x, M.y, M.r, 0, 7); ctx.fill();
-    ctx.fillStyle = P.rgba(M.shade, 0.55);
-    for (const [dx, dy, r] of [[-0.3, -0.2, 0.28], [0.34, 0.25, 0.2], [-0.05, 0.4, 0.14], [0.2, -0.42, 0.12]]) { ctx.beginPath(); ctx.arc(M.x + dx * M.r, M.y + dy * M.r, r * M.r, 0, 7); ctx.fill(); }
-    tex.refresh();
-    return key;
-  }
-
   // ---------- Living things ----------
-  twinkle(W) {
-    const TT = FUP.look.title;
-    for (let i = 0; i < TT.stars; i++) {
-      const s = this.add.rectangle(Math.random() * W, Math.random() * TT.starsBelow, 2, 2, FUP.look.num(TT.starColors[i % TT.starColors.length])).setDepth(-49);
-      this.tweens.add({ targets: s, alpha: 0.15, duration: 600 + Math.random() * 1600, yoyo: true, repeat: -1, delay: Math.random() * 2000 });
-    }
-  }
-
-  // The glowing things in the village picture flicker: a warm halo over each (positions measured from the picture by art/title_plate.py)
+  // The glowing things in the picture flicker: a warm halo over each (positions in data/look.js, measured from the picture)
   liveLights() {
-    const TT = FUP.look.title, LT = TT.lights, W = this.scale.width, H = this.scale.height, col = FUP.look.num(LT.color);
-    for (const [u, v, depth, size] of (FUP.titleLights || [])) {
-      if (depth > LT.maxDepth || size < LT.minSize) continue;
-      const r = Math.max(5, size / depth * LT.focal * LT.halo);
-      const g = this.add.circle(u * W, v * H, r, col, LT.alpha[0]).setDepth(-29).setBlendMode(Phaser.BlendModes.ADD);
+    const LT = FUP.look.title.lights, col = FUP.look.num(LT.color);
+    for (const [x, y, r] of LT.list) {
+      const g = this.add.circle(x, y, r, col, LT.alpha[0]).setDepth(-29).setBlendMode(Phaser.BlendModes.ADD);
       const flick = () => this.tweens.add({ targets: g, alpha: Phaser.Math.FloatBetween(LT.alpha[0], LT.alpha[1]), scale: Phaser.Math.FloatBetween(0.9, 1.12),
         duration: Phaser.Math.Between(LT.flickerMs[0], LT.flickerMs[1]), ease: 'Sine.easeInOut', onComplete: flick });
       this.time.delayedCall(Math.random() * 600, flick);
@@ -127,22 +70,21 @@ class StartScene extends Phaser.Scene {
   fireflies(W) {
     const TT = FUP.look.title;
     for (let i = 0; i < TT.fireflies; i++) {
-      const f = this.add.rectangle(Math.random() * W, 340 + Math.random() * 180, 3, 3, FUP.look.num(TT.fireflyColor)).setDepth(-27).setBlendMode(Phaser.BlendModes.ADD);
-      const wander = () => this.tweens.add({ targets: f, x: f.x + Phaser.Math.Between(-60, 60), y: Phaser.Math.Clamp(f.y + Phaser.Math.Between(-40, 40), 330, 540),
+      const f = this.add.rectangle(Math.random() * W, TT.firefliesY[0] + Math.random() * (TT.firefliesY[1] - TT.firefliesY[0]), 3, 3, FUP.look.num(TT.fireflyColor)).setDepth(-27).setBlendMode(Phaser.BlendModes.ADD);
+      const wander = () => this.tweens.add({ targets: f, x: f.x + Phaser.Math.Between(-60, 60), y: Phaser.Math.Clamp(f.y + Phaser.Math.Between(-40, 40), TT.firefliesY[0], TT.firefliesY[1]),
         alpha: Math.random(), duration: 1500 + Math.random() * 2000, ease: 'Sine.easeInOut', onComplete: wander });
       wander();
     }
   }
 
-  // The narrator's line on the sign's scroll, in ink, swapped every few seconds. (x, y) = the scroll's middle inside the sign container.
-  startQuips(sign, x, y, w) {
+  // The narrator's line on the picture's blank scroll, in ink, swapped every few seconds. (x, y) = the scroll's middle.
+  startQuips(x, y, w) {
     const Q = FUP.look.title.quip, L = FUP.look;
     let lines = (FUP.narrator.titleQuips || []).slice();
     if (!lines.includes('Grab a frying pan. The prophecy was vague.')) lines.push('Grab a frying pan. The prophecy was vague.');
     let i = Math.floor(Math.random() * lines.length);
     if (this.retired) { lines = [...(FUP.narrator.oldSaveRetired || []), ...lines]; i = 0; }   // first line shown
-    const t = FUP.ui.text(this, x, y, '', Q.size, L.hex(Q.ink), { fontStyle: 'italic', align: 'center', wordWrap: { width: w * 0.86 }, lineSpacing: 1 }).setOrigin(0.5).setAlpha(0);
-    sign.add(t);
+    const t = FUP.ui.text(this, x, y, '', Q.size, L.hex(Q.ink), { fontStyle: 'italic', align: 'center', wordWrap: { width: w * 0.94 }, lineSpacing: 0 }).setOrigin(0.5).setDepth(10).setAlpha(0);
     const show = () => {
       if (!t.active) return;
       t.setText(lines[i % lines.length]); i++;
@@ -172,9 +114,9 @@ class StartScene extends Phaser.Scene {
           hero.setDepth(20.5); g.add(hero);
         } catch (e) { /* no hero art yet: just the frame */ }
         g.add(ui.text(this, X + CH + 6, y + 6, `${s.name}${s.title ? ' ' + s.title : ''}`, 16, c.accent, { fontStyle: '700', stroke: c.stroke, strokeThickness: 3 }).setDepth(20));
-        g.add(ui.text(this, X + CH + 6, y + 27, `${M.emoji} ${M.name} · Day ${s.day} · Melee ${s.melee} · 🪙 ${s.coins}`, 12, c.ink, { stroke: c.stroke, strokeThickness: 3 }).setDepth(20));
-        btn(X + CW - 206, y + 6, 112, CH - 12, '▶ Play', () => this.continueLife(n), { hot: last, size: 16 });
-        btn(X + CW - 88, y + 6, 80, CH - 12, 'New life', () => this.confirmNew(n), { size: 12 });
+        g.add(ui.text(this, X + CH + 6, y + 27, `${M.emoji} ${M.name} · Day ${s.day} · Melee ${s.melee} · 🪙 ${s.coins}`, 11, c.ink, { stroke: c.stroke, strokeThickness: 3 }).setDepth(20));
+        btn(X + CW - 188, y + 6, 100, CH - 12, '▶ Play', () => this.continueLife(n), { hot: last, size: 16 });
+        btn(X + CW - 80, y + 6, 72, CH - 12, 'New life', () => this.confirmNew(n), { size: 12 });
       } else {
         const cx = X + 8 + (CH - 10) / 2, cy = y + 5 + (CH - 10) / 2, dark = FUP.look.num('k0');   // a dark head-and-shoulders shape
         g.add(this.add.ellipse(cx, cy - 4, 12, 13, dark, 0.8).setDepth(20.5)); g.add(this.add.ellipse(cx, cy + 12, 24, 15, dark, 0.8).setDepth(20.5));
