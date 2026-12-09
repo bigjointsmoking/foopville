@@ -1,7 +1,7 @@
 // ============================================================
 // START SCREEN — the title. Foopville at dusk in front of the dark
-// Forest, the Mushroom Guardian looming behind the trees and a dragon
-// in the sky. Pick a player slot (v1.20: 3 slots, one card each): Play a saved life,
+// Forest, the Mushroom Guardian a dark silhouette behind the trees and her
+// (the purple dragon) flying between the far and middle mountains (v1.86). Pick a player slot (v1.20: 3 slots, one card each): Play a saved life,
 // or start a new one (which opens the character creator).
 // Colours and positions: data/look.js (title).
 // ============================================================
@@ -16,15 +16,18 @@ class StartScene extends Phaser.Scene {
     this.retired = FUP.save.retireOld();   // a save from before version 2: gone, the narrator says so once
     this.saved = FUP.save.summary();
 
-    // ---------- Back to front: sky, dragon, mountains, Guardian, Forest, village ----------
+    // ---------- Back to front: sky, far mountains, HER, middle mountains, near mountains, Guardian, Forest, village ----------
+    // (v1.86) three mountain layers with haze between them; she flies in front of the far ones and behind the middle ones
     this.add.image(0, 0, this.paintSky(W, H)).setOrigin(0).setScale(2).setDepth(-50);
     this.twinkle(W);
+    this.add.image(0, 0, this.paintMountains(W, H, 'far')).setOrigin(0).setScale(2).setDepth(-42);
 
     const D = TT.dragon;
-    const dragon = FUP.anim.sprite(this, D.x, D.y, 'title_dragon', 'idle', '🐉', 120, D.scale).setDepth(-38);   // in front of the mountains, behind the Guardian
+    const dragon = FUP.anim.sprite(this, D.x, D.y, 'title_dragon', 'idle', '🐉', 120, D.scale).setDepth(-41);
     this.tweens.add({ targets: dragon, x: D.x + D.driftX, y: D.y - D.driftY, duration: D.driftMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    this.add.image(0, 0, this.paintMountains(W, H)).setOrigin(0).setScale(2).setDepth(-40);
+    this.add.image(0, 0, this.paintMountains(W, H, 'mid')).setOrigin(0).setScale(2).setDepth(-40);
+    this.add.image(0, 0, this.paintMountains(W, H, 'near')).setOrigin(0).setScale(2).setDepth(-39);
     this.drawGuardian();
 
     // The dark Forest: two rows of trees along the horizon
@@ -42,20 +45,33 @@ class StartScene extends Phaser.Scene {
 
     // Your hero (in your colours) on the path, facing the Forest
     if (this.saved) FUP.looks.apply(this, this.saved.look);
-    FUP.heroArt.make(this, W / 2, 590, 'battle', { look: this.saved ? this.saved.look : null, weapon: false }).setOrigin(0.5, 1).setDepth(5);
+    FUP.heroArt.make(this, W / 2, TT.hero.y, 'battle', { look: this.saved ? this.saved.look : null, weapon: false }).setOrigin(0.5, 1).setDepth(5);
 
     // ---------- The title ----------
+    // (v1.86) FOOPVILLE drawn in code (Jacquard 24, a gold finish, a slow shine); the old Blender picture is the fallback if the font is missing
     const LG = TT.logo;
     const glow = this.add.ellipse(W / 2, LG.y + 6, 640, 120, L.num(LG.glow), 0.16).setDepth(9);
     this.tweens.add({ targets: glow, alpha: 0.3, scaleX: 1.05, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    const logo = this.textures.exists('title_logo')
-      ? this.add.image(W / 2, LG.y, 'title_logo').setScale(FUP.ui.artScale(LG.scale))
-      : ui.text(this, W / 2, LG.y, 'FOOPVILLE', 80, c.accent, { fontStyle: '700', stroke: c.stroke, strokeThickness: 8 }).setOrigin(0.5);
-    logo.setDepth(10).setAlpha(0).setScale(logo.scaleX * 1.6);
-    this.tweens.add({ targets: logo, alpha: 1, scale: logo.type === 'Image' ? FUP.ui.artScale(LG.scale) : LG.scale, duration: LG.dropMs, ease: 'Back.easeOut', delay: 250,
+    const gold = (document.fonts && document.fonts.check('24px "Jacquard 24"')) ? this.paintLogo() : null;
+    const logo = this.add.container(W / 2, LG.y).setDepth(10);
+    if (gold) {
+      logo.add(this.add.image(0, 0, gold.key));
+      const shine = this.add.image(0, 0, gold.maskKey).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
+      logo.add(shine);
+      const sweep = () => {   // a slim band of light runs across the letters
+        const run = { v: 0 };
+        this.tweens.add({ targets: run, v: 1, duration: LG.sweepMs, ease: 'Sine.easeInOut',
+          onUpdate: () => { const x = Math.round(-60 + run.v * (gold.w + 120)); shine.setCrop(x, 0, 46, gold.h).setAlpha(0.65 * Math.sin(Math.PI * run.v)); },
+          onComplete: () => shine.setAlpha(0) });
+      };
+      this.time.delayedCall(LG.dropMs + 1400, () => { sweep(); this.time.addEvent({ delay: LG.sweepEvery, loop: true, callback: sweep }); });
+    } else if (this.textures.exists('title_logo')) logo.add(this.add.image(0, 0, 'title_logo').setScale(FUP.ui.artScale(LG.scale)));
+    else logo.add(ui.text(this, 0, 0, 'FOOPVILLE', 80, c.accent, { fontStyle: '700', stroke: c.stroke, strokeThickness: 8 }).setOrigin(0.5));
+    logo.setAlpha(0).setScale(1.6);
+    this.tweens.add({ targets: logo, alpha: 1, scale: 1, duration: LG.dropMs, ease: 'Back.easeOut', delay: 250,
       onComplete: () => { FUP.fx.shake(this, 'kill'); FUP.fx.burst(this, W / 2 - 200, LG.y + 30, 'coins', 11); FUP.fx.burst(this, W / 2 + 200, LG.y + 30, 'coins', 11);
         this.tweens.add({ targets: logo, y: LG.y - 4, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); } });
-    ui.text(this, W / 2, LG.y + 58, 'HARDCORE OR NORMAL MODE · v1.85', 13, c.dim, { letterSpacing: 3, stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5).setDepth(10);
+    ui.text(this, W / 2, LG.y + 66, 'HARDCORE OR NORMAL MODE · v1.86', 13, c.dim, { letterSpacing: 3, stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5).setDepth(10);
     this.startQuips(W);
 
     ui.muteButton(this, W - 30, 30);
@@ -91,22 +107,61 @@ class StartScene extends Phaser.Scene {
     return key;
   }
 
-  paintMountains(W, H) {
-    const key = 'title_mountains';
+  // (v1.86) Three layers, far / mid / near, each its own picture (so she can fly between them). The foot of each layer fades into haze,
+  // dithered like everything else here: aerial depth without leaving the palette.
+  paintMountains(W, H, layer) {
+    const key = 'title_mtn_' + layer;
     if (this.textures.exists(key)) return key;
-    const L = FUP.look, TT = L.title, w = W / 2, h = H / 2, G = FUP.forestGround;
-    const far = G.rgb(L.hex(TT.mountainsFar)), near = G.rgb(L.hex(TT.mountainsNear));
-    const peakFar = x => 150 - Math.abs(((x * 0.9) % 70) - 35) * 0.9 - Math.sin(x * 0.05) * 12;
-    const peakNear = x => 185 - Math.sin(x * 0.03 + 1) * 14 - Math.sin(x * 0.11) * 4;
+    const L = FUP.look, TT = L.title, M = TT.mountains[layer], w = W / 2, h = H / 2, G = FUP.forestGround;
+    const base = G.rgb(L.hex(M.color)), haze = G.rgb(L.hex(M.haze));
+    const peak = {
+      far: x => 134 - Math.abs(((x * 0.9) % 70) - 35) * 0.9 - Math.sin(x * 0.05) * 12,
+      mid: x => 166 - Math.abs(((x * 0.6 + 17) % 90) - 45) * 0.45 - Math.sin(x * 0.035 + 2) * 10,
+      near: x => 190 - Math.sin(x * 0.03 + 1) * 14 - Math.sin(x * 0.11) * 4,
+    }[layer];
     const tex = this.textures.createCanvas(key, w, h), ctx = tex.getContext(), img = ctx.createImageData(w, h), d = img.data;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let c = null;
-      if (y >= peakNear(x)) c = near; else if (y >= peakFar(x)) c = far;
-      if (!c) continue;
-      const i = (y * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+      const p = peak(x); if (y < p) continue;
+      const f = M.amt * Math.min(1, (y - p) / TT.mountains.hazeDepth), dz = G.bayer[(y & 3) * 4 + (x & 3)] / 16;
+      const c = f > dz ? haze : base, i = (y * w + x) * 4;
+      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
     }
     ctx.putImageData(img, 0, 0); tex.refresh(); tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
     return key;
+  }
+
+  // (v1.86) The logo: "Foopville" in Jacquard 24 (the same gothic pixel letters), a dark outline, a bronze rim, a gold fill (light on top, deep at the foot),
+  // a bright edge along the top and a soft glow baked in. Also a white copy of the letters (for the shine). Sizes in multiples of the font's 24-pixel grid.
+  paintLogo() {
+    const L = FUP.look, LG = L.title.logo, hex = L.hex, P = FUP.ui.paint, key = 'title_logo_gold', maskKey = 'title_logo_mask';
+    const probe = document.createElement('canvas').getContext('2d'), fam = L.titleFont, text = 'Foopville';
+    probe.font = `24px ${fam}`;
+    const unit = probe.measureText(text).width, k = Math.max(1, Math.round(LG.width / unit)), size = 24 * k;   // k = pixels per font pixel
+    const w = Math.ceil(unit * k + 90), h = Math.ceil(size * 1.4 + 60), cx = w / 2, cy = h / 2 + size * 0.06;
+    if (this.textures.exists(key)) return { key, maskKey, w, h };
+    const make = fn => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.font = `${size}px ${fam}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; fn(x); return c; };
+    const top = cy - size * 0.55, bottom = cy + size * 0.55;
+    // the letters themselves: gold with a bright top edge and a darker foot
+    const letters = make(x => {
+      const g = x.createLinearGradient(0, top, 0, bottom);
+      g.addColorStop(0, hex(LG.gold[0])); g.addColorStop(0.5, hex(LG.gold[1])); g.addColorStop(1, hex(LG.gold[2]));
+      x.fillStyle = g; x.fillText(text, cx, cy);
+      x.globalCompositeOperation = 'source-atop';
+      P.vgrad(x, 0, top, w, (bottom - top) * 0.4, P.rgba(LG.hi, 0.5), P.rgba(LG.hi, 0));
+      P.vgrad(x, 0, top + (bottom - top) * 0.7, w, (bottom - top) * 0.3, P.rgba(LG.line, 0), P.rgba(LG.line, 0.3));
+    });
+    const out = this.textures.createCanvas(key, w, h), ctx = out.getContext();
+    ctx.font = `${size}px ${fam}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.shadowColor = P.rgba(LG.glow, 0.95); ctx.shadowBlur = 26; ctx.fillStyle = hex(LG.glow); ctx.fillText(text, cx, cy); ctx.shadowBlur = 0;   // the glow
+    ctx.fillStyle = P.rgba(LG.line, 0.55); ctx.fillText(text, cx, cy + Math.max(4, k * 2));                                                          // a drop shadow
+    ctx.strokeStyle = hex(LG.line); ctx.lineWidth = Math.max(6, k * 2.4); ctx.strokeText(text, cx, cy);                                                  // the dark outline
+    ctx.strokeStyle = hex(LG.rim); ctx.lineWidth = Math.max(3, k * 1.1); ctx.strokeText(text, cx, cy);                                                   // the bronze rim
+    ctx.drawImage(letters, 0, 0);
+    out.refresh(); out.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    const mask = this.textures.createCanvas(maskKey, w, h), mctx = mask.getContext();
+    mctx.drawImage(make(x => { x.fillStyle = hex(LG.shine); x.fillText(text, cx, cy); }), 0, 0);
+    mask.refresh(); mask.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    return { key, maskKey, w, h };
   }
 
   // Village ground: dark dusk grass and a cobbled road running up to the Forest
@@ -143,13 +198,22 @@ class StartScene extends Phaser.Scene {
     }
   }
 
-  // The Guardian, huge and dusky behind the trees, slowly breathing
+  // The Guardian, huge and dark behind the trees, slowly breathing. (v1.86) A dusk silhouette: only his hat catches the moon (a pale rim on the side facing it)
+  // and his eyes glow. Picture, rim light and eyes are one container, so they breathe together.
   drawGuardian() {
-    const LL = FUP.look.title.guardian;
+    const L = FUP.look, LL = L.title.guardian;
     if (!this.textures.exists('guardian')) return;
-    const s = this.add.image(LL.x, LL.y, 'guardian').setOrigin(0.5, 1).setScale(FUP.ui.artScale(LL.scale)).setFlipX(true).setDepth(-35).setAlpha(LL.alpha);
-    s.setTint(FUP.look.num(LL.shade));   // darkened into the dusk, still recognisably him
-    this.tweens.add({ targets: s, scaleY: FUP.ui.artScale(LL.scale) * 1.02, duration: 2400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const box = this.add.container(LL.x, LL.y).setDepth(-35);
+    const sc = FUP.ui.artScale(LL.scale);
+    const s = this.add.image(0, 0, 'guardian').setOrigin(0.5, 1).setScale(sc).setFlipX(true).setAlpha(LL.alpha).setTint(L.num(LL.shade));
+    box.add(s);
+    const dw = s.width * sc, dh = s.height * sc, X = fx => ((1 - fx) - 0.5) * dw, Y = fy => -(1 - fy) * dh;   // his picture's fractions -> screen (he is mirrored)
+    for (const [fx, fy, fw, fh] of LL.hat) box.add(this.add.ellipse(X(fx), Y(fy), fw * dw, fh * dh, L.num(LL.rim), LL.rimAlpha).setBlendMode(Phaser.BlendModes.ADD));
+    for (const [fx, fy] of LL.eyes) {
+      box.add(this.add.circle(X(fx), Y(fy), LL.eyeSize * 3, L.num(LL.eyeColor), 0.22).setBlendMode(Phaser.BlendModes.ADD));
+      box.add(this.add.circle(X(fx), Y(fy), LL.eyeSize, L.num(LL.eyeColor), 1).setBlendMode(Phaser.BlendModes.ADD));
+    }
+    this.tweens.add({ targets: box, scaleY: 1.02, duration: 2400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   drawVillage(W, H) {
@@ -205,7 +269,7 @@ class StartScene extends Phaser.Scene {
     if (this.group) this.group.destroy(true);
     const g = this.group = this.add.group();
     const btn = (x, y, w, h, label, fn, opts) => { const b = ui.button(this, x, y, w, h, label, fn, opts); [b.rect, b.txt].forEach(o => o.setDepth(20)); g.addMultiple([b.rect, b.txt]); return b; };
-    const CW = 600, CH = 54, X = W / 2 - CW / 2, Y0 = 246;
+    const CW = 560, CH = 54, X = W / 2 - CW / 2, Y0 = FUP.look.title.cards.y;
     for (let n = 0; n < S.SLOTS; n++) {
       const s = S.summary(n), y = Y0 + n * (CH + 10), last = n === S.slot;
       g.add(ui.panel(this, X, y, CW, CH, 'hud', last ? c.select : undefined).setDepth(19).setAlpha(0.95));   // v1.82: thin wood cards, the last one played has a bright gold edge

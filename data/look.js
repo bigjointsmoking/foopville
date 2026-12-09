@@ -215,15 +215,23 @@ FUP.look = {
   title: {
     sky: ['k0', 'b1', 'b1', 'p1', 'p1', 'r1', 'r2', 'x', 'y1'],   // top → horizon (dusk)
     stars: 70, starColors: ['k4', 's3', 'b4'],
-    moon: { x: 790, y: 92, r: 34, color: 'k4', shade: 's3' },
-    mountainsFar: 'b2', mountainsNear: 'k1',
-    dragon: { x: 132, y: 300, scale: 2, driftX: 20, driftY: 12, driftMs: 7000 },
-    guardian: { x: 700, y: 470, scale: 3, shade: 'p2', alpha: 1 },   // shade = dusk colour laid over him
+    moon: { x: 800, y: 112, r: 52, color: 'k4', shade: 's3' },   // v1.86: bigger
+    // v1.86 (plans/TITLE_SCREEN.md): three mountain layers, far to near. haze = the colour the foot of each layer fades into, amt = how much (0 to 1), depth = pixels (half size) it takes
+    mountains: { far: { color: 'b2', haze: 'p2', amt: 0.6 }, mid: { color: 'b1', haze: 'b3', amt: 0.45 }, near: { color: 'k1', haze: 'p1', amt: 0.35 }, hazeDepth: 46 },
+    // her (the purple dragon, flying): in front of the far mountains, behind the middle ones. Smaller than the early red one was
+    dragon: { x: 88, y: 252, scale: 0.85, driftX: 12, driftY: 10, driftMs: 8000 },
+    // the Guardian: a dusk silhouette; only his hat and eyes catch the moon's light (hat = where the rim light sits, as fractions of his picture; eyes likewise)
+    guardian: { x: 800, y: 470, scale: 3, shade: 'p1', alpha: 1, rim: 'b4', rimAlpha: 0.55, eyeColor: 'y2',
+      hat: [[0.43, 0.14, 0.1, 0.05], [0.45, 0.31, 0.2, 0.03]], eyes: [[0.488, 0.612], [0.598, 0.612]], eyeSize: 3 },   // fractions of his picture (x from his left, y from his top; he is drawn mirrored)
+    hero: { y: 536 },   // where your hero's feet are on the road (above the small print)
+    cards: { y: 224 },  // the top of the first save card
     treeRow: ['tree_dark', 'tree_spruce_dark', 'tree_dead'],
     ground: { grass: ['g1', 'g2'], path: ['k2', 's1', 's2'], pathEdge: 'k1' },
     lampGlow: 'y2', smoke: 's3', fireflies: 18, fireflyColor: 'y2',
-    logo: { y: 118, scale: 2, dropMs: 650, glow: 'y1' },
-    quip: { y: 212, everyMs: 5200, fadeMs: 500 },
+    // The logo (v1.86): FOOPVILLE drawn in code in Jacquard 24 with a gold finish. sweep = a slow shine across it every sweepEvery ms.
+    // gold = top / middle / bottom of the metal; rim = the bronze edge; line = the dark outline; shine = the sweep's colour
+    logo: { y: 94, scale: 2, dropMs: 650, glow: 'y1', width: 540, gold: ['y2', 'y2', 'y1'], rim: 'w3', line: 'k0', hi: 'k4', shine: 'k4', sweepMs: 900, sweepEvery: 6500 },
+    quip: { y: 192, everyMs: 5200, fadeMs: 500 },
   },
 
   // ---------- Bars ----------
