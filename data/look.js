@@ -43,13 +43,13 @@ FUP.look = {
   screen: { sky: 'k1', canopy: 'g1', ground: 'g2', groundDark: 'g1', shade: 'k0', shadeAlpha: 0.72 },
 
   // ---------- UI kit: framed boxes that stretch to any size ----------
-  // v1.82 (Jesus 2026-12-08, plans/MENUS_MAP.md): "wood and brass outside, night blue inside". Frames are drawn by code (src/ui.js frameKey):
+  // v1.82 (Jesus 2026-12-08, archive/plans-done/MENUS_MAP.md): "wood and brass outside, night blue inside". Frames are drawn by code (src/ui.js frameKey):
   //   kind 'wood'  = windows: carved wood edge (hi top/left, lo bottom/right), a gold hairline, brass corner caps, a night-blue body
   //                  (fill at the top fading to fill2) with a plum glow (glow) at the edges.   thin: true = slimmer, no caps (the HUD bars)
   //   kind 'well'  = sunken slots, rows and text boxes: dark body, edge colour, plum inner glow. A selected one swaps `edge` (edges.select).
   //   kind 'plate' = buttons: body, a light top line (hi), a dark bottom (lo), a thin trim line.
   //   kind 'tab'   = tabs: body, trim line on top (the open tab is taller, see ui.tabs).   kind 'paper' = parchment to read on.
-  //   kind 'plain' = tooltips: dark body, thin edge.
+  //   kind 'plain' = tooltips: dark body, thin edge.   kind 'tag' = a small parchment label (the world map).
   // Sizes are in screen pixels. Each style picks palette colours.
   frame: { wood: 6, outline: 2, cap: 14, notch: true, grain: 0.5 },   // wood: thickness of the carved edge; cap: brass corner size
   frames: {
@@ -58,6 +58,7 @@ FUP.look = {
     inset:    { kind: 'well',  fill: 'b1', fill2: 'k1', edge: 'w3', glow: 'p1', out: 'k0' },                                              // sunken rows, text boxes
     slot:     { kind: 'well',  fill: 'b1', fill2: 'k1', edge: 'w3', glow: 'p1', out: 'k0' },
     tooltip:  { kind: 'plain', fill: 'k0', edge: 'y1', out: 'k0' },
+    tag:      { kind: 'tag',   fill: 'w5', hi: 'k4', lo: 'w4', edge: 'w2', out: 'k0' },                                                  // (v1.84) a small parchment tag: the world map's names
     paper:    { kind: 'paper', fill: 'w5', shade: 'w4', hi: 'k4', edge: 'w3', trim: 'y1', out: 'w1' },                                    // notes to read, the quest board
     btn:      { kind: 'plate', fill: 'p1', hi: 'p2', lo: 'k1', trim: 'y1', out: 'k0' },                                                  // normal button
     btnHover: { kind: 'plate', fill: 'p1', hi: 'p2', lo: 'k1', trim: 'y2', out: 'k0', lift: true },
@@ -111,7 +112,19 @@ FUP.look = {
 
   // ---------- Feel ("juice", Phase 3): every effect number ----------
   // The 🗺️ world map panel (src/worldMapUi.js): box size in pixels, colours for each kind of box
-  worldMap: { box: { w: 150, h: 64, gap: 14 }, here: 'y2', seen: 'k2', unseen: 'k1', locked: 'r2', line: 's3' },
+  // v1.84 (M3, archive/plans-done/MENUS_MAP.md): the world map is painted like an old map. Sizes in pixels (the game is 900 x 600); colours from the palette.
+  //   plate = the painted map; under = the Underground panel beside it (only once you've found the caves); strip = the details line under the map
+  //   zones = how each terrain word (data/world.js) tints the land: colour key + strength; glyphs = how many little pictures (trees, peaks...) per place
+  worldMap: {
+    win: { w: 840, h: 532, y: 34 }, plate: { w: 626, h: 440 }, under: { w: 172, gap: 10 }, strip: { h: 50 },
+    label: { h: 30, charW: 6.8, pad: 12, keep: 15 },   // the name ribbons: height, guess of one letter's width, side padding, clear space kept round a marker
+    sea: 'b3', waves: 'b4', shallows: 'b4', land: 'w5', coast: 'w2', road: 'w3', roadFog: 's3', cloud: 'k4', cloudShade: 's3', ink: 'w1', here: 'y2', select: 'y2',
+    zones: {
+      meadow: { c: 'g4', a: 0.32 }, forest: { c: 'g3', a: 0.45 }, marsh: { c: 'g2', a: 0.5 }, ruins: { c: 's2', a: 0.4 }, hills: { c: 'g4', a: 0.3 },
+      rock: { c: 's2', a: 0.5 }, castle: { c: 's1', a: 0.4 }, snow: { c: 'k4', a: 0.8 }, sand: { c: 'y2', a: 0.45 },
+    },
+    glyphs: { forest: 15, marsh: 9, ruins: 6, rock: 6, snow: 8, hills: 5, meadow: 9, castle: 4, sand: 7 },
+  },
 
   // The hero's frame speeds, seconds per frame (src/heroArt.js, A2)
   // A2 part 2 (v1.08): head armour that hides his hair (full helms). Placeholder pick.

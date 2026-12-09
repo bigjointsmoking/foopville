@@ -109,6 +109,15 @@ window.FUP = window.FUP || {};
       fillR(ctx, hex(st.fill), b, b, w - 2 * b, h - 2 * b);
       innerGlow(ctx, b, b, w - 2 * b, h - 2 * b, st.shade, 0.7, Math.min(8, Math.floor(m / 5)));
     },
+    // A small parchment tag (the world map's names): thin, one edge colour (the picked one is gold)
+    tag(ctx, w, h, st, e) {
+      const m = Math.min(w, h), o = Math.min(1, Math.floor(m / 6));
+      notched(ctx, hex(st.out), w, h, Math.min(2, Math.floor(m / 4)));
+      fillR(ctx, e || hex(st.edge), o, o, w - 2 * o, h - 2 * o);
+      const b = o + (e ? 2 : 1);
+      vgrad(ctx, b, b, w - 2 * b, h - 2 * b, hex(st.hi), hex(st.fill));
+      fillR(ctx, hex(st.lo), b, h - b - 1, w - 2 * b, 1);
+    },
     // Tooltips: dark with a thin edge
     plain(ctx, w, h, st, e) {
       const m = Math.min(w, h), o = Math.min(Fr.outline, Math.floor(m / 6));
@@ -204,8 +213,9 @@ window.FUP = window.FUP || {};
         fontFamily: L.titleFont, fontSize: size + 'px', color: hex(K.text), stroke: hex(K.ink), strokeThickness: Math.max(4, Math.round(size / 6)), resolution: 2,
         shadow: { offsetX: 0, offsetY: 0, color: hex(K.glow), blur: 8, stroke: false, fill: true },
       }).setOrigin(0.5);
-      while (txt.width + 2 * R.pad > maxW && size > R.small - 6) { size -= 2; txt.setFontSize(size + 'px'); }
-      const W = Math.ceil(txt.width + 2 * R.pad + (H - R.h) / 2);
+      const pad = opts.pad === undefined ? R.pad : opts.pad;
+      while (txt.width + 2 * pad > maxW && size > R.small - 6) { size -= 2; txt.setFontSize(size + 'px'); }
+      const W = Math.ceil(txt.width + 2 * pad + (H - R.h) / 2);
       const key = `ribbon_${opts.tone || 'std'}_${W}x${H}`;
       if (!scene.textures.exists(key)) {
         const tex = scene.textures.createCanvas(key, W, H), ctx = tex.getContext();
@@ -516,4 +526,6 @@ window.FUP = window.FUP || {};
       tm.addCanvas(key, cv).setFilter(Phaser.Textures.FilterMode.NEAREST);
     },
   };
+  // (v1.82+) the little canvas painters, shared with the painted world map (src/worldMapUi.js)
+  FUP.ui.paint = { rgba, fillR, ring, vgrad, innerGlow, notched };
 })();
