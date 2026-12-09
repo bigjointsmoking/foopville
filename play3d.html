@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Foopville 3D (test)</title>
+<!-- 3D VILLAGE PROTOTYPE (plans/VILLAGE_3D.md). A test page: the real game does not use it. Double-click to run. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #0f0e0c; overflow: hidden; touch-action: none; }
+  #host { position: fixed; inset: 0; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<div id="host"></div>
+<script src="assets/three.min.js"></script>  <!-- Three.js r149 (MIT), kept in the game folder so it works offline -->
+<script src="data/look.js"></script>
+<script src="data/village.js"></script>
+<script src="assets/models3d.js"></script>  <!-- made by art/fupville_3d.py -->
+<script src="src/village3d.js"></script>
+<script>window.v3 = FUP.village3d.start(document.getElementById('host'));</script>
+</body>
+</html>
