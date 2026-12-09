@@ -6,6 +6,7 @@
 //   box:    where it sits on the world map panel (col, row)
 //   terrain: how the painted world map (src/worldMapUi.js) dresses the land there: meadow forest marsh ruins hills rock castle snow sand cave (v1.84)
 //   under:  true = not on the surface: the map shows it in its Underground panel, not on the land (the Grumble Caves, Her Cave) (v1.84)
+//   mapReq: the map shows this place only once this is met (same shape as a link's req). The cave floors wait for the repaired mine shaft (v1.85, Jesus); Her Cave has none: it shows once you've been there.
 //   band:   the Melee levels it is meant for (shown on the HUD: "Lv 1-5")
 //   links:  { edge: { to: region, edge: the edge you arrive at there, req } }
 //           edges: N S E W. The gap = the open squares on that border of the map.
@@ -76,17 +77,17 @@ FUP.worldData = {
                           N: { to: 'landing', edge: 'S', req: { facts: { 'repair:mine_shaft': 1 } }, lockEmoji: '⛏️',
                                lockText: 'An old mine shaft at the top of the pit, its ladder rotted and its mouth choked with timber. Somebody could fix it. On the Restoration Board.' } } },
     // v1.80 (plans/CAVES_SMITHING.md): the Grumble Caves, down the mine shaft under the Old Quarry. Maps in data/region_landing.js etc.
-    landing:   { name: 'The Landing', kind: 'cozy', scene: 'World', box: { col: -1, row: 0 }, terrain: 'cave', under: true, features: ['fog', 'objects'],
+    landing:   { name: 'The Landing', kind: 'cozy', scene: 'World', box: { col: -1, row: 0 }, terrain: 'cave', under: true, mapReq: { facts: { 'repair:mine_shaft': 1 } }, features: ['fog', 'objects'],
                  links: { S: { to: 'quarry', edge: 'N' }, N: { to: 'tunnels', edge: 'S' } } },
-    tunnels:   { name: 'Upper Tunnels', kind: 'danger', scene: 'World', box: { col: -1, row: -1 }, terrain: 'cave', under: true, band: [20, 30], dropTier: 3,
+    tunnels:   { name: 'Upper Tunnels', kind: 'danger', scene: 'World', box: { col: -1, row: -1 }, terrain: 'cave', under: true, mapReq: { facts: { 'repair:mine_shaft': 1 } }, band: [20, 30], dropTier: 3,
                  respawn: { enemies: 540 },   // PLACEHOLDER
                  features: ['enemies', 'fog', 'objects'], links: { S: { to: 'landing', edge: 'N' },
                           N: { to: 'deep', edge: 'S', req: { facts: { 'quest:mainQuest8': 1, 'boss:foremanFlint': 1 } }, lockEmoji: '🪜',
                                lockText: 'A ladder goes further down, into the dark. Not yet: whatever is down there is worse than anything up here. Beat the foreman. Then deal with the dragon. Then come back.' } } },
-    deep:      { name: 'Deep Workings', kind: 'danger', scene: 'World', box: { col: -1, row: -2 }, terrain: 'cave', under: true, band: [40, 52], dropTier: 3,
+    deep:      { name: 'Deep Workings', kind: 'danger', scene: 'World', box: { col: -1, row: -2 }, terrain: 'cave', under: true, mapReq: { facts: { 'repair:mine_shaft': 1 } }, band: [40, 52], dropTier: 3,
                  respawn: { enemies: 540 },   // PLACEHOLDER
                  features: ['enemies', 'fog', 'objects'], links: { S: { to: 'tunnels', edge: 'N' }, N: { to: 'bottom', edge: 'S' } } },
-    bottom:    { name: 'The Bottom', kind: 'danger', scene: 'World', box: { col: -1, row: -3 }, terrain: 'cave', under: true, band: [55, 65], dropTier: 3,
+    bottom:    { name: 'The Bottom', kind: 'danger', scene: 'World', box: { col: -1, row: -3 }, terrain: 'cave', under: true, mapReq: { facts: { 'repair:mine_shaft': 1 } }, band: [55, 65], dropTier: 3,
                  respawn: { enemies: 540 },   // PLACEHOLDER
                  features: ['enemies', 'fog', 'objects'], links: { S: { to: 'deep', edge: 'N' } } },
     // v1.46 (plans/MQ3.md MQ3-A): Windy Ridge, across the Rope Bridge off the Old Quarry. Map in data/region_ridge.js

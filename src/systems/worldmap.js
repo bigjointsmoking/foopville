@@ -104,10 +104,12 @@ FUP.worldMap = {
     return out;
   },
 
-  // The Underground panel: the shown caves, shallowest first; places whose row is above ground (Her Cave, on the Far Isle) last
+  // The Underground panel: the shown caves, shallowest first; places whose row is above ground (Her Cave, on the Far Isle) last.
+  // A place with a `mapReq` (data/world.js) stays off the map until it is met: the cave floors wait for the repaired mine shaft (v1.85, Jesus).
   under(boxes) {
     const key = b => (b.row > 0 ? 100 + b.row : -b.row);
-    return boxes.filter(b => !this.onLand(b.id)).sort((a, b) => key(a) - key(b));
+    const shown = b => { const r = this.region(b.id); return !r || !r.mapReq || FUP.req.met(r.mapReq); };
+    return boxes.filter(b => !this.onLand(b.id) && shown(b)).sort((a, b) => key(a) - key(b));
   },
 
   // What the line under the map says about the place you tapped (the same words as before the painted map)
