@@ -111,7 +111,7 @@ FUP.progressUi = {
     const win = [];   // everything in the window (it pops in together)
     const add = (o, d) => { fix(o, d); win.push(o); return o; };
     add(ui.panel(scene, 0, 0, PW, PH, 'panel', sk.color).setOrigin(0.5).setPosition(cx, cy), 2);
-    const title = add(ui.text(scene, cx, top + 46, 'LEVEL UP!', 50, c.crit, { fontStyle: '700', stroke: c.stroke, strokeThickness: 8 }).setOrigin(0.5), 4);
+    const title = add(ui.title(scene, cx - PW / 2, top + 46, PW, 'LEVEL UP!', { tone: 'gold', size: 42, h: 64, lift: 32, still: true, maxW: PW - 20 }), 4);   // v1.82: a gold ribbon
     add(ui.text(scene, cx, top + 98, `${sk.emoji} ${sk.name}`, 26, hex, { fontStyle: '700', stroke: c.stroke, strokeThickness: 5 }).setOrigin(0.5), 4);
     // The level number counts up from your old level to the new one
     const num = add(ui.text(scene, cx, top + 158, `Level ${res.from}`, 52, c.ink, { fontStyle: '700', stroke: c.stroke, strokeThickness: 7 }).setOrigin(0.5), 4);

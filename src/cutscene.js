@@ -45,6 +45,8 @@ FUP.cutscene = {
     // Letterbox, caption, skip hint, the fade in
     fix(scene.add.rectangle(0, 0, W, D.bars, 0x000000).setOrigin(0), 10);
     fix(scene.add.rectangle(0, H - D.bars, W, D.bars, 0x000000).setOrigin(0), 10);
+    fix(scene.add.rectangle(0, D.bars - 2, W, 2, num('y1'), 0.85).setOrigin(0), 10);   // v1.82: a thin gold line along each bar's inner edge
+    fix(scene.add.rectangle(0, H - D.bars, W, 2, num('y1'), 0.85).setOrigin(0), 10);
     const caption = fix(ui.text(scene, W / 2, H - D.bars / 2, '', D.captionSize, ui.colors.ink, { fontStyle: 'italic', align: 'center', wordWrap: { width: W - 120 } }).setOrigin(0.5), 11);
     fix(ui.text(scene, W - 16, D.bars / 2, D.skipText, 12, ui.colors.dim).setOrigin(1, 0.5), 11);
     const black = fix(scene.add.rectangle(0, 0, W, H, 0x000000, 1).setOrigin(0), 20);

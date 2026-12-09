@@ -1861,7 +1861,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
     ui.shade(this, 0.7).setDepth(500);
     FUP.ui.panel(this, W / 2 - 250, 110, 500, 370, 'panel').setDepth(501);
     if (result === 'fled' && run.battle && run.battle.lessonDone) titles.fled = 'LESSON DONE';
-    ui.text(this, W / 2, 158, titles[result], result === 'boss' ? 40 : 52, colors[result], { fontStyle: '700', stroke: FUP.ui.colors.stroke, strokeThickness: 6 }).setOrigin(0.5).setDepth(502);
+    ui.title(this, W / 2 - 250, 158, 500, titles[result], { tone: result === 'boss' ? 'gold' : result, size: result === 'boss' ? 36 : 44, h: 62, lift: 31, maxW: 480 }).setDepth(502);   // v1.82: a ribbon in the mood of the result
     ui.text(this, W / 2, 300, lines.join('\n'), 18, c.ink, { align: 'center', lineSpacing: 7, wordWrap: { width: 460 } }).setOrigin(0.5).setDepth(502);
 
     let label, go;
@@ -1892,7 +1892,7 @@ ${d.name}`, act: () => this.withTarget(() => this.doFeed(i)), size: 13, icon: pi
       xp.length ? xp.join(', ') : 'No XP.', 'Practice copy: no loot. Your HP is back where it was.'];
     ui.shade(this, 0.7).setDepth(500);
     ui.panel(this, W / 2 - 250, 110, 500, 370, 'panel').setDepth(501);
-    ui.text(this, W / 2, 158, result === 'lose' ? 'DOWN, NOT OUT' : 'DRILL DONE', 46, result === 'lose' ? c.bad : c.good, { fontStyle: '700', stroke: c.stroke, strokeThickness: 6 }).setOrigin(0.5).setDepth(502);
+    ui.title(this, W / 2 - 250, 158, 500, result === 'lose' ? 'DOWN, NOT OUT' : 'DRILL DONE', { tone: result === 'lose' ? 'lose' : 'win', size: 40, h: 62, lift: 31, maxW: 480 }).setDepth(502);
     ui.text(this, W / 2, 300, lines.join('\n'), 17, c.ink, { align: 'center', lineSpacing: 7, wordWrap: { width: 460 } }).setOrigin(0.5).setDepth(502);
     const next = ui.button(this, W / 2 - 120, 420, 240, 46, '💂 Back to the Drill Yard', () => this.scene.start('House', { room: b.room, from: 'practice' }), { hot: true });
     next.rect.setDepth(502); next.txt.setDepth(503);

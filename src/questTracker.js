@@ -25,7 +25,7 @@ FUP.questTracker = {
     const build = (rows) => {
       parts.forEach(o => o.destroy()); parts = [];
       if (!rows) return;
-      const X = x0(), PAD = 10;
+      const X = x0(), PAD = 12;
       let yy = y + PAD;
       const lines = [];
       const head = ui.text(scene, X + PAD, yy, `📜 QUESTS (${rows.length})`, 13, c.accent, { fontStyle: '700' });
@@ -42,9 +42,7 @@ FUP.questTracker = {
         }
       }
       const h = yy - y + PAD - 2;
-      const bg = fix(scene.add.graphics(), 0);
-      bg.fillStyle(FUP.look.num('k0'), 0.82).fillRoundedRect(X, y, BW, h, 6);
-      bg.lineStyle(1, FUP.look.num('k3'), 0.7).strokeRoundedRect(X + 0.5, y + 0.5, BW - 1, h - 1, 6);
+      fix(ui.panel(scene, X, y, BW, h, 'hud').setAlpha(0.92), 0);   // v1.82: a thin wood frame like the other bars
       lines.forEach(o => fix(o, 1));
       // Tap anywhere on the header line to fold / unfold (an invisible hit box over it)
       const hit = fix(scene.add.rectangle(X, y, BW, 30, 0x000000, 0).setOrigin(0), 2);

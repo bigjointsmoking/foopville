@@ -55,7 +55,7 @@ class StartScene extends Phaser.Scene {
     this.tweens.add({ targets: logo, alpha: 1, scale: logo.type === 'Image' ? FUP.ui.artScale(LG.scale) : LG.scale, duration: LG.dropMs, ease: 'Back.easeOut', delay: 250,
       onComplete: () => { FUP.fx.shake(this, 'kill'); FUP.fx.burst(this, W / 2 - 200, LG.y + 30, 'coins', 11); FUP.fx.burst(this, W / 2 + 200, LG.y + 30, 'coins', 11);
         this.tweens.add({ targets: logo, y: LG.y - 4, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); } });
-    ui.text(this, W / 2, LG.y + 58, 'HARDCORE OR NORMAL MODE · v1.82', 13, c.dim, { letterSpacing: 3, stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5).setDepth(10);
+    ui.text(this, W / 2, LG.y + 58, 'HARDCORE OR NORMAL MODE · v1.83', 13, c.dim, { letterSpacing: 3, stroke: c.stroke, strokeThickness: 3 }).setOrigin(0.5).setDepth(10);
     this.startQuips(W);
 
     ui.muteButton(this, W - 30, 30);
@@ -208,7 +208,7 @@ class StartScene extends Phaser.Scene {
     const CW = 600, CH = 54, X = W / 2 - CW / 2, Y0 = 246;
     for (let n = 0; n < S.SLOTS; n++) {
       const s = S.summary(n), y = Y0 + n * (CH + 10), last = n === S.slot;
-      g.add(ui.panel(this, X, y, CW, CH, last ? 'tooltip' : 'inset').setDepth(19).setAlpha(0.92));
+      g.add(ui.panel(this, X, y, CW, CH, 'hud', last ? c.select : undefined).setDepth(19).setAlpha(0.95));   // v1.82: thin wood cards, the last one played has a bright gold edge
       if (s) {
         const M = FUP.runData.modes[s.mode] || FUP.runData.modes.hardcore;
         g.add(ui.text(this, X + 16, y + 9, `${s.name}${s.title ? ' ' + s.title : ''}`, 17, c.accent, { fontStyle: '700', stroke: c.stroke, strokeThickness: 3 }).setDepth(20));

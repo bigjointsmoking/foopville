@@ -33,7 +33,7 @@ class CookScene extends Phaser.Scene {
     this.card = null; this.closingCard = false; this.tip = null; this.hiddenDish = null; // dish reveal card + hover tip
     const fire = this.mode === 'campfire' || this.mode === 'isle';   // 'isle' = the campfire on Orientation Isle (v0.62): no Rest, no trip
 
-    this.add.rectangle(0, 0, W, H, c.sky).setOrigin(0);
+    FUP.ui.backdrop(this);   // v1.82
     FUP.ui.sprite(this, W - 60, H - 90, 'campfire', '🔥', 40).setAlpha(0.25);
 
     // Narrator box (same style as the battle screen)

@@ -197,40 +197,61 @@ window.FUP = window.FUP || {};
     // Returns one container, so callers can setScrollFactor / setDepth / destroy it like any other object.
     title(scene, x, y, w, str, opts = {}) {
       str = FUP.ui.titleCase(str);
+      const tone = opts.tone ? R.tones[opts.tone] : null, K = tone ? { ...R, ...tone } : R;   // tone = a mood: win, lose, charmed, fled, gold (data/look.js ribbon.tones)
       let size = opts.size || R.size;
-      const maxW = opts.maxW || Math.max(120, w - 40);
+      const H = opts.h || R.h, lift = opts.lift === undefined ? R.lift : opts.lift, tl = Math.round(H * R.tail / R.h), maxW = opts.maxW || Math.max(120, w - 40);
       const txt = scene.add.text(0, -1, str, {
-        fontFamily: L.titleFont, fontSize: size + 'px', color: hex(R.text), stroke: hex(R.ink), strokeThickness: 4, resolution: 2,
-        shadow: { offsetX: 0, offsetY: 0, color: hex(R.glow), blur: 8, stroke: false, fill: true },
+        fontFamily: L.titleFont, fontSize: size + 'px', color: hex(K.text), stroke: hex(K.ink), strokeThickness: Math.max(4, Math.round(size / 6)), resolution: 2,
+        shadow: { offsetX: 0, offsetY: 0, color: hex(K.glow), blur: 8, stroke: false, fill: true },
       }).setOrigin(0.5);
       while (txt.width + 2 * R.pad > maxW && size > R.small - 6) { size -= 2; txt.setFontSize(size + 'px'); }
-      const W = Math.ceil(txt.width + 2 * R.pad), H = R.h;
-      const key = `ribbon_${W}x${H}`;
+      const W = Math.ceil(txt.width + 2 * R.pad + (H - R.h) / 2);
+      const key = `ribbon_${opts.tone || 'std'}_${W}x${H}`;
       if (!scene.textures.exists(key)) {
-        const tex = scene.textures.createCanvas(key, W, H), ctx = tex.getContext(), tl = R.tail;
+        const tex = scene.textures.createCanvas(key, W, H), ctx = tex.getContext();
         const shape = (inset, col) => {
           ctx.fillStyle = col; ctx.beginPath();
           ctx.moveTo(inset, inset); ctx.lineTo(W - inset, inset); ctx.lineTo(W - tl - inset * 0.5, H / 2); ctx.lineTo(W - inset, H - inset);
           ctx.lineTo(inset, H - inset); ctx.lineTo(tl + inset * 0.5, H / 2); ctx.closePath(); ctx.fill();
         };
         shape(0, hex(L.palette.k0));
-        shape(2, hex(R.trim));
-        // red body between a gold line on top and one on the bottom
-        const bodyY = 5, bodyH = H - 10;
+        shape(2, hex(K.trim));
+        // the body between a trim line on top and one on the bottom
+        const bodyY = Math.round(H * 0.15), bodyH = H - 2 * bodyY;
         ctx.save(); ctx.beginPath();
         ctx.moveTo(2, bodyY); ctx.lineTo(W - 2, bodyY); ctx.lineTo(W - tl - 1, H / 2); ctx.lineTo(W - 2, bodyY + bodyH); ctx.lineTo(2, bodyY + bodyH); ctx.lineTo(tl + 1, H / 2); ctx.closePath(); ctx.clip();
-        vgrad(ctx, 0, bodyY, W, bodyH, hex(R.fill), hex(R.fillLo));
+        vgrad(ctx, 0, bodyY, W, bodyH, hex(K.fill), hex(K.fillLo));
         ctx.restore();
-        // a gold diamond near each end
-        ctx.fillStyle = hex(R.text);
-        for (const dx of [tl + 12, W - tl - 12]) { ctx.beginPath(); ctx.moveTo(dx, H / 2 - 5); ctx.lineTo(dx + 5, H / 2); ctx.lineTo(dx, H / 2 + 5); ctx.lineTo(dx - 5, H / 2); ctx.closePath(); ctx.fill(); }
+        // a diamond near each end
+        const dd = Math.round(H * 0.15);
+        ctx.fillStyle = hex(K.trim === R.trim ? K.text : K.trim);
+        for (const dx of [tl + 12, W - tl - 12]) { ctx.beginPath(); ctx.moveTo(dx, H / 2 - dd); ctx.lineTo(dx + dd, H / 2); ctx.lineTo(dx, H / 2 + dd); ctx.lineTo(dx - dd, H / 2); ctx.closePath(); ctx.fill(); }
         tex.refresh(); tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
       }
-      const top = Math.max(3, y - R.lift);
+      const top = opts.lift === undefined ? Math.max(3, y - lift) : y - lift;
       const box = scene.add.container(Math.round(x + w / 2), top + H / 2, [scene.add.image(0, 0, key), txt]);
-      // opening flourish: a gold shine runs along the ribbon
+      // opening flourish: a shine runs along the ribbon
       if (M.flashMs && !opts.still) scene.time.delayedCall(opts.delay === undefined ? 180 : opts.delay, () => { if (box.active) FUP.ui.shine(scene, -W / 2 + 6, -H / 2, W - 12, H, box, M.flashMs, 0.55, box); });
       return box;
+    },
+
+    // (v1.82, M2) The night behind a full screen (character creation, the kitchen): a dark blue fade with a few dim stars, from the palette.
+    // The same picture every time for the same size. Returns the image, at depth -50.
+    backdrop(scene) {
+      const W = scene.scale.width, H = scene.scale.height, key = `backdrop_${W}x${H}`;
+      if (!scene.textures.exists(key)) {
+        const tex = scene.textures.createCanvas(key, W, H), ctx = tex.getContext();
+        vgrad(ctx, 0, 0, W, H, hex('b1'), hex('k0'));
+        innerGlow(ctx, 0, 0, W, H, 'p1', 0.5, 40);
+        let sd = 20261208;
+        const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        for (let i = 0; i < 90; i++) {
+          const px = Math.floor(rnd() * W), py = Math.floor(rnd() * H * 0.9), big = rnd() < 0.12;
+          fillR(ctx, rgba(rnd() < 0.5 ? 'b4' : 's3', big ? 0.5 : 0.25), px, py, big ? 2 : 1, big ? 2 : 1);
+        }
+        tex.refresh(); tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      }
+      return scene.add.image(0, 0, key).setOrigin(0).setDepth(-50);
     },
     titleCase(str) {   // 'THE OLD-TIMER' -> 'The Old-Timer'; text that already has lower-case letters is left alone
       if (/[a-z]/.test(str)) return str;

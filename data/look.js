@@ -70,7 +70,17 @@ FUP.look = {
   buttonText: { normal: 'k4', hot: 'k0' },
   // The window title ribbon (FUP.ui.title): a swallow-tail ribbon over the top edge, Jacquard 24 letters (the logo's font) in gold
   titleFont: '"Jacquard 24", "Pixelify Sans", serif',
-  ribbon: { fill: 'r2', fillLo: 'r1', trim: 'y1', text: 'y2', glow: 'y1', ink: 'k0', size: 26, h: 34, lift: 26, pad: 40, tail: 14, small: 20 },   // lift: how far the ribbon's top sits above the window's top edge
+  ribbon: {
+    fill: 'r2', fillLo: 'r1', trim: 'y1', text: 'y2', glow: 'y1', ink: 'k0', size: 26, h: 34, lift: 26, pad: 40, tail: 14, small: 20,   // lift: how far the ribbon's top sits above the window's top edge
+    // (v1.82, M2) the ribbon in a mood: fight results and the level-up card. Any of fill / fillLo / trim / text / glow / ink
+    tones: {
+      win:     { fill: 'g3', fillLo: 'g2', trim: 'y1', text: 'y2' },
+      lose:    { fill: 'r2', fillLo: 'r1', trim: 'k3', text: 'k4', glow: 'r3' },
+      charmed: { fill: 'p2', fillLo: 'p1', trim: 'y1', text: 'k4', glow: 'p2' },
+      fled:    { fill: 's2', fillLo: 's1', trim: 's3', text: 'k4', glow: 's3' },
+      gold:    { fill: 'y1', fillLo: 'x', trim: 'y2', text: 'k0', glow: 'y2', ink: 'y2' },
+    },
+  },
   // Small motion (v1.82). Windows already rise + fade in (feel.menuPop*); on top of that:
   menu: {
     flashMs: 520,       // a gold shine runs along a title ribbon when its window opens

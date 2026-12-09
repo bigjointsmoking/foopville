@@ -77,7 +77,7 @@ FUP.questUi = {
     const h = 170 + lines.length * 22 + rw.lines.length * 40;
     add(ui.shade(scene, 0.7));
     add(ui.panel(scene, W / 2 - 240, H / 2 - h / 2, 480, h, 'panel'), 1);
-    add(ui.text(scene, W / 2, H / 2 - h / 2 + 18, 'QUEST COMPLETE!', 26, c.accent, { fontStyle: '700', stroke: c.stroke, strokeThickness: 5 }).setOrigin(0.5, 0), 2);
+    add(ui.title(scene, W / 2 - 240, H / 2 - h / 2, 480, 'QUEST COMPLETE!', { tone: 'gold', size: 28, h: 40, lift: 26 }), 2);   // v1.82: a gold ribbon over the top edge
     add(ui.text(scene, W / 2, H / 2 - h / 2 + 58, name, 18, c.ink, { fontStyle: '700' }).setOrigin(0.5, 0), 2);
     add(ui.text(scene, W / 2, H / 2 - h / 2 + 92, lines.join('\n'), 15, c.good, { align: 'center', lineSpacing: 6 }).setOrigin(0.5, 0), 2);
     if (rw.lines.length) add(ui.text(scene, W / 2, H / 2 - h / 2 + 100 + lines.length * 22, rw.lines.join('\n'), 13, c.info, { fontStyle: 'italic', align: 'center', wordWrap: { width: 430 } }).setOrigin(0.5, 0), 2);

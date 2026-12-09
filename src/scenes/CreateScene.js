@@ -15,7 +15,7 @@ class CreateScene extends Phaser.Scene {
     this.started = false;   // reset: this screen is reused for every new life
     this.mode = FUP.runData.defaultMode;   // Normal or Hardcore (picked on the weapon step, locked for life)
     this.tutorial = FUP.tutorial.wanted();  // Orientation Isle: on for your first life in this browser (v0.62)
-    this.add.rectangle(0, 0, this.scale.width, this.scale.height, FUP.ui.colors.sky).setOrigin(0);
+    FUP.ui.backdrop(this);   // v1.82: night blue with a few stars
     FUP.ui.muteButton(this, this.scale.width - 30, 30);
 
     // Typing your name (keyboard). Backspace deletes. Listens to the page directly
@@ -43,8 +43,8 @@ class CreateScene extends Phaser.Scene {
     const add = o => { g.add(o); return o; };
     const btn = (x, y, w, h, label, fn, opts) => { const b = ui.button(this, x, y, w, h, label, fn, opts); g.addMultiple([b.rect, b.txt]); return b; };
 
-    add(ui.text(this, W / 2, 26, 'WHO ARE YOU?', 30, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0));
-    add(ui.text(this, W / 2, 64, 'Nobody will remember. But let\'s pretend.', 15, c.dim, { fontStyle: 'italic' }).setOrigin(0.5, 0));
+    add(ui.title(this, 0, 12, W, 'WHO ARE YOU?', { size: 30, h: 44, lift: 0 }));
+    add(ui.text(this, W / 2, 66, 'Nobody will remember. But let\'s pretend.', 15, c.dim, { fontStyle: 'italic' }).setOrigin(0.5, 0));
 
     // Preview: big hero (fights) and small hero (map)
     FUP.looks.apply(this, this.look);
@@ -173,7 +173,7 @@ class CreateScene extends Phaser.Scene {
     const g = this.group = this.add.group();
     const add = o => { g.add(o); return o; };
 
-    add(ui.text(this, W / 2, 40, `${this.name}, CHOOSE YOUR BEGINNER WEAPON`, 28, c.accent, { fontStyle: '700' }).setOrigin(0.5));
+    add(ui.title(this, 0, 14, W, `${this.name}, ${ui.titleCase('CHOOSE YOUR BEGINNER WEAPON')}`, { size: 28, h: 44, lift: 0, maxW: W - 40 }));
     add(ui.text(this, W / 2, 84, Phaser.Utils.Array.GetRandom(FUP.narrator.pickWeapon), 18, c.ink, { fontStyle: 'italic' }).setOrigin(0.5));
     add(ui.text(this, W / 2, 110, 'Pick one of these 3. You keep it for your whole life (the Blacksmith can upgrade it).', 14, c.dim).setOrigin(0.5));
 
