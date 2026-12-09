@@ -45,6 +45,10 @@ FUP.unlockData = {
   talkPast: { level: 15, xpShare: 0.25 },
 
   // ---------- Rizz: better deals ----------
+  // (v1.81, plans/RIZZ_R2.md) Favours: ask a friend (hearts+) for their favour (data/friends.js), one a game day in total
+  favours: { level: 12, hearts: 1 },
+  // (v1.81) Town deals: Mrs. Pennywise shows her 😎 stock (data/village.js townShopRizz) from this Rizz level
+  townDealsRizz: 18,
   hankSecretItemRizz: 15,     // Hooded Hank shows a secret extra item (waits for side rooms, 18.6 step 5)
   hankBuilt: false,           // set true once Hank exists; until then the Skill Guide doesn't promise him (v0.40)
 

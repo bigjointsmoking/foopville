@@ -179,8 +179,19 @@ FUP.villagePanels = {
     this.pText(X + 120, 76, `${F.points(id)} points` + (h < 5 ? `  ·  ${F.toNext(id)} to the next heart` : '  ·  best friends'), 13, c.accent, { fontStyle: '700' });
     this.pText(X, 104, `Today: ${F.talkedToday(id) ? '✔ talked' : 'not talked yet'}  ·  ${F.giftedToday(id) ? '✔ gift given' : 'one gift welcome'}  ·  Rizz adds ${Math.round((F.rizzMult() - 1) * 100)}%`, 12, c.dim);
     const show = list => list.map(k => F.knows(id, k) ? F.keyName(k) : '?').join(', ');
-    this.pText(X, 126, `Loves: ${show(P.loved)}\nLikes: ${show(P.liked)}\nDislikes: ${show(P.disliked)}`, 12, c.ink, { wordWrap: { width: RW - 180 }, lineSpacing: 3 });
+    const fav = F.favourOf(id);
+    this.pText(X, 126, `Loves: ${show(P.loved)}\nLikes: ${show(P.liked)}\nDislikes: ${show(P.disliked)}` + (fav ? `\n🤝 Favour: ${F.rewardText(fav)}` : ''), 12, c.ink, { wordWrap: { width: RW - 180 }, lineSpacing: 3 });
     this.pBtn(X + RW - 170, 128, 166, 34, '🎁 Give a gift', () => { this.giftPick = true; this.panelPage = 0; }, { hot: !F.giftedToday(id), disabled: F.giftedToday(id), size: 14 });
+    // (v1.81, plans/RIZZ_R2.md) 🤝 Ask a favour: Rizz 12, 1+ heart, one a game day in total
+    if (fav) {
+      const FV = FUP.unlockData.favours, block = F.favourBlock(id);
+      const label = block === 'rizz' ? `🔒 Rizz ${FV.level}` : block === 'heart' ? `🤝 Needs ${FV.hearts} ♥` : block === 'used' ? '🤝 Used today' : '🤝 Ask a favour';
+      this.pBtn(X + RW - 170, 166, 166, 30, label, () => {
+        const r = F.favour(id);
+        if (r.result === 'ok') { FUP.audio.sfx('pickup'); this.speech = `${r.line}\n\n(🤝 ${r.text})`; }
+        else { FUP.audio.sfx('error'); if (r.line) this.speech = r.line; }
+      }, { hot: !block, disabled: !!block, size: 13 });
+    }
     const pend = F.pending(id), claimed = F.state.claimed[id] || [];
     const rows = [1, 2, 3, 4, 5].map(n => {
       const r = P.hearts[n], text = n === 1 ? D.ladder[1] : n === 5 ? `Perk: ${P.perk.text}` : F.rewardText(r);
@@ -243,10 +254,13 @@ FUP.villagePanels = {
     const c = FUP.ui.colors, run = FUP.run;
     this.pText(X, 36, 'REPOSSESSED GOODS', 20, c.accent, { fontStyle: '700' });
     this.pText(X, 64, 'Fixed prices. No haggling. Everything goes in your bag.', 12, c.dim);
-    const rows = FUP.villageData.townShop.map(({ id, price }) => {
+    // (v1.81) Town deals: her 😎 stock joins the list at Rizz 18
+    const deals = FUP.skills.level('rizz') >= FUP.unlockData.townDealsRizz ? FUP.villageData.townShopRizz.map(r => ({ ...r, rizz: true })) : [];
+    const rows = FUP.villageData.townShop.concat(deals).map(({ id, price, rizz }) => {
       const ing = FUP.ingredients[id];
       return {
-        emoji: ing.emoji, pic: FUP.ui.ingKey(id), name: ing.name, sub: `${ing.rarity}. In your bag: ${run.bagCount(id)}.`,
+        emoji: ing.emoji, pic: FUP.ui.ingKey(id), name: (rizz ? '😎 ' : '') + ing.name, color: rizz ? c.good : undefined,
+        sub: `${rizz ? `Rizz ${FUP.unlockData.townDealsRizz} deal. ` : ''}${ing.rarity}. In your bag: ${run.bagCount(id)}.`,
         btn: `${price} 🪙`, disabled: run.coins < price,
         fn: () => {
           if (run.coins < price) { this.talk('broke'); return; }

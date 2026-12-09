@@ -334,7 +334,7 @@ FUP.save.slot = FUP.save.lastSlot();   // (v1.20) start on whoever played last
 
   S.register('friends', {   // (v1.77) villager friendships
     get: () => FUP.friends.state,
-    set(d) { FUP.friends.reset(); Object.assign(FUP.friends.state, { pts: d.pts || {}, talked: d.talked || {}, gifted: d.gifted || {}, known: d.known || {}, claimed: d.claimed || {} }); },
+    set(d) { FUP.friends.reset(); Object.assign(FUP.friends.state, { pts: d.pts || {}, talked: d.talked || {}, gifted: d.gifted || {}, known: d.known || {}, claimed: d.claimed || {}, favourDay: d.favourDay || 0 }); },
     reset: () => FUP.friends.reset(),
   });
 

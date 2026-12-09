@@ -113,6 +113,8 @@ FUP.villageData = {
     { id: 'egg', price: 12 }, { id: 'milk', price: 24 }, { id: 'honey', price: 30 },
     { id: 'salty_sardine', price: 12 }, { id: 'bog_truffle', price: 90 },
   ],
+  // (v1.81, plans/RIZZ_R2.md, Jesus 2026-12-08) Town deals: 2 more rows, marked 😎, from Rizz 18 (data/unlocks.js townDealsRizz). PLACEHOLDER prices.
+  townShopRizz: [{ id: 'heartroot', price: 60 }, { id: 'pearl', price: 150 }],
 
   // The villagers. `spot` = where they stand. `sprite` = map picture, `portrait` = big picture.
   npcs: {

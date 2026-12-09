@@ -117,6 +117,8 @@ FUP.skillData = {
           { level: M.heckle.level, text: `${M.heckle.emoji} ${M.heckle.name}: an enemy's DEF -${pct(1 - M.heckle.defMult)} for ${M.heckle.turns} turns (works on bosses)` },
           { level: M.holdThought.level, text: `${M.holdThought.emoji} ${M.holdThought.name}: use it while a boss winds up a big move and it loses that turn (once a fight)` },
           { level: M.distract.level, text: `${M.distract.emoji} ${M.distract.name}: the enemy's next attack misses ${pct(M.distract.missChance)} of the time (bosses: once a fight)` },
+          { level: U.favours.level, text: `🤝 Favours: once a day, ask a friend (${U.favours.hearts}+ heart) for their favour (💛 Friends page)` },   // (v1.81, plans/RIZZ_R2.md)
+          { level: U.townDealsRizz, text: '🏷️ Town deals: Mrs. Pennywise in Ledgerwick shows 2 more items' },
           { level: U.talkPast.level, text: '😎 Talk Past: walk past a map enemy without a fight (your Rizz must be at least the place\'s level)' },
           { level: M.charmMiniBoss.level, text: '💕 Charm works on mini-bosses (not real bosses)' },
           { level: v.riddleHalfPriceRizz, text: "👨‍🍳 Chef Marrowbone's riddles are half price" },

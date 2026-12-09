@@ -377,6 +377,7 @@ FUP.quests = {
     if (c.retry) return { ok: false, line: c.say || '', retry: true };
     if (c.flag) s.flags[c.flag] = true;
     if (c.earn) s.earned = (s.earned || 0) + c.earn;   // Clearing Out: what this buyer paid
+    if (c.skip) s.skip = c.skip;   // (v1.81, plans/RIZZ_R2.md) a 😎 choice can skip the next steps
     return this.advance(id, c.say || '');
   },
   // Grandmother's Soup: they taste dish stack i from your satchel (it's eaten). The step's `rules`, in order:
@@ -433,7 +434,11 @@ FUP.quests = {
       if (!FUP.run.satchel.length) return { ok: false, line: st.empty || 'Bring me a bowl of something. Cook first.' };
       return { ok: true, line: st.ask || 'Which bowl?', choices: this.choiceList(id) };
     }
-    if (st.choices) return { ok: true, line: st.say || '', choices: this.choiceList(id) };
+    if (st.choices) {   // (v1.81) a choice step can also have sayIf (The Bridge after a 😎 skip)
+      let line = st.say || '';
+      for (const [flag, l] of Object.entries(st.sayIf || {})) if ((s.flags || {})[flag]) line = l;
+      return { ok: true, line, choices: this.choiceList(id) };
+    }
     if (st.sayIf) for (const [flag, line] of Object.entries(st.sayIf)) if ((s.flags || {})[flag]) { st._say = line; }
     if (st.need && !st.talkAll) {   // (v1.12) things you must carry for this step (shown, not taken)
       const short = Object.entries(st.need).filter(([k, n]) => this.have(k) < n);
@@ -456,7 +461,8 @@ FUP.quests = {
     const q = this.def(id), s = this.state.active[id], st = this.step(id), paper = st && st.paper;   // (v1.45) paper: a long text shown on its own reading card
     if (st && st.log) (s.log = s.log || []).push(st.log);
     if (st && st.give) { const got = this.grant(st.give, [], id); if (got.length) this.news.push(...got); }   // a step can hand you something (Pip's root seeds, the bowl)
-    s.step = (s.step || 0) + 1; s.n = 0; s.talked = {}; s.tasted = false; delete s.dig;
+    const jump = 1 + (s.skip || 0); delete s.skip;   // (v1.81) skipped steps: gone, but the reward stays the same
+    s.step = (s.step || 0) + jump; s.n = 0; s.talked = {}; s.tasted = false; delete s.dig;
     if (!(this.step(id) || {}).escort) delete s.with;   // (v1.12) the walk is over
     this.prepStep(id);
     if (s.step < q.steps.length) return { ok: true, line, paper };

@@ -6,15 +6,16 @@
 //   give(npc, gift)       gift = { kind: 'ing', id } | { kind: 'dish', idx } → { result, pts, news, line } ('already' / 'disliked' keep it)
 //   questDone(npc)        a quest or errand of theirs handed in
 //   pending(npc) / collect(npc, heart)   presents waiting (heart 2, 3, 4) → 'ok' | 'full'
+//   favour(npc) / favourBlock(npc)   (v1.81) Rizz 12: one favour a game day in total → { result, line, text }
 //   perk(key, npc?)       a heart-5 perk's value (0 if you don't have it) · shopCut(npc) · catchUp() (old saves)
 // Saved (src/systems/save.js 'friends'). Hardcore: wiped with everything. Normal: kept.
 // ============================================================
 window.FUP = window.FUP || {};
 
 FUP.friends = {
-  state: { pts: {}, talked: {}, gifted: {}, known: {}, claimed: {} },
+  state: { pts: {}, talked: {}, gifted: {}, known: {}, claimed: {}, favourDay: 0 },
   news: [],   // new hearts from a quest hand-in, shown on the map (takeNews)
-  reset() { this.state = { pts: {}, talked: {}, gifted: {}, known: {}, claimed: {} }; this.news = []; },
+  reset() { this.state = { pts: {}, talked: {}, gifted: {}, known: {}, claimed: {}, favourDay: 0 }; this.news = []; },
   takeNews() { const n = this.news; this.news = []; return n; },
   D() { return FUP.friendData; },
   P(npc) { return this.D().people[npc] || null; },
@@ -137,6 +138,7 @@ FUP.friends = {
     for (const [id, n] of Object.entries(r.ammo || {})) bits.push(`${n} ${FUP.rangedData.ammo[id].name}s`);
     if (r.planks) bits.push(`${r.planks} Planks`);
     if (r.dish) bits.push(`${r.dish.n} ${r.dish.recipe} (${r.dish.stars}★)`);
+    if (r.special) bits.push(`1 plate of Today's Special (${FUP.villageData.special.stars}★)`);
     if (r.seeds) bits.push(`${r.seeds} seeds of a crop you can grow`);
     for (const [id, n] of Object.entries(r.bait || {})) bits.push(`${n} ${FUP.fishData.bait[id].name} bait`);
     if (r.paperwork) bits.push(`${r.paperwork} Paperwork points`);
@@ -145,20 +147,28 @@ FUP.friends = {
   },
   // Hands over a heart's present. All or nothing: no room for any of it = 'full', nothing taken.
   collect(npc, h, rng = Math.random) {
-    const r = this.giftAt(npc, h), run = FUP.run;
+    const r = this.giftAt(npc, h);
     if (!r || !this.pending(npc).includes(h)) return 'none';
-    const added = [];
+    const res = this.hand(r, rng);
+    if (res === 'ok') (this.state.claimed[npc] = this.state.claimed[npc] || []).push(h);
+    return res;
+  },
+  // Gives a reward (a heart present or a favour). All or nothing → 'ok' | 'full' | 'none' (Chef has no special today)
+  hand(r, rng = Math.random) {
+    const run = FUP.run, added = [];
     const undo = () => { if (added.length) run.takeFromBag(added); };
+    const C = FUP.cooking, before = run.satchel.length;
+    const dishOf = (rec, stars) => ({ name: C.title(rec.name), emoji: FUP.cookingData.methods[rec.method].emoji, tier: C.tierForStars(stars), ids: rec.ids, method: rec.method,
+      burnt: false, effects: C.effects(rec, stars), sellPrice: C.sellFor(rec, stars) });
+    let special = null;
+    if (r.special) { special = FUP.village && FUP.village.specialRecipe(); if (!special) return 'none'; }
     for (const [id, n] of Object.entries(r.ammo || {})) if (run.ammoMax() - run.ammoCount(id) < n) return 'full';
     for (const [id, n] of Object.entries(r.items || {})) for (let i = 0; i < n; i++) { if (!run.addToBag(id)) { undo(); return 'full'; } added.push(id); }
     if (r.dish) {
-      const rec = FUP.recipeData.list.find(x => x.name === r.dish.recipe), C = FUP.cooking, t = C.tierForStars(r.dish.stars), before = run.satchel.length;
-      for (let i = 0; i < r.dish.n; i++) {
-        const ok = run.addDish({ name: C.title(rec.name), emoji: FUP.cookingData.methods[rec.method].emoji, tier: t, ids: rec.ids, method: rec.method,
-          burnt: false, effects: C.effects(rec, r.dish.stars), sellPrice: C.sellFor(rec, r.dish.stars) });
-        if (!ok) { run.satchel.length = before; undo(); return 'full'; }
-      }
+      const rec = FUP.recipeData.list.find(x => x.name === r.dish.recipe);
+      for (let i = 0; i < r.dish.n; i++) if (!run.addDish(dishOf(rec, r.dish.stars))) { run.satchel.length = before; undo(); return 'full'; }
     }
+    if (special && !run.addDish(dishOf(special, FUP.villageData.special.stars))) { run.satchel.length = before; undo(); return 'full'; }   // (v1.81) Chef's favour: his stock stays
     for (const [id, n] of Object.entries(r.ammo || {})) run.addAmmo(id, n);
     if (r.coins) run.coins += r.coins;
     if (r.planks) FUP.mats.add('plank', r.planks);
@@ -171,8 +181,30 @@ FUP.friends = {
     for (const [id, n] of Object.entries(r.bait || {})) FUP.fishing.state.bait[id] = FUP.fishing.baitCount(id) + n;
     if (r.paperwork && FUP.paperwork) FUP.paperwork.state.points += r.paperwork;
     if (r.place) FUP.place.state.owned[r.place] = FUP.place.ownedCount(r.place) + 1;
-    (this.state.claimed[npc] = this.state.claimed[npc] || []).push(h);
     return 'ok';
+  },
+
+  // ---------- (v1.81, plans/RIZZ_R2.md) Favours: Rizz 12, a friend at 1+ heart, one a game day in total ----------
+  favourOf(npc) { const P = this.P(npc); return P && P.favour ? P.favour : null; },
+  favourUsed() { return this.state.favourDay === this.today(); },
+  // Why you can't ask right now: null (you can) | 'none' | 'rizz' | 'heart' | 'used'
+  favourBlock(npc) {
+    const F = FUP.unlockData.favours;
+    if (!this.favourOf(npc)) return 'none';
+    if (FUP.skills.level('rizz') < F.level) return 'rizz';
+    if (this.hearts(npc) < F.hearts) return 'heart';
+    if (this.favourUsed()) return 'used';
+    return null;
+  },
+  // Ask. → { result: 'ok' | 'full' | 'none' | 'rizz' | 'heart' | 'used', line, text }
+  favour(npc, rng = Math.random) {
+    const L = this.D().lines, f = this.favourOf(npc), block = this.favourBlock(npc);
+    if (block) return { result: block, line: block === 'used' ? L.favourUsed : '' };
+    const res = this.hand(f, rng);
+    if (res === 'full') return { result: 'full', line: L.favourFull };   // (Jesus) not used up
+    if (res === 'none') return { result: 'none', line: L.favourNone };
+    this.state.favourDay = this.today();
+    return { result: 'ok', line: f.line, text: this.rewardText(f) + (f.seeds && this.lastSeed ? ` (${(FUP.ingredients[this.lastSeed] || {}).name || this.lastSeed})` : '') };
   },
 
   // ---------- Heart 3 discount and heart 5 perks ----------

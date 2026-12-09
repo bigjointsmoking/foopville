@@ -17,7 +17,8 @@
 //     { search: { region, tx, ty, name }, say, when?: 'night', notYet? }   a 🔍 spot on a map
 //     { fight: { region, tx, ty, enemy | group, name }, goal }   a quest enemy on the map: win (or charm) to go on
 //     { event, count, match, goal }              something out in the world (like the challenges)
-//   choices on talk / search steps: [{ label, say, flag?, rizz?: level, retry?: true }]
+//   choices on talk / search steps: [{ label, say, flag?, rizz?: level, retry?: true, skip?: n }]
+//     skip = (v1.81) also skip the next n steps (a 😎 talker shortcut; the reward stays the same).
 //     retry = a wrong answer: you hear `say` and stay on the step. flag = remembered for rewards and lines.
 //   sayIf on a talk step: { flag: 'line' } = a different line if you made that choice earlier.
 // ============================================================
@@ -63,7 +64,8 @@ Object.assign(FUP.questData.quests, {
   // ---------------- Hollis the Farmhand ----------------
   whoTookTheHat: { kind: 'quest', from: 'farmhand', difficulty: 'medium', length: 'medium', name: 'Who Took the Hat?',
     text: 'Hollis\'s hat keeps vanishing. He has suspects. He has theories. He has a sunburn.',
-    reward: { coins: 220, xp: { gardening: 140, rizz: 60 }, place: 'crow_scarecrow' },
+    reward: { coins: 220, xp: { gardening: 140, rizz: 60 }, place: 'crow_scarecrow',
+      bonus: [{ flag: 'crowTalk', coins: 60, line: 'Hollis paid you 60 coins extra. "You TALKED them out of it? Never do that near me again."' }] },
     afterGreet: ['Hat\'s back. Crows are furious. Best week of my life.', 'You solved it. I\'ve told everyone. Twice. They didn\'t ask.'],
     steps: [
       { talk: 'farmhand', log: 'Hollis\'s hat has gone missing again. He suspects the Shopkeeper, Pip and Planksworth.',
@@ -84,9 +86,14 @@ Object.assign(FUP.questData.quests, {
       { search: { region: 'village', tx: 21, ty: 37, name: 'the dead tree behind the barn' }, when: 'night',
         notYet: 'Just a dead tree. Empty. The crows come back at night (🌙 on the clock).',
         log: 'At night, in the dead tree: a crow\'s nest built out of Hollis\'s hat. And a spoon. And someone\'s sock.',
-        say: 'A nest. Woven around a straw hat. Three crows glare at you. You take the hat. They take note.' },
+        say: 'A nest. Woven around a straw hat. Three crows glare at you.',
+        choices: [   // (v1.81, plans/RIZZ_R2.md) 😎 choice (PLACEHOLDER wording)
+          { label: 'Grab the hat', say: 'You take the hat. They take note.' },
+          { label: '😎 Tell them the scarecrow is jealous', rizz: 12, flag: 'crowTalk', say: 'You tell the crows the hat suits them, but the scarecrow has been talking. They confer. They drop the hat at your feet. And a spoon. Keep the sock.' },
+        ] },
       { talk: 'farmhand', log: 'Back to Hollis with the hat.',
-        say: 'My HAT. Crows! I knew it. I said Planksworth, but I knew it. Here, I made this. They hate it.' },
+        say: 'My HAT. Crows! I knew it. I said Planksworth, but I knew it. Here, I made this. They hate it.',
+        sayIf: { crowTalk: 'My HAT. And a spoon? They GAVE it back? Crows don\'t give things back. Here, I made this. They hate it. Probably.' } },
     ] },
 
   // ---------------- The Blacksmith ----------------
@@ -99,11 +106,16 @@ Object.assign(FUP.questData.quests, {
         say: 'Sparky chased a squirrel out the gate. Hours ago. He\'s not good at the forest. He\'s not good at anything. Find him.' },
       { search: { region: 'edge', tx: 10, ty: 10, name: 'paw prints' }, log: 'Paw prints in the mud, heading east.', say: 'Big paw prints, small squirrel prints. A chase. Heading east.' },
       { search: { region: 'edge', tx: 25, ty: 13, name: 'a chewed stick' }, log: 'A chewed stick. Sparky stopped to chew. Of course he did.', say: 'A stick, chewed to splinters. Sparky stopped for a snack. Priorities.' },
-      { search: { region: 'edge', tx: 31, ty: 17, name: 'a muddy collar' }, log: 'His collar, stuck on a root. Barking from the south.', say: 'Sparky\'s collar, caught on a root. Somewhere south, frantic barking.' },
+      { search: { region: 'edge', tx: 31, ty: 17, name: 'a muddy collar' }, log: 'His collar, stuck on a root. Barking from the south.', say: 'Sparky\'s collar, caught on a root. Somewhere south, frantic barking.',
+        choices: [   // (v1.81, plans/RIZZ_R2.md) 😎 choice: skip the squirrel fight (PLACEHOLDER wording)
+          { label: 'Follow the barking', say: 'You head south, towards the barking. And the chittering. Lots of chittering.' },
+          { label: '😎 Shout that the treats went the other way', rizz: 6, flag: 'shouted', skip: 1, say: 'You yell that the treats went north. Three squirrels shoot out of the bushes and away. Sparky bounds over, very pleased with himself.' },
+        ] },
       { fight: { region: 'edge', tx: 30, ty: 22, group: ['squirrel', 'squirrel', 'squirrel'], enemy: 'squirrel', name: 'a squirrel gang' }, log: 'Sparky, cornered by three squirrels. They want his treats.',
         goal: 'Save Sparky from the squirrel gang (Forest Edge, south)' },
       { talk: 'smith', log: 'Sparky trots home beside you.',
-        say: 'SPARKY. You idiot. You beautiful idiot. ...You. Thanks. Here. Don\'t make it a thing.' },
+        say: 'SPARKY. You idiot. You beautiful idiot. ...You. Thanks. Here. Don\'t make it a thing.',
+        sayIf: { shouted: 'SPARKY. You idiot. ...You shouted them off? With words? Huh. Thanks. Here. Don\'t make it a thing.' } },
     ] },
 
   // ================= v0.80: the next four =================
@@ -135,7 +147,8 @@ Object.assign(FUP.questData.quests, {
   spoons: { kind: 'quest', from: 'smith', difficulty: 'medium', length: 'short', name: 'Spoons',
     req: { skills: { melee: 10 }, facts: { 'quest:sparkyDayOut': 1 } },
     text: 'The forge is busy at night. The Blacksmith says it\'s swords. Sparky says it isn\'t.',
-    reward: { coins: 240, xp: { melee: 160, cooking: 80 }, gear: 'spoon_charm' },
+    reward: { coins: 240, xp: { melee: 160, cooking: 80 }, gear: 'spoon_charm',
+      bonus: [{ flag: 'order', coins: 80, line: '"For the order," he muttered, pushing 80 coins at you. "Tell no one there is an order."' }] },
     afterGreet: ['Swords. I make swords. ...And the occasional spoon. Shut up.', 'Sparky\'s got a spoon now. Don\'t look at me like that.'],
     steps: [
       { talk: 'smith', log: 'The Blacksmith is working late. He\'s very keen that you don\'t ask what on.',
@@ -149,11 +162,13 @@ Object.assign(FUP.questData.quests, {
         choices: [
           { label: 'Keep his secret', flag: 'kept', say: 'You promise. He looks at you a long time. Then hands you a spoon to test.' },
           { label: 'Tease him about it', flag: 'teased', say: '"Spoony." He goes purple. Then laughs. Then threatens you. Then hands you a spoon to test.' },
+          { label: '😎 "Nice spoon. Make me one?"', rizz: 14, flag: 'order', say: 'He stares. Nobody has ever asked. He\'s already measuring your hand. Then he hands you a spoon to test.' },   // (v1.81) PLACEHOLDER
         ] },
       { event: 'cook', count: 1, goal: 'Cook a dish to test his spoon', log: 'You cooked with the Blacksmith\'s spoon. It stirs like a dream.' },
       { talk: 'smith', log: 'Back at the forge to report on the spoon.',
         say: 'Good? GOOD? Of course it\'s good. Keep it. It makes food better. Don\'t ask how. I don\'t know how.',
-        sayIf: { teased: 'Still smirking? Keep the spoon anyway. And tell anyone, and I make YOU into a spoon.' } },
+        sayIf: { teased: 'Still smirking? Keep the spoon anyway. And tell anyone, and I make YOU into a spoon.',
+                 order: 'Good? Of course it\'s good. Keep it. Yours is next on the anvil. Don\'t tell anyone I take orders.' } },
     ] },
 
   // ---------------- Planksworth ----------------
@@ -168,11 +183,16 @@ Object.assign(FUP.questData.quests, {
       { search: { region: 'village', tx: 58, ty: 40, name: 'the old bridge rubble' }, log: 'Under the rubble: Planksworth\'s plans, soggy but readable.',
         say: 'Under a broken beam: a roll of plans in a tin. Soggy. Readable. Every measurement circled three times.' },
       { talk: 'carpenter', log: 'The plans are perfect. Planksworth says it must have been the wood.',
-        say: 'Perfect. Every number. So it was the wood. There\'s an old oak in the Deep Woods with the straightest grain alive. Bring me its bark. I\'ll test it.' },
+        say: 'Perfect. Every number. So it was the wood. There\'s an old oak in the Deep Woods with the straightest grain alive. Bring me its bark. I\'ll test it.',
+        choices: [   // (v1.81, plans/RIZZ_R2.md) 😎 choice: skip the Deep Woods oak (PLACEHOLDER wording)
+          { label: 'Go and get the bark', say: '"The old oak. Deep Woods. Don\'t get eaten. I need that bark."' },
+          { label: '😎 "The wood was fine. Let\'s look at the plans again."', rizz: 20, flag: 'plansFirst', skip: 1, say: 'He frowns. He unrolls the plans again, slower this time. His finger stops on one beam.' },
+        ] },
       { search: { region: 'deepwoods', tx: 40, ty: 23, name: 'the old oak' }, log: 'The old oak in the Deep Woods: bark as straight as a ruler.',
         say: 'A huge old oak, grain straight as a ruler. You peel a strip of bark. It feels like it\'s judging you.' },
       { talk: 'carpenter', log: 'Planksworth tested the oak. Then looked at the plans again. Something is wrong.',
         say: 'The bark is perfect. The plans are perfect. So why did it fall? ...Look at this beam. It\'s drawn upside down. Is that... was that me?',
+        sayIf: { plansFirst: 'The plans are perfect. They\'ve always been perfect. So why did it... Look at this beam. It\'s drawn upside down. Is that... was that me?' },
         choices: [
           { label: 'Tell him the truth: the plans were wrong', flag: 'truth', say: 'You nod. He sits down. For a long time. Then he laughs. "Upside down. Thirty years."' },
           { label: 'Blame the river', flag: 'river', say: '"The river," you say. He looks at the beam. Then at you. "...Yes. The river." He rolls up the plans, very carefully.' },
@@ -190,7 +210,11 @@ Object.assign(FUP.questData.quests, {
     afterGreet: ['You caught Old Gnarl. I\'ve told no one. I\'ve told everyone.', 'My old rod suits you. Don\'t snap it. I will know.'],
     steps: [
       { talk: 'fishmonger', log: 'Gill once hooked a fish so big it pulled him off the pier. He calls it Old Gnarl.',
-        say: 'Old Gnarl. Thirty years ago it took my line, my hat and my dignity. It\'s still out there. I\'ve seen signs. Go look. I\'m too old to be humiliated twice.' },
+        say: 'Old Gnarl. Thirty years ago it took my line, my hat and my dignity. It\'s still out there. I\'ve seen signs. Go look. I\'m too old to be humiliated twice.',
+        choices: [   // (v1.81, plans/RIZZ_R2.md) 😎 choice: skip the scale and the snapped line (PLACEHOLDER wording)
+          { label: 'I\'ll go and look', say: 'He nods at the sea like it owes him money.' },
+          { label: '😎 "Thirty years? Then you know exactly where he surfaces."', rizz: 22, flag: 'gillTold', skip: 2, say: 'He goes quiet. "...The Old Weir. Toll Road. At night. I\'ve always known. I just never wanted to see him again."' },
+        ] },
       { search: { region: 'docks', tx: 25, ty: 11, name: 'a giant scale on the shore' }, log: 'On the Docks shore: a scale the size of a plate.',
         say: 'A scale, wide as a dinner plate, washed up on the shore. Gill would recognise it. You can tell by the tooth marks on the pier.' },
       { search: { region: 'marsh', tx: 42, ty: 8, name: 'a snapped fishing line' }, log: 'In the Marsh: a snapped line with a 30-year-old hook. Gill\'s.',
@@ -693,7 +717,11 @@ Object.assign(FUP.questData.quests, {
       { search: { region: 'docks', tx: 17, ty: 20, name: 'the end of the pier' }, log: 'You filled a jar with sea water at the end of the pier.',
         say: 'You fill a jar with sea water. It\'s cold, green, and very sure of itself.' },
       { talk: 'seeds', log: 'Pip tasted the sea water. "Salty pond." He won\'t believe it unless he sees it.',
-        say: 'He sips it. Pulls a face. "Salty pond." He looks south. "I can\'t leave the stall. The seedlings. Nobody waters them but me."' },
+        say: 'He sips it. Pulls a face. "Salty pond." He looks south. "I can\'t leave the stall. The seedlings. Nobody waters them but me."',
+        choices: [   // (v1.81, plans/RIZZ_R2.md) 😎 choice: skip the 3 seed trays (PLACEHOLDER wording)
+          { label: '"I\'ll water them. Go."', say: '"Three trays. Gently. They sulk if you rush them."' },
+          { label: '😎 "The seedlings will cope for an hour. You won\'t, if you never see it."', rizz: 8, flag: 'talkedOut', skip: 3, say: 'He opens his mouth to argue. Closes it. Puts his hat on. "One hour. If they wilt, it\'s on you."' },
+        ] },
       { search: { region: 'village', tx: 15, ty: 40, name: 'Pip\'s first seed tray' }, log: 'You watered Pip\'s first seed tray.', say: 'You water the tray. The seedlings perk up. They look as suspicious as Pip.' },
       { search: { region: 'village', tx: 18, ty: 40, name: 'Pip\'s second seed tray' }, log: 'You watered the second tray.', say: 'Second tray. One seedling leans away from you. Fair.' },
       { search: { region: 'village', tx: 21, ty: 40, name: 'Pip\'s third seed tray' }, log: 'You watered the last tray. Pip has gone. A note: "Pier. Don\'t be late. Or do."',

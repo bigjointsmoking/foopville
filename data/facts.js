@@ -18,6 +18,9 @@ FUP.factData = {
     'repair:market': 'Repair the Market',
     'repair:windmill': 'Repair the Windmill',
     'repair:fountain': 'Repair the Fountain',
+    'repair:mine_shaft': 'Repair the Old Mine Shaft',          // (v1.81: the v1.80 repairs had no label)
+    'repair:forge_annex': 'Repair the Blacksmith\'s Annex',
+    'paper:title': 'Buy the title with the Quest Board Keeper\'s Paperwork points',   // (v1.81: showed as "paper:title")
     'road:east': 'Beat the Causeway Serpent',   // v1.39 (OT-B): the road east past the Notary
     'title:witness': 'Help the Quest Board Keeper with His First Quest',   // (v1.34: showed as "title:witness")
   },
