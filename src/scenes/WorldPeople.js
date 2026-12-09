@@ -168,7 +168,7 @@ Object.assign(WorldScene.prototype, {
     const h = 150 + (list.length + 1) * 46;
     add(ui.shade(this, 0.6));
     add(ui.panel(this, W / 2 - 260, H / 2 - h / 2, 520, h, 'panel'), 1);
-    add(ui.text(this, W / 2, H / 2 - h / 2 + 16, '🕯️ The Old Shrine', 18, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0), 2);
+    add(ui.title(this, W / 2 - 260, H / 2 - h / 2, 520, '🕯️ The Old Shrine'), 2);
     add(ui.text(this, W / 2, H / 2 - h / 2 + 46, L.ask + '\nMore stars, better loot. Once every 20 minutes. It\'s the full Guardian.', 13, c.ink, { fontStyle: 'italic', align: 'center', wordWrap: { width: 470 } }).setOrigin(0.5, 0), 2);
     const btn = (k, label, fn, hot) => { const b = ui.button(this, W / 2 - 230, H / 2 - h / 2 + 110 + k * 46, 460, 38, label, fn, { size: 14, hot }); [b.rect, b.txt].forEach(x => add(x, 3)); b.txt.setDepth(Z + 4); };
     list.forEach((e, k) => btn(k, `${e.dish.emoji} ${e.dish.name}  ${'★'.repeat(e.stars)}${'☆'.repeat(5 - e.stars)}${e.n > 1 ? '  ×' + e.n : ''}`, () => {
@@ -198,7 +198,7 @@ Object.assign(WorldScene.prototype, {
     this.panel = { destroy: close };   // walking stops while it's open
     add(ui.shade(this, 0.6));
     add(ui.panel(this, W / 2 - 260, H / 2 - 120, 520, 240, 'panel'), 1);
-    add(ui.text(this, W / 2, H / 2 - 104, `${boss.emoji} ${boss.name}`, 18, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0), 2);
+    add(ui.title(this, W / 2 - 260, H / 2 - 120, 520, `${boss.emoji} ${boss.name}`), 2);
     add(ui.text(this, W / 2, H / 2 - 74, Phaser.Utils.Array.GetRandom(FUP.narrator[o.lines.look]) + '\n\nA boss fight: no running away.', 13, c.ink, { fontStyle: 'italic', align: 'center', wordWrap: { width: 470 } }).setOrigin(0.5, 0), 2);
     const btn = (x, label, fn, hot) => { const b = ui.button(this, x, H / 2 + 60, 220, 42, label, fn, { size: 14, hot }); [b.rect, b.txt].forEach(q => add(q, 3)); b.txt.setDepth(Z + 4); };
     btn(W / 2 - 235, '⚔️ Fight it', () => {
@@ -240,7 +240,7 @@ Object.assign(WorldScene.prototype, {
     this.panel = { destroy: close };   // walking stops while it's open
     add(ui.shade(this, 0.6));
     add(ui.panel(this, W / 2 - 240, H / 2 - 110, 480, 220, 'panel'), 1);
-    add(ui.text(this, W / 2 - 220, H / 2 - 96, `${r.emoji} ${r.name.toUpperCase()} (RUINED)`, 18, c.accent, { fontStyle: '700' }), 2);
+    add(ui.title(this, W / 2 - 240, H / 2 - 110, 480, `${r.emoji} ${r.name.toUpperCase()} (RUINED)`), 2);
     add(ui.text(this, W / 2 - 220, H / 2 - 66, 'Costs: ' + FUP.req.costText(R.price(id)), 14, c.ink, { fontStyle: '700' }), 2);
     add(ui.text(this, W / 2 - 220, H / 2 - 42, 'Unlocks: ' + r.unlocks, 12, c.info, { wordWrap: { width: 440 } }), 2);
     add(ui.text(this, W / 2 - 220, H / 2 - 4, ok ? (R.xpFor(id) ? `+${R.xpFor(id)} Building XP` : 'Ready.') : why.join('\n'), 12, ok ? c.good : c.bad, { wordWrap: { width: 440 } }), 2);
@@ -286,7 +286,7 @@ Object.assign(WorldScene.prototype, {
     this.panel = { destroy: close };   // walking stops while it's open
     add(ui.shade(this, 0.6));
     add(ui.panel(this, W / 2 - 260, H / 2 - 120, 520, 240, 'panel'), 1);
-    add(ui.text(this, W / 2, H / 2 - 104, `🚪 ${boss.name}`, 18, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0), 2);
+    add(ui.title(this, W / 2 - 260, H / 2 - 120, 520, `🚪 ${boss.name}`), 2);
     add(ui.text(this, W / 2, H / 2 - 74, o.text + `\n\n${free ? 'No fee this time.' : `You have ${have}.`} A boss fight: no running away.`, 13, c.ink, { fontStyle: 'italic', align: 'center', wordWrap: { width: 470 } }).setOrigin(0.5, 0), 2);
     const btn = (x, label, fn, hot, off) => { const b = ui.button(this, x, H / 2 + 60, 220, 42, label, fn, { size: 14, hot }); if (off) b.setEnabled(false); [b.rect, b.txt].forEach(q => add(q, 3)); b.txt.setDepth(Z + 4); };
     btn(W / 2 - 235, free ? '🚪 Go in' : ok ? '📄 Book the meeting' : 'Not enough forms', () => {

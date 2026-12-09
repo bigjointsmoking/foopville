@@ -867,7 +867,7 @@ Object.assign(BattleScene.prototype, {
     this.offerCard = { close };
     g.push(ui.shade(this, 0.55).setDepth(Z));
     g.push(ui.panel(this, W / 2 - 240, H / 2 - 110, 480, 220, 'panel').setDepth(Z + 1));
-    g.push(ui.text(this, W / 2, H / 2 - 92, '🤝 SETTLEMENT OFFER', 22, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0).setDepth(Z + 2));
+    g.push(ui.title(this, W / 2 - 240, H / 2 - 110, 480, '🤝 SETTLEMENT OFFER').setDepth(Z + 2));
     g.push(ui.text(this, W / 2, H / 2 - 54, `"Pay ${price} 🪙 and I stop hitting you for ${ST.turns} of my turns. Nobody has to know."`, 15, c.ink, { fontStyle: 'italic', align: 'center', wordWrap: { width: 430 } }).setOrigin(0.5, 0).setDepth(Z + 2));
     const btn = (x, label, fn, hot) => { const b = ui.button(this, x, H / 2 + 40, 200, 44, label, fn, { size: 15, hot }); b.rect.setDepth(Z + 2); b.txt.setDepth(Z + 3); g.push(b.rect, b.txt); };
     btn(W / 2 - 215, `Pay ${price} 🪙`, () => {

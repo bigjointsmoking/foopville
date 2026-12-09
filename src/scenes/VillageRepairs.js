@@ -132,7 +132,7 @@ Object.assign(VillageScene.prototype, {
     const ui = FUP.ui, c = ui.colors, R = FUP.repairs, list = R.list(), rowH = list.length > 8 ? 50 : 56;   // (v1.46) 9 repairs: rows a bit shorter to fit
     this.say('repairBoard');
     this.repairWindow('repairBoard', 640, 104 + list.length * rowH, ({ x, y, w, fix, button, close }) => {
-      fix(ui.text(this, x + 16, y + 12, 'RESTORATION BOARD', 18, c.accent, { fontStyle: '700' }));
+      fix(ui.title(this, x, y, w, 'RESTORATION BOARD'));
       if (FUP.homes) button(x + w - 196, y + 8, 180, 26, '🏠 Villager homes', () => { close(); this.openHomesBoard(); }, { size: 12, hot: true });   // (v1.70)
       const all = list.every(r => R.done(r.id));
       fix(ui.text(this, x + 16, y + 36, all ? FUP.narrator.boardAllDone[0] : 'Pay at the ruin itself. Walk up to it and press the button.', 12, all ? c.good : c.dim));
@@ -152,7 +152,7 @@ Object.assign(VillageScene.prototype, {
   openHomesBoard() {
     const ui = FUP.ui, c = ui.colors, H = FUP.homes, list = H.list(), rowH = 46;
     this.repairWindow('homesBoard', 700, 96 + list.length * rowH, ({ x, y, w, fix, button, close }) => {
-      fix(ui.text(this, x + 16, y + 12, 'VILLAGER HOMES', 18, c.accent, { fontStyle: '700' }));
+      fix(ui.title(this, x, y, w, 'VILLAGER HOMES'));
       fix(ui.text(this, x + 16, y + 36, 'Fixed: new greetings, a small gift once a day, and they visit your Parlor.', 12, c.dim));
       button(x + w - 196, y + 8, 180, 26, '⬅ Village repairs', () => { close(); this.openRepairBoard(); }, { size: 12 });
       list.forEach((npc, i) => {
@@ -175,7 +175,7 @@ Object.assign(VillageScene.prototype, {
     const ui = FUP.ui, c = ui.colors, R = FUP.repairs, r = R.get(s.id);
     const why = R.why(r.id), ok = !why.length;
     this.repairWindow('repairSite', 460, 210, ({ x, y, w, fix, button, close }) => {
-      fix(ui.text(this, x + 16, y + 12, `${r.emoji} ${r.name.toUpperCase()} (RUINED)`, 18, c.accent, { fontStyle: '700' }));
+      fix(ui.title(this, x, y, w, `${r.emoji} ${r.name.toUpperCase()} (RUINED)`));
       fix(ui.text(this, x + 16, y + 42, 'Costs: ' + FUP.req.costText(R.price(r.id)), 14, c.ink, { fontStyle: '700' }));
       fix(ui.text(this, x + 16, y + 66, 'Unlocks: ' + r.unlocks, 12, c.info, { wordWrap: { width: w - 32 } }));
       fix(ui.text(this, x + 16, y + 104, ok ? `+${R.xpFor(r.id)} Building XP` : why.join('\n'), 12, ok ? c.good : c.bad, { wordWrap: { width: w - 150 } }));
@@ -226,8 +226,8 @@ Object.assign(VillageScene.prototype, {
   // ---------- The repaired well ----------
   openWell(s) {
     const ui = FUP.ui, c = ui.colors, R = FUP.repairs, G = FUP.garden, cost = FUP.repairData.wish.cost;
-    this.repairWindow('well', 420, 170, ({ x, y, fix, button, close }) => {
-      fix(ui.text(this, x + 16, y + 12, '⛲ THE WELL', 18, c.accent, { fontStyle: '700' }));
+    this.repairWindow('well', 420, 170, ({ x, y, w, fix, button, close }) => {
+      fix(ui.title(this, x, y, w, '⛲ THE WELL'));
       const note = R.wishedToday() ? 'You already wished today. Come back tomorrow.' : FUP.run.coins < cost ? `A wish costs ${cost} 🪙. You are short.` : `Toss ${cost} 🪙 in and wish. Once a day.`;
       fix(ui.text(this, x + 16, y + 42, `Watering can: ${G.state.can}/${G.canMax()}`, 13, c.ink));
       fix(ui.text(this, x + 16, y + 64, note, 12, c.dim, { wordWrap: { width: 388 } }));
@@ -276,7 +276,7 @@ Object.assign(VillageScene.prototype, {
     const ui = FUP.ui, c = ui.colors, R = FUP.repairs, rows = R.marketRows(), names = ['GREENGROCER', 'SEEDS + BAIT', 'CURIOS'];
     if (!note) this.say('marketGreet');
     this.repairWindow('market', 560, 300, ({ x, y, w, fix, button, close }) => {
-      fix(ui.text(this, x + 16, y + 12, '🏬 THE MARKET', 18, c.accent, { fontStyle: '700' }));
+      fix(ui.title(this, x, y, w, '🏬 THE MARKET'));
       fix(ui.text(this, x + 16, y + 36, note || `New offers every day (day ${FUP.clock.day()}). You have ${FUP.run.coins} 🪙.`, 12, note ? c.bad : c.dim));
       rows.forEach((r, i) => {
         const ry = y + 60 + i * 64;
@@ -301,7 +301,7 @@ Object.assign(VillageScene.prototype, {
     const ui = FUP.ui, c = ui.colors, R = FUP.repairs, rows = R.cartRows(), rowH = 44;
     if (!note) this.say('cartGreet');
     this.repairWindow('cart', 500, 120 + Math.max(1, rows.length) * rowH, ({ x, y, w, fix, button, close }) => {
-      fix(ui.text(this, x + 16, y + 12, '🐴 THE CART STOP', 18, c.accent, { fontStyle: '700' }));
+      fix(ui.title(this, x, y, w, '🐴 THE CART STOP'));
       fix(ui.text(this, x + 16, y + 36, note.trim() || `One way. You walk back. You have ${FUP.run.coins} 🪙.`, 12, note.trim() ? c.bad : c.dim));
       if (!rows.length) fix(ui.text(this, x + 16, y + 64, 'He only drives to places you can describe. Go somewhere first.', 13, c.dim, { wordWrap: { width: w - 40 } }));
       rows.forEach((r, i) => {
@@ -326,8 +326,8 @@ Object.assign(VillageScene.prototype, {
   renderMiller(note = '') {
     const ui = FUP.ui, c = ui.colors, R = FUP.repairs, price = R.flourPrice();
     if (!note) this.say('millerGreet');
-    this.repairWindow('miller', 440, 180, ({ x, y, fix, button, close }) => {
-      fix(ui.text(this, x + 16, y + 12, '🌬️ THE WINDMILL', 18, c.accent, { fontStyle: '700' }));
+    this.repairWindow('miller', 440, 180, ({ x, y, w, fix, button, close }) => {
+      fix(ui.title(this, x, y, w, '🌬️ THE WINDMILL'));
       fix(ui.text(this, x + 16, y + 42, `🌾 Flour · ${price} 🪙 each`, 15, c.ink, { fontStyle: '700' }));
       fix(ui.text(this, x + 16, y + 66, note.trim() || `For bread, dumplings and pies. You have ${FUP.req.itemCount('flour')}.`, 12, note.trim() ? c.bad : c.dim, { wordWrap: { width: 400 } }));
       const buy = n => () => {

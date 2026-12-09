@@ -61,7 +61,7 @@ FUP.backpack = {
     add(ui.shade(s, 0.72));
     const PX = 40, PY = 36, PW = W - 80, PH = H - 72;
     add(ui.panel(s, PX, PY, PW, PH, 'panel'), 1);
-    add(ui.text(s, PX + 20, PY + 14, { pack: '🎒 BACKPACK', store: '🏠 STORAGE AT HOME', wardrobe: '🎩 WARDROBE', spell: '✨ THE SPELL' }[bp.tab], 22, c.accent, { fontStyle: '700' }), 2);
+    add(ui.title(s, PX, PY, PW, { pack: '🎒 BACKPACK', store: '🏠 STORAGE AT HOME', wardrobe: '🎩 WARDROBE', spell: '✨ THE SPELL' }[bp.tab]), 2);
     // Your name + title (G2), then this tab's info line (kept left so the tab buttons fit on narrow screens)
     const info = bp.tab === 'pack' ? `${run.slotsUsed()} / ${run.packMax()} slots   ·   🪙 ${run.coins}   ·   Materials:` : bp.tab === 'store' ? 'Spare gear and food.' : bp.tab === 'spell' ? `Pieces found: ${FUP.spell.count()}/${FUP.spell.size()}` : 'Hats and titles. No stats, all style.';
     const infoT = add(ui.text(s, PX + 20, PY + 42, `${FUP.cosmetics.nameLine()}   ·   ${info}`, 13, c.ink, { fontStyle: '700' }), 2);

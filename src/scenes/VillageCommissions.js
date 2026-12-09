@@ -60,7 +60,7 @@ Object.assign(VillageScene.prototype, {
     const ui = FUP.ui, c = ui.colors, C = FUP.commissions, job = C.get(s.id), st = C.status(job.id), npc = FUP.villageData.npcs[job.npc];
     if (st === 'ready') { this.finishCommission(job); return; }
     this.repairWindow('commission', 520, 268, ({ x, y, w, fix, button, close }) => {
-      fix(ui.text(this, x + 16, y + 12, `${job.emoji} ${job.name.toUpperCase()}`, 17, c.accent, { fontStyle: '700', wordWrap: { width: w - 32 } }));
+      fix(ui.title(this, x, y, w, `${job.emoji} ${job.name.toUpperCase()}`));
       fix(ui.text(this, x + 16, y + 40, `${npc.name}:`, 13, c.dim, { fontStyle: '700' }));
       fix(ui.text(this, x + 16, y + 58, `"${job.ask}"`, 13, c.ink, { fontStyle: 'italic', wordWrap: { width: w - 32 } }));
       if (st === 'building') {

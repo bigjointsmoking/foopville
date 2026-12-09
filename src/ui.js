@@ -10,7 +10,113 @@ window.FUP = window.FUP || {};
 (function () {
   const L = FUP.look, P = L.palette;
   const num = L.num, hex = L.hex;
-  const T = L.text, S = L.screen, F = L.frames, B = L.bars;
+  const T = L.text, S = L.screen, F = L.frames, B = L.bars, Fr = L.frame, M = L.menu, R = L.ribbon;
+
+  // ---------- Frame painters (v1.82). Each draws one kind of box (data/look.js frames) onto a canvas of w x h ----------
+  const rgba = (k, a) => { const n = num(k); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+  const fillR = (ctx, col, x, y, w, h) => { if (w > 0 && h > 0) { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); } };
+  const ring = (ctx, col, x, y, w, h, t = 1) => {   // a hollow rectangle t pixels thick
+    fillR(ctx, col, x, y, w, t); fillR(ctx, col, x, y + h - t, w, t);
+    fillR(ctx, col, x, y + t, t, h - 2 * t); fillR(ctx, col, x + w - t, y + t, t, h - 2 * t);
+  };
+  const notched = (ctx, col, w, h, n) => { fillR(ctx, col, n, 0, w - 2 * n, h); fillR(ctx, col, 0, n, w, h - 2 * n); };   // corners cut off n pixels
+  const vgrad = (ctx, x, y, w, h, c0, c1) => {   // a fill that fades top to bottom
+    if (w <= 0 || h <= 0) return;
+    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, c0); g.addColorStop(1, c1);
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  };
+  const innerGlow = (ctx, x, y, w, h, key, a, depth) => {   // soft light lying just inside an edge (plum in windows, gold on a selected slot)
+    for (let i = 0; i < depth && w - 2 * i > 0 && h - 2 * i > 0; i++) ring(ctx, rgba(key, a * (1 - i / depth)), x + i, y + i, w - 2 * i, h - 2 * i, 1);
+  };
+  const DRAW = {
+    // Windows: carved wood edge, gold hairline, night-blue body with a plum glow, brass corner caps
+    wood(ctx, w, h, st, e) {
+      const m = Math.min(w, h), thin = !!st.thin;
+      const o = Math.min(Fr.outline, Math.floor(m / 6)), t = thin ? 2 : Math.max(2, Math.min(Fr.wood, Math.floor(m / 10)));
+      notched(ctx, hex(st.out), w, h, Math.min(thin ? 1 : o + 1, Math.floor(m / 4)));
+      const iw = w - 2 * o, ih = h - 2 * o;
+      fillR(ctx, hex(st.lo), o, o, iw, ih);
+      fillR(ctx, hex(st.hi), o, o, iw, t); fillR(ctx, hex(st.hi), o, o, t, ih);                       // light: top and left
+      fillR(ctx, hex(st.lo), o, o + ih - t, iw, t); fillR(ctx, hex(st.lo), o + iw - t, o, t, ih);   // dark: bottom and right
+      if (Fr.grain && !thin) {   // wood grain: short dark streaks along the edge (same every time for the same size)
+        let s = ((w * 73856093) ^ (h * 19349663)) >>> 0;
+        const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+        for (let i = 0, n = Math.floor((w + h) * Fr.grain / 5); i < n; i++) {
+          const len = 5 + Math.floor(rnd() * 18), k = rnd() * 2 * (iw + ih), dy = Math.floor(rnd() * t);
+          let x, y, lw, lh;
+          if (k < iw) { x = o + k; y = o + dy; lw = len; lh = 1; }                       // top strip
+          else if (k < 2 * iw) { x = o + k - iw; y = o + ih - t + dy; lw = len; lh = 1; }   // bottom strip
+          else if (k < 2 * iw + ih) { x = o + dy; y = o + k - 2 * iw; lw = 1; lh = len; }   // left strip
+          else { x = o + iw - t + dy; y = o + k - 2 * iw - ih; lw = 1; lh = len; }        // right strip
+          fillR(ctx, 'rgba(15,14,12,0.22)', x, y, lw, lh);
+        }
+      }
+      const g0 = o + t;   // gold hairline just inside the wood, then a dark line, then the body
+      ring(ctx, e || hex(st.trim), g0, g0, w - 2 * g0, h - 2 * g0, 1);
+      ring(ctx, hex(st.out), g0 + 1, g0 + 1, w - 2 * g0 - 2, h - 2 * g0 - 2, 1);
+      const b = g0 + 2;
+      vgrad(ctx, b, b, w - 2 * b, h - 2 * b, hex(st.fill), hex(st.fill2));
+      innerGlow(ctx, b, b, w - 2 * b, h - 2 * b, st.glow, 0.5, thin ? 3 : 6);
+      if (!thin && m >= 80) {   // brass corner caps
+        const c = Fr.cap;
+        for (const [x, y] of [[0, 0], [w - c, 0], [0, h - c], [w - c, h - c]]) {
+          fillR(ctx, hex(st.out), x, y, c, c);
+          fillR(ctx, hex(st.cap), x + 1, y + 1, c - 2, c - 2);
+          fillR(ctx, hex(st.capHi), x + 1, y + 1, c - 3, 2); fillR(ctx, hex(st.capHi), x + 1, y + 1, 2, c - 3);
+          fillR(ctx, hex('x'), x + c - 3, y + 2, 2, c - 3); fillR(ctx, hex('x'), x + 2, y + c - 3, c - 3, 2);
+          fillR(ctx, hex(st.out), x + (c >> 1) - 1, y + (c >> 1) - 1, 2, 2);   // the rivet
+        }
+      }
+    },
+    // Sunken slots, rows and text boxes: dark body, an edge colour, an inner glow (plum, or the edge colour when picked)
+    well(ctx, w, h, st, e) {
+      const m = Math.min(w, h), o = Math.min(Fr.outline, Math.floor(m / 6));
+      const t = Math.max(1, Math.min(2, Math.floor((m - 2 * o) / 6)));
+      notched(ctx, hex(st.out), w, h, Math.min(o, Math.floor(m / 4)));
+      fillR(ctx, e || hex(st.edge), o, o, w - 2 * o, h - 2 * o);
+      const b = o + t;
+      vgrad(ctx, b, b, w - 2 * b, h - 2 * b, hex(st.fill), hex(st.fill2));
+      innerGlow(ctx, b, b, w - 2 * b, h - 2 * b, e || st.glow, e ? 0.6 : 0.5, Math.min(e ? 7 : 5, Math.floor(m / 4)));
+    },
+    // Buttons: a thin trim line, a light top, a dark bottom, a little gloss. lift = hovered, down = pressed
+    plate(ctx, w, h, st, e) {
+      const m = Math.min(w, h), o = Math.min(Fr.outline, Math.floor(m / 6));
+      notched(ctx, hex(st.out), w, h, Math.min(o, Math.floor(m / 4)));
+      fillR(ctx, e || hex(st.trim), o, o, w - 2 * o, h - 2 * o);
+      const bx = o + 1, by = o + 1, bw = w - 2 * o - 2, bh = h - 2 * o - 2;
+      fillR(ctx, hex(st.fill), bx, by, bw, bh);
+      const hiH = Math.max(1, Math.min(2, bh >> 3)), loH = Math.max(2, Math.min(4, bh >> 3));
+      if (st.down) fillR(ctx, hex(st.lo), bx, by, bw, 3);
+      else { fillR(ctx, hex(st.hi), bx, by, bw, hiH); fillR(ctx, hex(st.lo), bx, by + bh - loH, bw, loH); }
+      fillR(ctx, `rgba(255,255,255,${st.lift ? 0.16 : st.down ? 0 : 0.06})`, bx, by + hiH, bw, Math.max(0, (bh >> 1) - hiH));
+    },
+    // Tabs: a trim line across the top; the open one is brighter (ui.tabs makes it taller)
+    tab(ctx, w, h, st, e) {
+      const m = Math.min(w, h), o = Math.min(Fr.outline, Math.floor(m / 6));
+      notched(ctx, hex(st.out), w, h, Math.min(o, Math.floor(m / 4)));
+      vgrad(ctx, o, o, w - 2 * o, h - 2 * o, hex(st.hi), hex(st.fill));
+      fillR(ctx, e || hex(st.trim), o, o, w - 2 * o, 2);
+      if (st.on) { fillR(ctx, hex('y1'), o, o + 2, 1, h - 2 * o - 2); fillR(ctx, hex('y1'), w - o - 1, o + 2, 1, h - 2 * o - 2); }
+    },
+    // Parchment to read on
+    paper(ctx, w, h, st, e) {
+      const m = Math.min(w, h), o = Math.min(Fr.outline, Math.floor(m / 6));
+      notched(ctx, hex(st.out), w, h, Math.min(o, Math.floor(m / 4)));
+      fillR(ctx, hex(st.edge), o, o, w - 2 * o, h - 2 * o);
+      const g = o + 2;
+      ring(ctx, e || hex(st.trim), g, g, w - 2 * g, h - 2 * g, 1);
+      const b = g + 1;
+      fillR(ctx, hex(st.fill), b, b, w - 2 * b, h - 2 * b);
+      innerGlow(ctx, b, b, w - 2 * b, h - 2 * b, st.shade, 0.7, Math.min(8, Math.floor(m / 5)));
+    },
+    // Tooltips: dark with a thin edge
+    plain(ctx, w, h, st, e) {
+      const m = Math.min(w, h), o = Math.min(Fr.outline, Math.floor(m / 6));
+      notched(ctx, hex(st.out), w, h, Math.min(o, Math.floor(m / 4)));
+      fillR(ctx, e || hex(st.edge), o, o, w - 2 * o, h - 2 * o);
+      fillR(ctx, hex(st.fill), o + 1, o + 1, w - 2 * o - 2, h - 2 * o - 2);
+    },
+  };
 
   FUP.ui = {
   // A bar that hides itself: show() fades the objects in, and they fade out `ms` after the last show().
@@ -58,15 +164,7 @@ window.FUP = window.FUP || {};
       if (tm.exists(key)) return key;
       const st = F[style] || F.panel;
       const tex = tm.createCanvas(key, w, h), ctx = tex.getContext();
-      const o = Math.min(L.frame.outline, Math.floor(w / 4), Math.floor(h / 4));
-      const b = Math.min(L.frame.bevel, Math.floor((w - 2 * o) / 3), Math.floor((h - 2 * o) / 3));
-      ctx.fillStyle = e || hex(st.out);
-      if (L.frame.notch) { ctx.fillRect(o, 0, w - 2 * o, h); ctx.fillRect(0, o, w, h - 2 * o); }
-      else ctx.fillRect(0, 0, w, h);
-      const iw = w - 2 * o, ih = h - 2 * o;
-      ctx.fillStyle = hex(st.lo); ctx.fillRect(o, o, iw, ih);
-      ctx.fillStyle = hex(st.hi); ctx.fillRect(o, o, iw - b, ih - b);
-      ctx.fillStyle = hex(st.fill); ctx.fillRect(o + b, o + b, iw - 2 * b, ih - 2 * b);
+      (DRAW[st.kind] || DRAW.wood)(ctx, w, h, st, e);   // v1.82: each kind of box has its own painter (above)
       tex.refresh();
       tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
       return key;
@@ -75,10 +173,89 @@ window.FUP = window.FUP || {};
     // A framed box. Top-left at (x, y) like the old rectangles with setOrigin(0).
     // Styles: panel, hud, inset, slot, tooltip, paper, btn, hot, tab, tabOn (data/look.js).
     // box.restyle(style, edge) swaps its look (for hover / selected).
+    // A slot picked with the selection colour breathes slowly (menu.pulse*): a gentle glow, no alpha change (windows fade in on alpha).
     panel(scene, x, y, w, h, style = 'panel', edge) {
       const img = scene.add.image(x, y, FUP.ui.frameKey(scene, style, w, h, edge)).setOrigin(0);
-      img.restyle = (s = style, e) => { if (img.active) img.setTexture(FUP.ui.frameKey(scene, s, w, h, e)); return img; };
+      const picked = (s, e) => (s === 'slot' || s === 'inset') && e !== undefined && e !== null
+        && (typeof e === 'number' ? e : parseInt(String(e).replace('#', ''), 16)) === num(L.edges.select);
+      const pulse = on => {
+        if (on && !img._pulse && M.pulseMs) {
+          const p = { v: 0 }, lo = M.pulseDim;
+          const mix = v => { const ch = s => Math.round(255 + (((lo >> s) & 255) - 255) * v); return (ch(16) << 16) | (ch(8) << 8) | ch(0); };
+          img._pulse = scene.tweens.add({ targets: p, v: 1, duration: M.pulseMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => { if (img.active) img.setTint(mix(p.v)); } });
+          img.once('destroy', () => { if (img._pulse) img._pulse.remove(); });
+        } else if (!on && img._pulse) { img._pulse.remove(); img._pulse = null; if (img.active) img.clearTint(); }
+      };
+      pulse(picked(style, edge));
+      img.restyle = (s = style, e) => { if (img.active) { img.setTexture(FUP.ui.frameKey(scene, s, w, h, e)); pulse(picked(s, e)); } return img; };
       return img;
+    },
+
+    // (v1.82) A window title: a swallow-tail ribbon over the window's top edge, centred on the window, the words in Jacquard 24
+    // (the Foopville logo's letters), gold with a glow. (x, y, w) = the window's top-left corner and width.
+    // ALL CAPS titles become Title Case (the letters read badly in capitals). Long titles shrink to fit.
+    // Returns one container, so callers can setScrollFactor / setDepth / destroy it like any other object.
+    title(scene, x, y, w, str, opts = {}) {
+      str = FUP.ui.titleCase(str);
+      let size = opts.size || R.size;
+      const maxW = opts.maxW || Math.max(120, w - 40);
+      const txt = scene.add.text(0, -1, str, {
+        fontFamily: L.titleFont, fontSize: size + 'px', color: hex(R.text), stroke: hex(R.ink), strokeThickness: 4, resolution: 2,
+        shadow: { offsetX: 0, offsetY: 0, color: hex(R.glow), blur: 8, stroke: false, fill: true },
+      }).setOrigin(0.5);
+      while (txt.width + 2 * R.pad > maxW && size > R.small - 6) { size -= 2; txt.setFontSize(size + 'px'); }
+      const W = Math.ceil(txt.width + 2 * R.pad), H = R.h;
+      const key = `ribbon_${W}x${H}`;
+      if (!scene.textures.exists(key)) {
+        const tex = scene.textures.createCanvas(key, W, H), ctx = tex.getContext(), tl = R.tail;
+        const shape = (inset, col) => {
+          ctx.fillStyle = col; ctx.beginPath();
+          ctx.moveTo(inset, inset); ctx.lineTo(W - inset, inset); ctx.lineTo(W - tl - inset * 0.5, H / 2); ctx.lineTo(W - inset, H - inset);
+          ctx.lineTo(inset, H - inset); ctx.lineTo(tl + inset * 0.5, H / 2); ctx.closePath(); ctx.fill();
+        };
+        shape(0, hex(L.palette.k0));
+        shape(2, hex(R.trim));
+        // red body between a gold line on top and one on the bottom
+        const bodyY = 5, bodyH = H - 10;
+        ctx.save(); ctx.beginPath();
+        ctx.moveTo(2, bodyY); ctx.lineTo(W - 2, bodyY); ctx.lineTo(W - tl - 1, H / 2); ctx.lineTo(W - 2, bodyY + bodyH); ctx.lineTo(2, bodyY + bodyH); ctx.lineTo(tl + 1, H / 2); ctx.closePath(); ctx.clip();
+        vgrad(ctx, 0, bodyY, W, bodyH, hex(R.fill), hex(R.fillLo));
+        ctx.restore();
+        // a gold diamond near each end
+        ctx.fillStyle = hex(R.text);
+        for (const dx of [tl + 12, W - tl - 12]) { ctx.beginPath(); ctx.moveTo(dx, H / 2 - 5); ctx.lineTo(dx + 5, H / 2); ctx.lineTo(dx, H / 2 + 5); ctx.lineTo(dx - 5, H / 2); ctx.closePath(); ctx.fill(); }
+        tex.refresh(); tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      }
+      const top = Math.max(3, y - R.lift);
+      const box = scene.add.container(Math.round(x + w / 2), top + H / 2, [scene.add.image(0, 0, key), txt]);
+      // opening flourish: a gold shine runs along the ribbon
+      if (M.flashMs && !opts.still) scene.time.delayedCall(opts.delay === undefined ? 180 : opts.delay, () => { if (box.active) FUP.ui.shine(scene, -W / 2 + 6, -H / 2, W - 12, H, box, M.flashMs, 0.55, box); });
+      return box;
+    },
+    titleCase(str) {   // 'THE OLD-TIMER' -> 'The Old-Timer'; text that already has lower-case letters is left alone
+      if (/[a-z]/.test(str)) return str;
+      const small = ['of', 'the', 'a', 'an', 'to', 'in', 'on', 'and'];
+      let first = true;
+      return str.replace(/[A-Za-z][A-Za-z']*/g, wd => {
+        const low = wd.toLowerCase(), keep = !first && small.includes(low);
+        first = false;
+        return keep ? low : low.charAt(0).toUpperCase() + low.slice(1);
+      });
+    },
+
+    // (v1.82) A shine that runs across a box: (x, y, w, h) = the box, `like` = the object it sits on (the shine copies its depth and
+    // scroll). into = a container to put the shine inside instead (then x, y are inside it).
+    shine(scene, x, y, w, h, like, ms = M.glintMs, alpha = M.glintAlpha, into = null) {
+      if (!ms || !like || like.parentContainer) return null;
+      const bar = scene.add.rectangle(x, y + h / 2, Math.max(6, Math.round(h * 0.4)), Math.max(4, h - 4), num(T.accent), 0).setAngle(14).setBlendMode(Phaser.BlendModes.ADD);
+      if (into) into.add(bar); else bar.setScrollFactor(like.scrollFactorX, like.scrollFactorY).setDepth(like.depth + 0.5);
+      const p = { v: 0 };
+      scene.tweens.add({
+        targets: p, v: 1, duration: ms, ease: 'Sine.easeInOut',
+        onUpdate: () => { if (bar.active) { bar.x = x + w * p.v; bar.setAlpha(alpha * Math.sin(Math.PI * p.v)); } },
+        onComplete: () => bar.destroy(),
+      });
+      return bar;
     },
 
     // (v1.45) A paper to read: a card with the whole text (too long for the narrator bar). Tap or press a key to put it down.
@@ -88,9 +265,9 @@ window.FUP = window.FUP || {};
       const W = scene.scale.width, H = scene.scale.height, Z = 26000, g = [], c = FUP.ui.colors;
       const add = (x, d = 0) => { x.setScrollFactor(0).setDepth(Z + d); g.push(x); return x; };
       add(FUP.ui.shade(scene, 0.55));
-      add(FUP.ui.panel(scene, W / 2 - 290, H / 2 - 190, 580, 380, 'panel'), 1);
-      add(FUP.ui.text(scene, W / 2, H / 2 - 160, text, 16, c.ink, { fontStyle: 'italic', align: 'center', lineSpacing: 6, wordWrap: { width: 520 } }).setOrigin(0.5, 0), 2);
-      add(FUP.ui.text(scene, W / 2, H / 2 + 165, 'Tap to put it down', 12, c.dim).setOrigin(0.5), 2);
+      add(FUP.ui.panel(scene, W / 2 - 290, H / 2 - 190, 580, 380, 'paper'), 1);   // v1.82: a parchment, dark ink
+      add(FUP.ui.text(scene, W / 2, H / 2 - 160, text, 16, hex('w1'), { fontStyle: 'italic', align: 'center', lineSpacing: 6, wordWrap: { width: 520 } }).setOrigin(0.5, 0), 2);
+      add(FUP.ui.text(scene, W / 2, H / 2 + 165, 'Tap to put it down', 12, hex('w3')).setOrigin(0.5), 2);
       let open = true;
       const before = scene.panel;   // (v1.47) the map underneath waits while you read (no enemy walks into you on Windy Ridge)
       const close = () => { if (!open) return; open = false; g.forEach(x => x.destroy()); scene.input.off('pointerdown', close); if (scene.input.keyboard) scene.input.keyboard.off('keydown', close); if (scene.panel === pause) scene.panel = before; if (onClose) onClose(); };
@@ -158,12 +335,21 @@ window.FUP = window.FUP || {};
       const b = { rect, txt, icon, enabled: true };
       const press = (down) => { txt.y = ty + (down ? L.pressDepth : 0); if (icon) icon.y = y + h / 2 + (down ? L.pressDepth : 0); };
       rect.setInteractive({ useHandCursor: true });
-      rect.on('pointerover', () => { if (b.enabled) rect.restyle(over); });
+      // v1.82: a shine runs across the button when you hover or press it (one at a time)
+      let shining = false;
+      const glint = () => {
+        if (shining || !rect.active || !b.enabled) return;
+        shining = true;
+        FUP.ui.shine(scene, rect.x, rect.y, w, h, rect);
+        scene.time.delayedCall(L.menu.glintMs + 40, () => { shining = false; });
+      };
+      rect.on('pointerover', () => { if (b.enabled) { rect.restyle(over); glint(); } });
       rect.on('pointerout', () => { rect.restyle(up); press(false); });
       rect.on('pointerup', () => { if (b.enabled) rect.restyle(over); press(false); });
       // Small delay so a button can safely rebuild the menu it lives in.
       rect.on('pointerdown', () => {
         if (!b.enabled) return;
+        glint();
         rect.restyle('btnDown'); press(true);
         FUP.audio.sfx('click'); scene.time.delayedCall(1, onClick);
       });
@@ -263,8 +449,10 @@ window.FUP = window.FUP || {};
       const key = 'barbg_' + w + 'x' + h;
       if (!scene.textures.exists(key)) {
         const tex = scene.textures.createCanvas(key, w, h), ctx = tex.getContext();
-        ctx.fillStyle = hex(B.frame); ctx.fillRect(1, 0, w - 2, h); ctx.fillRect(0, 1, w, h - 2);
+        ctx.fillStyle = hex(B.frame); ctx.fillRect(1, 0, w - 2, h); ctx.fillRect(0, 1, w, h - 2);   // v1.82: a carved-wood rim around a dark trough
+        ctx.fillStyle = hex(B.rim); ctx.fillRect(1, 1, w - 2, h - 2);
         ctx.fillStyle = hex(B.empty); ctx.fillRect(2, 2, w - 4, h - 4);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(2, 2, w - 4, 1);   // shadow along the top inside
         tex.refresh(); tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
       }
       const bg = scene.add.image(x, y, key).setOrigin(0);

@@ -101,7 +101,7 @@ FUP.smithingUi = {
       drawn = sig();
       fix(ui.shade(scene, 0.72), 0);
       fix(ui.panel(scene, 20, 20, W - 40, H - 40, 'panel'));
-      fix(ui.text(scene, 40, 32, '⚒️ THE FORGE', 20, c.accent, { fontStyle: '700' }), 2);
+      fix(ui.title(scene, 20, 20, W - 40, '⚒️ THE FORGE'), 2);
       fix(ui.text(scene, 210, 38, `Smithing ${F.lvl()} · 🪙 ${FUP.run.coins} · bars: ${D && Object.keys(D.bars).filter(b => FUP.mats.count(b)).map(b => `${FUP.mats.info(b).emoji}${FUP.mats.count(b)}`).join(' ') || 'none'}`, 12, c.dim), 2);
       btn(W - 136, 30, 96, 34, 'Close', () => g.destroy(), { hot: true, size: 15 });
       this.TABS.forEach(([id, label], i) => btn(40 + i * 118, 70, 112, 30, label, () => { tab = id; page = 0; note = ''; }, { hot: tab === id, size: 13 }));

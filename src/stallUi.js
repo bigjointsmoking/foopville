@@ -41,7 +41,7 @@ FUP.stallUi = {
       const s = S.get(uid), tier = S.tier(uid), next = S.nextTier(uid);
       fix(ui.shade(scene, 0.72), 0);
       fix(ui.panel(scene, 20, 20, W - 40, H - 40, 'panel'));
-      fix(ui.text(scene, 40, 34, `🏪 ${tier.name.toUpperCase()}`, 20, c.accent, { fontStyle: '700' }), 2);
+      fix(ui.title(scene, 20, 20, W - 40, `🏪 ${tier.name.toUpperCase()}`), 2);
       fix(ui.text(scene, 40, 62, `Sells one dish every ${Math.round(S.seconds(uid) / 6) / 10} min of play, for ${Math.round((FUP.stallData.premium + FUP.unlocks.perkSum('stallPremium') - 1) * 100)}% more than the Shopkeeper pays. It only sells while you play.`, 12, c.dim, { wordWrap: { width: W - 480 } }), 2);
       btn(W - 136, 32, 96, 34, 'Close', () => g.destroy(), { hot: true, size: 15 });
       // The till

@@ -22,7 +22,7 @@ FUP.pantryUi = {
       parts.forEach(o => o.destroy()); parts = [];
       add(ui.shade(scene, 0.75), 0).setInteractive();   // nothing behind can be tapped
       add(ui.panel(scene, 20, 20, W - 40, Hh - 40, 'panel'));
-      add(ui.text(scene, 40, 34, `🗄️ ${H.current('pantries').name.toUpperCase()}`, 22, c.accent, { fontStyle: '700' }));
+      add(ui.title(scene, 20, 20, W - 40, `🗄️ ${H.current('pantries').name.toUpperCase()}`));
       btn(W - 136, 30, 96, 32, 'Close', () => g.destroy(), { size: 15, hot: true });
       const bagFull = run.freeSlots() <= 0;
       add(ui.text(scene, 40, 70, `Backpack ${run.slotsUsed()}/${run.packMax()} slots     Pantry ${H.pantryTotal()}/${H.pantryMax()}     (the pantry stays at home; take things out to cook or carry them)`, 13, bagFull || H.pantryFull() ? c.bad : c.dim));

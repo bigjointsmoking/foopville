@@ -43,26 +43,42 @@ FUP.look = {
   screen: { sky: 'k1', canopy: 'g1', ground: 'g2', groundDark: 'g1', shade: 'k0', shadeAlpha: 0.72 },
 
   // ---------- UI kit: framed boxes that stretch to any size ----------
-  // Every frame is: a dark outline (corners notched off), a light bevel on the
-  // top/left, a dark bevel on the bottom/right, then the fill.
+  // v1.82 (Jesus 2026-12-08, plans/MENUS_MAP.md): "wood and brass outside, night blue inside". Frames are drawn by code (src/ui.js frameKey):
+  //   kind 'wood'  = windows: carved wood edge (hi top/left, lo bottom/right), a gold hairline, brass corner caps, a night-blue body
+  //                  (fill at the top fading to fill2) with a plum glow (glow) at the edges.   thin: true = slimmer, no caps (the HUD bars)
+  //   kind 'well'  = sunken slots, rows and text boxes: dark body, edge colour, plum inner glow. A selected one swaps `edge` (edges.select).
+  //   kind 'plate' = buttons: body, a light top line (hi), a dark bottom (lo), a thin trim line.
+  //   kind 'tab'   = tabs: body, trim line on top (the open tab is taller, see ui.tabs).   kind 'paper' = parchment to read on.
+  //   kind 'plain' = tooltips: dark body, thin edge.
   // Sizes are in screen pixels. Each style picks palette colours.
-  frame: { outline: 3, bevel: 3, notch: true },
+  frame: { wood: 6, outline: 2, cap: 14, notch: true, grain: 0.5 },   // wood: thickness of the carved edge; cap: brass corner size
   frames: {
-    panel:    { fill: 'k2', hi: 'k3', lo: 'k1', out: 'k0' },   // windows and menus
-    hud:      { fill: 'k1', hi: 'k2', lo: 'k0', out: 'k0' },   // top / bottom bars on the map
-    inset:    { fill: 'k1', hi: 'k0', lo: 'k2', out: 'k0' },   // sunken rows, slots, text boxes
-    slot:     { fill: 'k1', hi: 'k0', lo: 'k2', out: 'k0' },
-    tooltip:  { fill: 'k0', hi: 'k1', lo: 'k0', out: 'k3' },
-    paper:    { fill: 'w5', hi: 'k4', lo: 'w4', out: 'w1' },   // notes, the quest board
-    btn:      { fill: 'w2', hi: 'w3', lo: 'w1', out: 'k0' },   // normal button
-    btnHover: { fill: 'w3', hi: 'w4', lo: 'w2', out: 'k0' },
-    btnDown:  { fill: 'w1', hi: 'w1', lo: 'w2', out: 'k0' },
-    hot:      { fill: 'y1', hi: 'y2', lo: 'x',  out: 'k0' },   // the main choice on a screen
-    hotHover: { fill: 'y2', hi: 'k4', lo: 'y1', out: 'k0' },
-    tab:      { fill: 'k1', hi: 'k2', lo: 'k0', out: 'k0' },
-    tabOn:    { fill: 'k2', hi: 'y1', lo: 'k2', out: 'k0' },
+    panel:    { kind: 'wood',  fill: 'b2', fill2: 'b1', hi: 'w4', lo: 'w2', trim: 'y1', glow: 'p1', cap: 'y1', capHi: 'y2', out: 'k0' },   // windows and menus
+    hud:      { kind: 'wood',  fill: 'b1', fill2: 'k1', hi: 'w3', lo: 'w2', trim: 'y1', glow: 'p1', thin: true, out: 'k0' },               // top / bottom bars on the map
+    inset:    { kind: 'well',  fill: 'b1', fill2: 'k1', edge: 'w3', glow: 'p1', out: 'k0' },                                              // sunken rows, text boxes
+    slot:     { kind: 'well',  fill: 'b1', fill2: 'k1', edge: 'w3', glow: 'p1', out: 'k0' },
+    tooltip:  { kind: 'plain', fill: 'k0', edge: 'y1', out: 'k0' },
+    paper:    { kind: 'paper', fill: 'w5', shade: 'w4', hi: 'k4', edge: 'w3', trim: 'y1', out: 'w1' },                                    // notes to read, the quest board
+    btn:      { kind: 'plate', fill: 'p1', hi: 'p2', lo: 'k1', trim: 'y1', out: 'k0' },                                                  // normal button
+    btnHover: { kind: 'plate', fill: 'p1', hi: 'p2', lo: 'k1', trim: 'y2', out: 'k0', lift: true },
+    btnDown:  { kind: 'plate', fill: 'k1', hi: 'p1', lo: 'k0', trim: 'y1', out: 'k0', down: true },
+    hot:      { kind: 'plate', fill: 'y1', hi: 'y2', lo: 'x',  trim: 'y2', out: 'k0' },                                                  // the main choice on a screen
+    hotHover: { kind: 'plate', fill: 'y2', hi: 'k4', lo: 'y1', trim: 'k4', out: 'k0' },
+    tab:      { kind: 'tab',   fill: 'b1', hi: 'b2', lo: 'k0', trim: 'w3', out: 'k0' },
+    tabOn:    { kind: 'tab',   fill: 'b2', hi: 'b3', lo: 'b2', trim: 'y2', out: 'k0', on: true },
   },
   buttonText: { normal: 'k4', hot: 'k0' },
+  // The window title ribbon (FUP.ui.title): a swallow-tail ribbon over the top edge, Jacquard 24 letters (the logo's font) in gold
+  titleFont: '"Jacquard 24", "Pixelify Sans", serif',
+  ribbon: { fill: 'r2', fillLo: 'r1', trim: 'y1', text: 'y2', glow: 'y1', ink: 'k0', size: 26, h: 34, lift: 26, pad: 40, tail: 14, small: 20 },   // lift: how far the ribbon's top sits above the window's top edge
+  // Small motion (v1.82). Windows already rise + fade in (feel.menuPop*); on top of that:
+  menu: {
+    flashMs: 520,       // a gold shine runs along a title ribbon when its window opens
+    glintMs: 360,       // a shine runs across a button when you hover or press it
+    glintAlpha: 0.5,
+    pulseMs: 950,       // the selected slot's glow breathes slowly
+    pulseDim: 0xc4c4c4, // ...between full colour and this tint
+  },
   disabledAlpha: 0.4,
   pressDepth: 2,             // a pressed button's label drops this many pixels
 
@@ -189,7 +205,7 @@ FUP.look = {
 
   // ---------- Bars ----------
   bars: {
-    back: 'k0', frame: 'k0', empty: 'k1', shine: 0.28, // shine = top strip brightness
+    back: 'k0', frame: 'k0', rim: 'w3', empty: 'k1', shine: 0.28, // shine = top strip brightness; rim = the wood edge around the trough (v1.82)
     hp: 'g4', hpLow: 'r3', enemyHp: 'r3', atb: 'b3', atbFull: 'y2', limit: 'y1', xp: 'b4',
   },
 

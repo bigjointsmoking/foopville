@@ -76,7 +76,7 @@ FUP.trapUi = {
       btns.forEach(b => b.destroy()); parts.forEach(o => o.destroy()); btns.length = 0; parts.length = 0;
       fix(ui.shade(scene, 0.45));
       fix(ui.panel(scene, x, y, w, h, 'panel'), 1);
-      fix(ui.text(scene, x + 16, y + 12, '🪤 FISH TRAP', 18, c.accent, { fontStyle: '700' }), 2);
+      fix(ui.title(scene, x, y, w, '🪤 FISH TRAP'), 2);
       const names = trap.fish.map(id => FUP.ingredients[id].emoji).join(' ');
       fix(ui.text(scene, x + 16, y + 42, `${trap.fish.length} / ${F.trapCap()} fish ${names}`, 15, c.ink), 2);
       fix(ui.text(scene, x + 16, y + 68, trap.bait ? `🪱 ${trap.bait} worms inside: fills faster.` : 'No worms inside. Worms make it fill faster.', 12, c.dim, { wordWrap: { width: w - 32 } }), 2);

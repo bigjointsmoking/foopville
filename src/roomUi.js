@@ -50,7 +50,7 @@ FUP.roomUi = {
       parts.forEach(o => o.destroy()); parts = [];
       fix(ui.shade(scene, 0.72), 0);
       fix(ui.panel(scene, 20, 20, W - 40, H - 40, 'panel'));
-      fix(ui.text(scene, 40, 34, title, 20, c.accent, { fontStyle: '700' }), 2);
+      fix(ui.title(scene, 20, 20, W - 40, title), 2);
       api.btn(W - 136, 32, 96, 34, 'Close', () => g.destroy(), { hot: true, size: 15 });
       body(api);
       if (g.note) api.text(40, H - 70, g.note, 13, g.noteBad ? c.bad : c.good);

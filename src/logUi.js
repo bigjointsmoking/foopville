@@ -49,7 +49,8 @@ FUP.logUi = {
       page.forEach(o => o.destroy());
       page = [];
       const T = L.total();
-      fix(ui.text(scene, px + 20, py + 16, `📖 COLLECTION LOG   ${T.got} / ${T.total}  (${T.total ? Math.floor(T.got / T.total * 100) : 0}%)`, 20, c.accent, { fontStyle: '700' }), 2);
+      fix(ui.title(scene, px, py, PW, '📖 COLLECTION LOG'), 2);
+      fix(ui.text(scene, px + 20, py + 16, `${T.got} / ${T.total}  (${T.total ? Math.floor(T.got / T.total * 100) : 0}%)`, 20, c.accent, { fontStyle: '700' }), 2);
       // Tabs: one per page, with how many you've found
       const labels = D.pages.map(p => { const k = L.counts(p.id); return `${p.emoji} ${p.name} ${k.got}/${k.total}`; });
       const tabW = (PW - 40 - (D.pages.length - 1) * 4) / D.pages.length;

@@ -57,7 +57,7 @@ FUP.animalUi = {
       const PW = 600, PH = 330, X = W / 2 - PW / 2, Y = H / 2 - PH / 2;
       fix(ui.shade(scene, 0.65), 0);
       fix(ui.panel(scene, X, Y, PW, PH, 'panel'));
-      fix(ui.text(scene, W / 2, Y + 16, `${it.emoji} ${it.name.toUpperCase()}`, 20, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0), 2);
+      fix(ui.title(scene, X, Y, PW, `${it.emoji} ${it.name.toUpperCase()}`), 2);
       // How they are
       let status;
       if (look === 'dead') status = `Your ${k.who} died: nobody fed them. The building is empty.`;

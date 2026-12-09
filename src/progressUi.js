@@ -216,7 +216,7 @@ FUP.progressUi = {
     fix(FUP.ui.shade(scene, 0.7), 0, all);
     const PW = 680, PH = 500, px = (W - PW) / 2, py = (H - PH) / 2;
     fix(FUP.ui.panel(scene, px, py, PW, PH, 'panel'), 1, all);
-    fix(ui.text(scene, px + 20, py + 16, 'SKILL GUIDE', 22, c.accent, { fontStyle: '700' }), 2, all);
+    fix(ui.title(scene, px, py, PW, 'SKILL GUIDE'), 2, all);
     // Character card: your name and game mode (locked for life)
     const M = FUP.run.modeInfo();
     fix(ui.text(scene, px + 190, py + 22, `${FUP.run.hero.name} · ${M.emoji} ${M.name} mode`, 15, FUP.run.isHardcore() ? c.bad : c.ink, { fontStyle: '700' }), 2, all);

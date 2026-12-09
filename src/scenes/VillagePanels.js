@@ -82,6 +82,8 @@ FUP.villagePanels = {
     return b;
   },
   pText(x, y, str, size, color, extra) { return this.pAdd(FUP.ui.text(this, x, y, str, size, color, extra)); },
+  // (v1.82) The panel's title: a ribbon over the top edge of the right-hand pane (the left pane is the portrait)
+  pTitle(str, X = 270) { return this.pAdd(FUP.ui.title(this, X, 20, this.scale.width - 40 - X, str)); },
   pPic(x, y, key, emoji, scale = 1.5) {
     const s = FUP.ui.sprite(this, x, y, key, emoji, 18, scale);
     if (s.width && s.displayWidth && Math.max(s.displayWidth, s.displayHeight) > 32) s.setScale(s.scaleX * 32 / Math.max(s.displayWidth, s.displayHeight));   // big pictures (furniture) shrink to fit the slot
@@ -124,13 +126,13 @@ FUP.villagePanels = {
     this.pAdd(FUP.ui.shade(this, 0.72)).setDepth(20000);
     this.pAdd(FUP.ui.panel(this, 20, 20, W - 40, H - 40, 'panel'));
     // Left: who you're talking to, and what they just said
-    this.pAdd(FUP.ui.panel(this, 36, 36, 216, H - 72, 'inset'));
+    this.pAdd(FUP.ui.panel(this, 36, 36, 216, H - 72, 'paper'));   // v1.82: a parchment card: the portrait, the name, what they say
     const face = this.pAdd(FUP.anim.sprite(this, 144, 170, n.portrait, 'idle', n.emoji, 80, 3)).setOrigin(0.5, 0.7);
     if (n.tint && face.setTint) face.setTint(n.tint);   // placeholder looks (the Old-timer)
-    this.pText(144, 262, n.name, 16, c.accent, { fontStyle: '700', align: 'center', wordWrap: { width: 200 } }).setOrigin(0.5, 0);
+    this.pText(144, 262, n.name, 16, ui.hex('r2'), { fontStyle: '700', align: 'center', wordWrap: { width: 200 } }).setOrigin(0.5, 0);
     // Long speeches (the Sir Foop legends) get smaller text so they fit
     const long = this.speech.length > 200;
-    this.pText(48, 300, `"${this.speech}"`, long ? 11 : 14, c.ink, { fontStyle: 'italic', wordWrap: { width: 192 }, lineSpacing: long ? 2 : 4 });
+    this.pText(48, 300, `"${this.speech}"`, long ? 11 : 14, ui.hex('w1'), { fontStyle: 'italic', wordWrap: { width: 192 }, lineSpacing: long ? 2 : 4 });
     // Side stories (v0.78): a step waiting with this villager = a 📜 button (one at a time, the first one)
     // (v0.79) or a Quest they can give you (❗): start it here, RuneScape-style
     const here = this.scene.key === 'Village' ? 'village' : this.f.area;
@@ -172,7 +174,7 @@ FUP.villagePanels = {
   // ---------- (v1.77, plans/FRIENDS_1.md) 💛 Friends: hearts, gifts you've found out, presents, 🎁 Give ----------
   renderFriend(X, RW) {
     const c = FUP.ui.colors, F = FUP.friends, D = FUP.friendData, id = this.panelId, P = F.P(id);
-    this.pText(X, 36, '💛 FRIENDSHIP', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('💛 FRIENDSHIP', X);
     if (this.giftPick) { this.renderGiftPick(X, RW); return; }
     const h = F.hearts(id);
     this.pText(X, 70, F.marks(id), 22, c.bad);
@@ -227,32 +229,32 @@ FUP.villagePanels = {
   // ---------- A villager out of the village for a quest: no shop out here ----------
   renderAway(X, RW) {
     const c = FUP.ui.colors, n = FUP.villageData.npcs[this.panelId];
-    this.pText(X, 36, n.name.toUpperCase(), 20, c.accent, { fontStyle: '700' });
+    this.pTitle(n.name.toUpperCase(), X);
     this.pText(X, 64, 'Out of the village today. Whatever they sell is back home.', 12, c.dim, { wordWrap: { width: RW - 20 } });
   },
 
   // ---------- Mr. Tally and the Bog Notary (v0.82): no shops, just story ----------
   renderBanker(X, RW) {
     const c = FUP.ui.colors;
-    this.pText(X, 36, 'THE COUNTING HOUSE', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('THE COUNTING HOUSE', X);
     this.pText(X, 64, 'Mr. Tally counts the village\'s money. There isn\'t much. He counts it anyway, out loud, twice a day.', 12, c.dim, { wordWrap: { width: RW - 20 } });
   },
   renderNotary(X, RW) {
     const c = FUP.ui.colors;
-    this.pText(X, 36, 'OFFICE OF THE BOG NOTARY', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('OFFICE OF THE BOG NOTARY', X);
     this.pText(X, 64, 'A large, damp toad behind a small, damp desk. Nothing gets in or out of the Marsh without the right form. Nobody has the right form.', 12, c.dim, { wordWrap: { width: RW - 20 } });
   },
 
   // ---------- Ledgerwick (Phase D, v1.00): the Receiver (just talk for now) and Mrs. Pennywise's shop ----------
   renderReceiver(X, RW) {
     const c = FUP.ui.colors;
-    this.pText(X, 36, 'THE COUNTING HOUSE', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('THE COUNTING HOUSE', X);
     this.pText(X, 64, 'The Resident Receiver. "R" in the old ledgers. Every village\'s money comes through this office, gets counted very politely, and goes up the mountain. He seems to think that\'s fine.', 12, c.dim, { wordWrap: { width: RW - 20 } });
     this.pText(X, 128, 'His part of the story comes later.', 12, c.info, { fontStyle: 'italic' });
   },
   renderTownShop(X, RW) {
     const c = FUP.ui.colors, run = FUP.run;
-    this.pText(X, 36, 'REPOSSESSED GOODS', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('REPOSSESSED GOODS', X);
     this.pText(X, 64, 'Fixed prices. No haggling. Everything goes in your bag.', 12, c.dim);
     // (v1.81) Town deals: her 😎 stock joins the list at Rizz 18
     const deals = FUP.skills.level('rizz') >= FUP.unlockData.townDealsRizz ? FUP.villageData.townShopRizz.map(r => ({ ...r, rizz: true })) : [];
@@ -277,7 +279,7 @@ FUP.villagePanels = {
   // ---------- The Old-timer: no shop, just the bench and the statue ----------
   renderOldtimer(X, RW) {
     const c = FUP.ui.colors;
-    this.pText(X, 36, 'THE OLD-TIMER', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('THE OLD-TIMER', X);
     this.pText(X, 64, 'Sits on the bench by the statue most days. Watches the village. Doesn\'t sell anything.', 12, c.dim, { wordWrap: { width: RW - 20 } });
   },
 
@@ -448,7 +450,7 @@ FUP.villagePanels = {
   // ---------- Chef Marrowbone: riddles about secret recipes ----------
   renderChef(X, RW) {
     const ui = FUP.ui, c = ui.colors, V = FUP.village, run = FUP.run, cb = FUP.cooking.cookbook;
-    this.pText(X, 36, 'MARROWBONE\'S KITCHEN', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('MARROWBONE\'S KITCHEN', X);
     const halfAt = FUP.villageData.riddleHalfPriceRizz, half = FUP.skills.level('rizz') >= halfAt;
     this.pText(X, 64, 'Some recipes aren\'t in any book. A riddle hints at what goes in. You still need the Cooking level.' + (half ? `  😎 Half price (Rizz ${halfAt}).` : ''), 12, half ? c.good : c.dim, { wordWrap: { width: RW - 100 } });
     // V2: Today's Special (one row on top)
@@ -644,7 +646,7 @@ FUP.villagePanels = {
   // ---------- Hollis the Farmhand: plots in the big farm ----------
   renderFarmhand(X, RW) {
     const ui = FUP.ui, c = ui.colors, G = FUP.garden, run = FUP.run;
-    this.pText(X, 36, 'FARM PLOTS', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('FARM PLOTS', X);
     this.pText(X, 64, this.priceNote(), 12, c.dim);
     const rows = Object.entries(FUP.gardenData.farmPlots).map(([ch, fp]) => {
       const n = FUP.villageMap.find(ch).length;
@@ -683,7 +685,7 @@ FUP.villagePanels = {
   renderOrders(X, RW) {
     const c = FUP.ui.colors, O = FUP.orders, D = FUP.orderData;
     O.refresh();
-    this.pText(X, 36, 'FARM ORDERS', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('FARM ORDERS', X);
     this.pText(X, 64, `New orders on Day ${O.nextDay()}. Unfinished ones just go away.`, 12, c.dim, { wordWrap: { width: RW - 150 } });
     const rows = O.state.list.map(o => {
       const n = FUP.villageData.npcs[o.giver], have = Math.min(O.have(o), o.n);
@@ -780,7 +782,7 @@ Catch zone +${nxt.rodZone}, bites ${Math.round(nxt.biteCut * 100)}% sooner.` + (
   renderCompost(X, RW) {
     const ui = FUP.ui, c = ui.colors, G = FUP.garden, D = FUP.gardenData.compost, run = FUP.run, st = G.compostState();
     G.compostTick();
-    this.pText(X, 36, 'COMPOST BIN', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('COMPOST BIN', X);
     this.pText(X, 62, `Every ${D.perBatch} things you put in become 1 Compost after ${D.minutes} minutes. Use Compost when planting: the crop grows ${Math.round(D.growFaster * 100)}% faster and gives +${D.bonusYield}.`, 12, c.dim, { wordWrap: { width: RW - 100 } });
     const next = st.batches.length ? Math.max(0, Math.ceil((Math.min(...st.batches) - Date.now()) / 1000)) : 0;
     this.pText(X, 100, `In the bin: ${st.bin}/${D.perBatch}   ·   Rotting: ${st.batches.length}${st.batches.length ? ` (next in ${Math.floor(next / 60)}:${String(next % 60).padStart(2, '0')})` : ''}   ·   🟫 Compost ready: ${st.ready}`, 14, c.ink, { fontStyle: '700' });
@@ -796,7 +798,7 @@ Catch zone +${nxt.rodZone}, bites ${Math.round(nxt.biteCut * 100)}% sooner.` + (
   // ---------- Pip the Seed Seller ----------
   renderSeeds(X, RW) {
     const ui = FUP.ui, c = ui.colors, G = FUP.garden, D = FUP.gardenData, run = FUP.run;
-    this.pText(X, 36, 'SEEDS', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('SEEDS', X);
     this.pText(X, 64, `${this.priceNote()}  Seeds go in your seed pouch (no bag space).`, 12, c.dim);
     const rows = Object.entries(D.crops).filter(([id, crop]) => crop.shop !== false && FUP.req.met(crop.req)).map(([id, crop]) => {   // (quest crops: Bitterroot never, Sea Kale after Pip's quest)
       const ing = FUP.ingredients[id], price = G.seedPrice(id), ok = G.canGrow(id);
@@ -831,7 +833,7 @@ Catch zone +${nxt.rodZone}, bites ${Math.round(nxt.biteCut * 100)}% sooner.` + (
     const paper = this.panelId === 'quest';   // (v1.76) only the Quest Board Keeper hands out Paperwork (not Ledgerwick's Clerk)
     if (!(paper && this.panelTab === 'paperwork') && (!this.panelTab || !D.kinds[this.panelTab] || D.kinds[this.panelTab].inTab)) this.panelTab = 'quest';
     const kind = this.panelTab;
-    this.pText(X, 36, 'QUEST BOARD', 20, c.accent, { fontStyle: '700' });
+    this.pTitle('QUEST BOARD', X);
     if (Q.dayCheck() || Q.state.fresh) { this.talk('shuffled'); Q.state.fresh = false; }   // V2: a new day shuffled the offers
     // Tabs: Side Stories / Challenges / Story
     // (v1.18) a kind with `inTab` (story) has no tab: it's listed in that tab instead
@@ -937,7 +939,7 @@ Catch zone +${nxt.rodZone}, bites ${Math.round(nxt.biteCut * 100)}% sooner.` + (
     this.pAdd(FUP.ui.shade(this, 0.6)).setDepth(20000);
     const px = W / 2 - 250, py = 130;
     this.pAdd(FUP.ui.panel(this, px, py, 500, 320, 'panel'));
-    this.pText(W / 2, py + 20, 'INTO THE FOREST?', 24, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0);
+    this.pAdd(FUP.ui.title(this, px, py, 500, 'INTO THE FOREST?'));
     const hp = run.currentHp(), max = run.maxHp();
     const lines = [
       `❤️ HP ${hp}/${max}` + (hp < max * 0.5 ? '  (eat something at home first?)' : ''),

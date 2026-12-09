@@ -24,7 +24,7 @@ FUP.worldMapUi = {
 
     fix(ui.shade(scene, 0.6), 0).setInteractive();   // swallow taps behind the window
     fix(ui.panel(scene, px, py, pw, ph, 'panel'));
-    fix(ui.text(scene, px + 16, py + 14, '🗺️ WORLD MAP', 18, c.accent, { fontStyle: '700' }));
+    fix(ui.title(scene, px, py, pw, '🗺️ WORLD MAP'));   // v1.82: the ribbon (M3 repaints this whole window as a map)
 
     // Lines between linked regions (under the boxes)
     const g = fix(scene.add.graphics(), 2);

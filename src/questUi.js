@@ -49,7 +49,7 @@ FUP.questUi = {
     const h = 150 + (list.length + (tasting ? 1 : 0)) * 46;
     add(ui.shade(scene, 0.6));
     add(ui.panel(scene, W / 2 - 260, H / 2 - h / 2, 520, h, 'panel'), 1);
-    add(ui.text(scene, W / 2, H / 2 - h / 2 + 16, `📜 ${q.name}`, 18, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0), 2);
+    add(ui.title(scene, W / 2 - 260, H / 2 - h / 2, 520, `📜 ${q.name}`), 2);
     add(ui.text(scene, W / 2, H / 2 - h / 2 + 46, line || '', 14, c.ink, { fontStyle: 'italic', align: 'center', wordWrap: { width: 470 }, lineSpacing: 3 }).setOrigin(0.5, 0), 2);
     list.forEach((ch, k) => {
       const b = ui.button(scene, W / 2 - 230, H / 2 - h / 2 + 110 + k * 46, 460, 38, ch.label, () => {

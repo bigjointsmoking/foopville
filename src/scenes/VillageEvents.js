@@ -144,7 +144,7 @@ Object.assign(VillageScene.prototype, {
       if (!E.is(id)) { close(); return; }   // bought everything / he left
       fix(ui.shade(this, 0.6), 0);
       fix(ui.panel(this, px, py, PW, PH, 'panel'));
-      fix(ui.text(this, px + 20, py + 16, `${e.emoji} ${e.name.toUpperCase()}`, 19, c.accent, { fontStyle: '700' }), 2);
+      fix(ui.title(this, px, py, PW, `${e.emoji} ${e.name.toUpperCase()}`), 2);
       btn(px + PW - 96, py + 12, 80, 32, 'Close', close, { hot: true, size: 14 });
       fix(ui.text(this, px + 20, py + 50, `"${line}"`, 13, c.ink, { fontStyle: 'italic', wordWrap: { width: PW - 40 } }), 2);
       let y = py + 92;

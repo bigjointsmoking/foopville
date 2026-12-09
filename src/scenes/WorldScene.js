@@ -978,7 +978,7 @@ class WorldScene extends Phaser.Scene {
     fix(ui.shade(this, 0.7));
     fix(ui.panel(this, W / 2 - 300, 150, 600, 270, 'panel'));
     fix(ui.sprite(this, W / 2 - 240, 215, data.sprite, data.emoji, 60, 1.6));
-    fix(ui.text(this, W / 2 + 30, 180, data.name, 20, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0));
+    fix(ui.title(this, W / 2 - 300, 150, 600, data.name));
     fix(ui.text(this, W / 2 + 30, 215, Phaser.Utils.Array.GetRandom(FUP.narrator.waiverAsk) + (pay ? `\nThe filing fee is ${pay} 🪙.` : '\nYou have no coins. He looks at you with pity.'), 14, c.ink, { align: 'center', lineSpacing: 5, wordWrap: { width: 420 } }).setOrigin(0.5, 0));
     const close = () => parts.forEach(p => p.destroy());
     const btn = (x, w, label, fn, hot, enabled = true) => {
@@ -1040,7 +1040,7 @@ class WorldScene extends Phaser.Scene {
     fix(FUP.ui.shade(this, 0.7));
     fix(FUP.ui.panel(this, W / 2 - 300, 150, 600, 270, 'panel'));
     fix(ui.sprite(this, W / 2 - 240, 215, data.sprite, data.emoji, 60, 1.6));
-    fix(ui.text(this, W / 2 + 30, 180, data.name, 20, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0));
+    fix(ui.title(this, W / 2 - 300, 150, 600, data.name));
     const ask = Phaser.Utils.Array.GetRandom(FUP.narrator.tollAsk);
     const line = run.coins > 0 ? `${ask}\nHe wants ${pay} 🪙 (you carry ${run.coins}).` : `${ask}\n${FUP.narrator.tollBroke[0]}`;
     fix(ui.text(this, W / 2 + 30, 215, line, 14, c.ink, { align: 'center', lineSpacing: 5, wordWrap: { width: 420 } }).setOrigin(0.5, 0));

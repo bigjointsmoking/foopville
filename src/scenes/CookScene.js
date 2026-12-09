@@ -354,7 +354,7 @@ class CookScene extends Phaser.Scene {
 
     add(FUP.ui.shade(this, 0.75)).setDepth(Z);
     add(FUP.ui.panel(this, 20, 20, W - 40, H - 40, 'panel'));
-    add(ui.text(this, 40, 34, '🛡️ GEAR', 22, c.accent, { fontStyle: '700' }));
+    add(ui.title(this, 20, 20, W - 40, '🛡️ GEAR'));
     add(ui.text(this, W - 186, 38, `🪙 ${run.coins} coins`, 18, c.accent, { fontStyle: '700' }).setOrigin(1, 0));
     const close = ui.button(this, W - 172, 30, 90, 32, 'Close', () => { this.gearPanel.destroy(true); this.gearPanel = null; this.refreshAll(); }, { size: 15, hot: true });
     close.rect.setDepth(Z + 2); close.txt.setDepth(Z + 3); g.addMultiple([close.rect, close.txt]);
@@ -597,7 +597,7 @@ class CookScene extends Phaser.Scene {
     add(FUP.ui.shade(this, 0.7)).setDepth(Z);
     add(FUP.ui.panel(this, W / 2 - 290, 100, 580, 400, 'panel'));
     const f = FUP.run.forest, on = FUP.world.linkAt('E', f.area), hole = FUP.forest.area(f.area).godfather;
-    add(ui.text(this, W / 2, 116, `WHERE TO?  ·  ${FUP.forest.area(f.area).name.toUpperCase()}`, 22, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0));
+    add(ui.title(this, W / 2 - 290, 100, 580, `WHERE TO?  ·  ${FUP.forest.area(f.area).name.toUpperCase()}`));
     const option = (y, label, desc, fn, hot) => {
       const b = ui.button(this, W / 2 - 250, y, 500, 52, label, () => { this.closeLeaveChoice(); fn(); }, { size: 20, hot });
       b.rect.setDepth(Z + 2); b.txt.setDepth(Z + 3); g.addMultiple([b.rect, b.txt]);
@@ -713,7 +713,7 @@ class CookScene extends Phaser.Scene {
     const shade = FUP.ui.shade(this, 0.78); // blocks clicks underneath
     const panel = FUP.ui.panel(this, 40, 74, 820, 470, 'panel');
     g.addMultiple([shade, panel]);
-    g.add(ui.text(this, 60, 88, '📖 RECIPE BOOK', 20, c.accent, { fontStyle: '700' }));
+    g.add(ui.title(this, 40, 74, 820, '📖 RECIPE BOOK'));
     btn(W - 150, 86, 100, 32, 'Close', () => { this.showBook = false; this.renderBook(); }, { hot: true });
     this.renderRecipes(g, btn);
     g.setDepth(100);

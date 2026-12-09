@@ -253,7 +253,7 @@ Object.assign(WorldScene.prototype, {
       fix(FUP.ui.panel(this, X, Y, PW, PH, 'panel'));
       const pic = fix(ui.sprite(this, X + 70, Y + 110, t.sprite, t.emoji, 48, FUP.ui.pixelScale * 2.2));
       if (pic.setTint && t.tint) pic.setTint(t.tint);
-      fix(ui.text(this, X + 140, Y + 16, t.name.toUpperCase(), 17, c.accent, { fontStyle: '700' }));
+      fix(ui.title(this, X, Y, PW, t.name.toUpperCase()));
       const body = fix(ui.text(this, X + 140, Y + 44, pages[page], 16, c.ink, { wordWrap: { width: PW - 170 }, lineSpacing: 4 }));
       if (body.height > 104) body.setFontSize(14);
       fix(ui.text(this, X + 140, Y + PH - 30, `${page + 1}/${pages.length}`, 12, c.dim));

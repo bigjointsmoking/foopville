@@ -70,7 +70,7 @@ FUP.awayCard = {
     const g = { open: true, destroy: close };
     fix(ui.shade(scene, 0.5)).setInteractive().on('pointerdown', close);
     fix(ui.panel(scene, x, y, w, h, 'panel'), 1).setInteractive().on('pointerdown', close);
-    fix(ui.text(scene, W / 2, y + 16, 'WHILE YOU WERE OUT', 20, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0), 2);
+    fix(ui.title(scene, x, y, w, 'WHILE YOU WERE OUT'), 2);
     lines.forEach((l, i) => fix(ui.text(scene, x + 24, y + 52 + i * 34, `${l.emoji}  ${l.text}`, 15, c.ink, { wordWrap: { width: w - 48 } }), 2));
     fix(ui.text(scene, W / 2, y + h - 22, 'Tap anywhere to close', 12, c.dim).setOrigin(0.5), 2);
     scene.panel = g; scene.panelId = 'away';

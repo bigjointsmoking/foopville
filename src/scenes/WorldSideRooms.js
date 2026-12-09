@@ -105,7 +105,7 @@ Object.assign(WorldScene.prototype, {
       const items = S.shown(r), PH = 200 + items.length * 54, top = H / 2 - PH / 2;
       add(ui.shade(this, 0.6));
       add(ui.panel(this, W / 2 - 300, top, 600, PH, 'panel'), 1);
-      add(ui.text(this, W / 2, top + 14, `${D.emoji} ${D.name}`, 18, c.accent, { fontStyle: '700' }).setOrigin(0.5, 0), 2);
+      add(ui.title(this, W / 2 - 300, top, 600, `${D.emoji} ${D.name}`), 2);
       add(ui.text(this, W / 2, top + 42, status, 13, c.ink, { fontStyle: 'italic', align: 'center', wordWrap: { width: 540 } }).setOrigin(0.5, 0), 2);
       items.forEach((o, k) => {
         const y = top + 92 + k * 54;

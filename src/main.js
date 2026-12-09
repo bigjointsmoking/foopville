@@ -45,7 +45,7 @@ try {
   document.head.appendChild(st);
 } catch (err) { /* no digit font: the pixel digits it is */ }
 try {
-  Promise.all([document.fonts.load('20px "Pixelify Sans"'), document.fonts.load('20px "Fup Digits"', '0123456789').catch(() => null)]).then(boot, boot);
+  Promise.all([document.fonts.load('20px "Pixelify Sans"'), document.fonts.load('24px "Jacquard 24"').catch(() => null), document.fonts.load('20px "Fup Digits"', '0123456789').catch(() => null)]).then(boot, boot);
 } catch (err) {
   boot();
 }

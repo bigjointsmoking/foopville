@@ -50,7 +50,7 @@ FUP.sawmillUi = {
       drawn = sig();
       fix(ui.shade(scene, 0.72), 0);
       fix(ui.panel(scene, 20, 20, W - 40, H - 40, 'panel'));
-      fix(ui.text(scene, 40, 34, '🪚 SAWMILL', 20, c.accent, { fontStyle: '700' }), 2);
+      fix(ui.title(scene, 20, 20, W - 40, '🪚 SAWMILL'), 2);
       fix(ui.text(scene, 40, 62, `Saws one Plank every ${S.seconds(uid)} seconds of play from ${per} Bark. It only saws while you play. No Building XP: that's what the sawhorse is for.`, 12, c.dim, { wordWrap: { width: W - 220 } }), 2);
       btn(W - 136, 32, 96, 34, 'Close', () => g.destroy(), { hot: true, size: 15 });
 

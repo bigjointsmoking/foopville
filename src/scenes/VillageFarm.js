@@ -276,7 +276,7 @@ Object.assign(VillageScene.prototype, {
     const rowH = 54, w = 420, h = 104 + ids.length * rowH, x = (W - w) / 2, y = Math.max(70, (H - h) / 2);
     fix(FUP.ui.shade(this, 0.45));
     fix(FUP.ui.panel(this, x, y, w, h, 'panel').setAlpha(0.97));
-    fix(ui.text(this, x + 16, y + 12, 'PLANT A SEED', 18, c.accent, { fontStyle: '700' }));
+    fix(ui.title(this, x, y, w, 'PLANT A SEED'));
     fix(ui.text(this, x + 16, y + 36, `Uses 1 seed. Gives back ${D.yieldMin}-${G.maxYield()}. Water it ${D.stages} times.`, 12, c.dim));
     const btns = [];
     const button = (bx, by, bw, bh, label, fn, opts) => { const b = ui.button(this, bx, by, bw, bh, label, fn, opts); for (const o of [b.rect, b.txt]) fix(o); btns.push(b); return b; };

@@ -37,7 +37,7 @@ FUP.friendsUi = {
     fix(ui.shade(scene, 0.7), 0);
     const PW = 680, PH = 500, px = (W - PW) / 2, py = (H - PH) / 2;
     fix(ui.panel(scene, px, py, PW, PH, 'panel'), 1);
-    fix(ui.text(scene, px + 20, py + 16, '💛 FRIENDS', 22, c.accent, { fontStyle: '700' }), 2);
+    fix(ui.title(scene, px, py, PW, '💛 FRIENDS'), 2);
     fix(ui.text(scene, px + 20, py + 48, 'Talk once a day, one gift a day, do their quests. Open someone\'s window and tap 💛 Friends for more.', 12, c.dim, { wordWrap: { width: PW - 40 } }), 2);
     const g = { open: true };
     const esc = () => g.destroy();
